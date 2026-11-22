@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="YRT-GPT original Y Music mark">
+<title>YRT-GPT Y Music — original vector mark</title>
+<desc>Original Y letter merging into a musical note, with two sound waves. Editor YRT-GPT, 2026.</desc>
+<defs><linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#084F47"/><stop offset="1" stop-color="#128664"/></linearGradient></defs>
+<rect x="12" y="12" width="232" height="232" rx="56" fill="url(#green)"/>
+<rect x="12.75" y="12.75" width="230.5" height="230.5" rx="55.25" fill="none" stroke="#B8F2D5" stroke-opacity=".25" stroke-width="1.5"/>
+<path d="M71 67 L126 123 L178 67 M126 123 V183" fill="none" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="108" cy="183" rx="26" ry="17" transform="rotate(-20 108 183)" fill="#FFFFFF"/>
+<path d="M167 153 Q184 170 167 187 M184 140 Q214 170 184 200" fill="none" stroke="#A6E8C8" stroke-width="7" stroke-linecap="round"/>
+</svg>

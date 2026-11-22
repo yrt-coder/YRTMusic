@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "component": "YouTube",
+  "architecture": "win-x64",
+  "automaticUpdates": false,
+  "files": [
+    {
+      "name": "yt-dlp.exe",
+      "sha256": "F5389D3698ECDE4EF06F4E6B1CE0294FE9AC1396228C8990B8D3416D6D177A7D",
+      "version": "2026.10.26",
+      "license": "GPL-3.0-or-later (official PyInstaller combined executable; yt-dlp source Unlicense)",
+      "sourceUrl": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.10.26/yt-dlp.tar.gz"
+    },
+    {
+      "name": "deno.exe",
+      "sha256": "924397800533D3EB0ED0C889B20AD70E18B970D93ACD8135BC043F425E528266",
+      "version": "2.9.8",
+      "license": "MIT (Deno project; embedded dependencies retain their own licenses)",
+      "sourceUrl": "https://github.com/denoland/deno/tree/v2.9.8"
+    },
+    {
+      "name": "ffmpeg.exe",
+      "sha256": "D03C858A130CAE1382902925D9F46EB15D7DE42E025D34CC29B7DDCA6CFB4C62",
+      "version": "n9.0.2-39-g7adfbe40dc-20261031",
+      "license": "LGPL-3.0-or-later (BtbN LGPL static build; includes libmp3lame)",
+      "sourceUrl": "https://github.com/FFmpeg/FFmpeg/tree/7adfbe40dcde598f93a6963d2f7b22cd75202ccc"
+    },
+    {
+      "name": "ffprobe.exe",
+      "sha256": "61D1EEF897BFA42306AC4AB36AFC6ADCE23CCCCE577BDA88B84C06D44E1B9183",
+      "version": "n9.0.2-39-g7adfbe40dc-20261031",
+      "license": "LGPL-3.0-or-later (BtbN LGPL static build)",
+      "sourceUrl": "https://github.com/FFmpeg/FFmpeg/tree/7adfbe40dcde598f93a6963d2f7b22cd75202ccc"
+    }
+  ],
+  "provenance": {
+    "ytDlpRelease": "https://github.com/yt-dlp/yt-dlp/releases/tag/2026.10.26",
+    "denoRelease": "https://github.com/denoland/deno/releases/tag/v2.9.8",
+    "ffmpegRelease": "https://github.com/BtbN/FFmpeg-Builds/releases/tag/autobuild-2026-10-31-12-59",
+    "ffmpegArchiveSha256": "9D37C564E0D01C18CDE184A079FA6EF04D7D2783ADA41DA81D04165CC8F1A650",
+    "ffmpegCommit": "7adfbe40dcde598f93a6963d2f7b22cd75202ccc",
+    "buildScriptsCommit": "5031c6f1082414e53688d39e521849905071070d",
+    "denoArchiveSha256": "CBA84B26E0DF5AE7F74FC66B86A95B866872A86292EBD84FA1E959927EDD93BF"
+  }
+}

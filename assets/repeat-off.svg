@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Repeat one off">
+  <title>Repeat one off — original YRT-GPT design</title>
+  <g fill="none" stroke="#52685f" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 14C6 10.1 9.1 7 13 7H25M21 3L25 7L21 11"/>
+    <path d="M26 18C26 21.9 22.9 25 19 25H7M11 21L7 25L11 29"/>
+  </g>
+  <text x="16" y="19.5" text-anchor="middle" fill="#52685f" font-family="Segoe UI, sans-serif" font-size="10" font-weight="700">1</text>
+  <path d="M5 27L27 5" fill="none" stroke="#f1f5f2" stroke-width="5" stroke-linecap="round"/>
+  <path d="M5 27L27 5" fill="none" stroke="#52685f" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

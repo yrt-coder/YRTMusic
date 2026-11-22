@@ -1,5 +1,14 @@
 # Changelog / 更新记录
 
+## 1.4.0 · 2026-11-22
+
+正式版本以 GitHub Release 的 `published_at` 换算北京时间。 / The formal date is derived from GitHub Release `published_at` in Asia/Shanghai.
+
+- 收拢七类设置，支持滚动定位和主题滚动条。 / Seven Settings categories with scroll-linked navigation and themed scrolling.
+- 通过 MP3 恒定及可变码率选项控制下载编码。 / Configure constant or variable bitrate for MP3 downloads.
+- 无法找到在线音源时，尝试歌曲海同曲的公开试听。 / Try the same Gequhai track's public audition when online audio is unavailable.
+- 在线 MV 使用嵌入式 YouTube 控件，歌词支持按时间定位。 / Online videos use the embedded YouTube controls, and synchronized lyrics support seeking.
+
 ## 1.1 — 2026-11-04
 
 Historical v1.1, formally published on 2026-11-04 (Asia/Shanghai), derived from GitHub `published_at`: `2026-11-04T09:15:12Z`. Tag: `v1.1`; application file version: `1.1.0.0`. See the [release policy](docs/ReleasePolicy.md).

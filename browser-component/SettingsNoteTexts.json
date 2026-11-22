@@ -1,0 +1,14 @@
+{
+  "Encrypted for this user.": [
+    "缓存已加密，仅当前用户可用。",
+    "快取已加密，僅目前使用者可用。"
+  ],
+  "Based on last playback. The size limit still applies.": [
+    "按上次播放时间清理；容量上限仍生效。",
+    "依上次播放時間清理；容量上限仍有效。"
+  ],
+  "0 = unlimited. Clears least recently used cache; keeps playing audio.": [
+    "0 为不限容量。优先清理久未使用的缓存，保留正在播放的歌曲。",
+    "0 為不限容量。優先清理久未使用的快取，保留正在播放的歌曲。"
+  ]
+}

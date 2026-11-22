@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "webview2_fixed_runtime",
+  "runtimeVersion": "156.0.4314.58",
+  "runtimeDirectory": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64",
+  "runtimeArchiveUrl": "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/b7919cc9-680d-4253-bf32-732988e68aa6/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64.cab",
+  "runtimeArchiveBytes": 310195262,
+  "runtimeArchiveSha256": "857DCFD6F7035508A29645FA2978C3A6A841F220DF77CC366D318894E19F4792",
+  "sdkVersion": "1.0.4314.35",
+  "sdkPackageUrl": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4314.35/microsoft.web.webview2.1.0.4314.35.nupkg",
+  "sdkPackageSha256": "90778DEB1B77E36292828B4B5833C9255C27533F40E0DDD55891AE718944EDC4",
+  "sdkPackageBytes": 9818548,
+  "termsPath": "Licenses/Runtime-EULA.txt",
+  "installerTermsPath": "Browser/Licenses/Runtime-EULA.txt",
+  "hashDescription": "SHA-256 values are local pins of exact official downloads, not claims of Microsoft-published SHA-256 digests."
+}

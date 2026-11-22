@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reviewed YRT Music Components inventory",
+  "type": "object",
+  "required": ["schemaVersion", "components", "files"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "components": {"type": "array", "minItems": 2, "maxItems": 2, "items": {
+      "type": "object", "required": ["id", "version", "manifestPath", "manifestSha256", "licensePaths"],
+      "properties": {
+        "id": {"enum": ["Browser", "YouTube"]},
+        "version": {"type": "string", "minLength": 1},
+        "manifestPath": {"type": "string", "minLength": 1},
+        "manifestSha256": {"type": "string", "pattern": "^[A-Fa-f0-9]{64}$"},
+        "licensePaths": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/reference"}},
+        "sourceMaterialPaths": {"type": "array", "items": {"$ref": "#/$defs/reference"}},
+        "sourceMaterialsComplete": {"type": "boolean"},
+        "sourceAccessMode": {"enum": ["bundled-source", "network-source"]},
+        "sourceAccessInventory": {"type": "string"},
+        "verifiedSourceLocationsComplete": {"type": "boolean"},
+        "installerTermsPath": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"properties": {"id": {"const": "YouTube"}}}, "then": {"required": ["sourceMaterialPaths"], "properties": {"sourceMaterialPaths": {"minItems": 1}}, "anyOf": [
+          {"required": ["sourceMaterialsComplete"], "properties": {"sourceMaterialsComplete": {"const": true}}},
+          {"required": ["sourceAccessMode", "sourceAccessInventory", "verifiedSourceLocationsComplete"], "properties": {"sourceAccessMode": {"const": "network-source"}, "verifiedSourceLocationsComplete": {"const": true}}}
+        ]}},
+        {"if": {"properties": {"id": {"const": "Browser"}}}, "then": {"required": ["installerTermsPath"], "properties": {"installerTermsPath": {"const": "Browser/Licenses/Runtime-EULA.txt"}}}}
+      ]
+    }},
+    "files": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["path", "length", "sha256"], "properties": {
+      "path": {"type": "string", "minLength": 1}, "length": {"type": "integer", "minimum": 0}, "sha256": {"type": "string", "pattern": "^[A-Fa-f0-9]{64}$"}
+    }}}
+  },
+  "$defs": {"reference": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "object", "required": ["path"], "properties": {"path": {"type": "string", "minLength": 1}, "sourceUrl": {"type": "string"}}}]}}
+}

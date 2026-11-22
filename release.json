@@ -1,20 +1,28 @@
 {
   "schema_version": 2,
-  "display_version": "1.1",
-  "assembly_version": "1.1.0.0",
-  "tag": "v1.1",
+  "display_version": "1.4.0",
+  "assembly_version": "1.4.0.0",
+  "tag": "v1.4.0",
   "status": "Published",
-  "release_date": "2026-11-04",
+  "release_date": "2026-11-22",
   "date_timezone": "Asia/Shanghai",
-  "published_at": "2026-11-04T09:15:12Z",
-  "release_url": "https://github.com/yrt-coder/YRTMusic/releases/tag/v1.1",
-  "release_id": 433725912,
+  "published_at": "2026-11-22T04:50:06Z",
+  "release_url": "https://github.com/yrt-coder/YRTMusic/releases/tag/v1.4.0",
+  "release_id": 454209838,
   "historical_releases": [
+    {
+      "display_version": "1.1",
+      "tag": "v1.1",
+      "release_date": "2026-11-04",
+      "published_at": "2026-11-04T09:15:12Z",
+      "release_id": 433725912
+    },
     {
       "display_version": "1.0.0",
       "tag": "v1.0",
       "release_date": "2026-10-31",
-      "published_at": "2026-10-31T05:09:48Z"
+      "published_at": "2026-10-31T05:09:48Z",
+      "release_id": 429735560
     }
   ]
 }

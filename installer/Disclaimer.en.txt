@@ -1,0 +1,24 @@
+YRT Music | YRT-GPT
+
+Music and services
+Only listen to or save content you may use. The app and tool licenses cover
+software, not music, recordings, lyrics or artwork. Availability, access and
+audio quality depend on each source. YRT Music is independent of those services
+and artists. Public audio links and listening cache grant no extra rights.
+
+Software components
+The original app source uses MIT. The included browser runtime and audio tools
+have separate terms and licenses in Components. The installer shows the browser
+runtime terms on a separate page. Retain all accompanying notices and materials.
+
+Installation
+Installs for the current Windows user to the suggested personal Programs folder
+or another writable directory. All required app components are included; Chrome
+does not need to be installed. The first-run language follows this wizard;
+existing settings are kept. No automatic app launch, music playback, system
+feature installation or restart is performed.
+
+Uninstall removes installed program/component files and shortcuts. Existing
+settings, user data, listening cache and downloaded music are retained.
+Use Settings to clear listening data before uninstalling if you want to remove it.
+Completed host and virtual-machine test scope is recorded with the release.

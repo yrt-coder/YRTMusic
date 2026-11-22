@@ -1,0 +1,36 @@
+# YRT-GPT: generated runtime data and secrets never belong in a source commit.
+**/.cache/
+**/data/
+**/chrome-profile/
+**/incoming/
+**/Build/
+**/Runtime/
+**/Evidence/
+**/run*/
+**/actual-*/
+**/signed-*/
+**/tools/
+**/build-tmp/
+**/signing-evidence/
+*.exe
+*.dll
+*.pfx
+*.p12
+*.pem
+*.key
+*.yrtc
+*.yrti
+*.part
+*.log
+.env
+.env.*
+
+# Reviewed third-party payloads and generated browser data are release assets.
+**/Components/
+**/downloads/
+**/payload/
+**/profiles/
+**/direct-runtime/
+**/runs/
+**/test-root/
+**/staging/

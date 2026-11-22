@@ -1,4 +1,4 @@
-﻿// YRT-GPT. Normal Chrome in isolated visible or headless mode. No debugging on the user's normal profile.
+﻿// YRT-GPT. Private app-shipped WebView2 Fixed Version host. No installed browser or user cookies are required.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -9,7 +9,6 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
-using Microsoft.Win32;
 
 namespace YrtMusic
 {
@@ -19,6 +18,15 @@ namespace YrtMusic
         public string SuggestedFilename { get; internal set; }
         public string Url { get; internal set; }
         public long Bytes { get; internal set; }
+    }
+
+    /// <summary>A browser-reported snapshot. TotalBytes == 0 means the total is unknown.</summary>
+    public sealed class ChromeDownloadProgress
+    {
+        public long ReceivedBytes { get; internal set; }
+        public long TotalBytes { get; internal set; }
+        public string State { get; internal set; }
+        public string Url { get; internal set; }
     }
 
     public sealed class ChromeSession : IDisposable
@@ -31,6 +39,7 @@ namespace YrtMusic
         private readonly CancellationTokenSource lifetime = new CancellationTokenSource();
         private ClientWebSocket socket;
         private Process browserProcess;
+        private EventWaitHandle browserShutdown;
         private FileStream profileLock;
         private Task receiveTask;
         private int nextId;
@@ -42,10 +51,14 @@ namespace YrtMusic
         private string pageUrl = "about:blank";
         private DownloadState activeDownload;
 
+        // Notifications are delivered in order on a worker, never on the CDP receive loop.
+        // Intermediate snapshots can be coalesced if a subscriber is slower than Chrome.
+        public event Action<ChromeDownloadProgress> DownloadProgress;
+
         private sealed class DownloadState
         {
-            public string TargetId;
             public string SessionId;
+            public string ReturnPageUrl;
             public string FrameId;
             public string Directory;
             public string Guid;
@@ -55,11 +68,25 @@ namespace YrtMusic
             public string Url;
             public long Bytes;
             public bool Closing;
+            public CancellationToken CallerCancellation;
+            public readonly object ProgressSync = new object();
+            public ChromeDownloadProgress PendingProgress;
+            public Task ProgressWorker;
+            public bool ProgressWorkerRunning;
+            public bool ProgressClosed;
+            public volatile bool ProgressCanceled;
             public readonly TaskCompletionSource<bool> Complete = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         }
 
         public string PageUrl { get { lock (sync) return pageUrl; } }
         public bool IsBackground { get { lock (sync) return backgroundMode; } }
+        /// <summary>The app-owned component directory, never a registry or PATH lookup.</summary>
+        public static string BrowserComponentDirectory
+        {
+            get { return Path.Combine(Path.GetDirectoryName(typeof(ChromeSession).Assembly.Location), "Components", "Browser"); }
+        }
+        /// <summary>Validates that the packaged browser component is present without starting it.</summary>
+        public static string BrowserExecutablePath { get { return FindChrome(); } }
         public bool IsRunning
         {
             get { lock (sync) return started && !disposed && socket != null && socket.State == WebSocketState.Open; }
@@ -72,18 +99,18 @@ namespace YrtMusic
 
         public async Task StartAsync(string profileDir, bool background, CancellationToken cancellationToken)
         {
-            if (String.IsNullOrWhiteSpace(profileDir)) throw new ArgumentException("必须为本程序指定独立的 Chrome 资料目录。", "profileDir");
+            if (String.IsNullOrWhiteSpace(profileDir)) throw new ArgumentException(I18n.T("An independent Chrome profile folder is required for this app."), "profileDir");
             lock (sync)
             {
                 if (disposed) throw new ObjectDisposedException("ChromeSession");
-                if (started || browserProcess != null) throw new InvalidOperationException("Chrome 会话已经启动，请重用当前会话。");
+                if (started || browserProcess != null) throw new InvalidOperationException(I18n.T("The Chrome session has already started. Reuse the current session."));
                 backgroundMode = background;
             }
             cancellationToken.ThrowIfCancellationRequested();
             string fullProfile = Path.GetFullPath(profileDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             string standardProfile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Google", "Chrome", "User Data").TrimEnd(Path.DirectorySeparatorChar);
             if (fullProfile.Equals(standardProfile, StringComparison.OrdinalIgnoreCase) || fullProfile.StartsWith(standardProfile + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("请为本程序使用独立的 Chrome 资料目录，不能使用日常 Chrome 的用户资料。");
+                throw new InvalidOperationException(I18n.T("Use an independent Chrome profile for this app. Your normal Chrome profile cannot be used."));
             string chrome = FindChrome();
             Directory.CreateDirectory(fullProfile);
             try
@@ -92,27 +119,40 @@ namespace YrtMusic
             }
             catch (IOException ex)
             {
-                throw new InvalidOperationException("该音乐程序的浏览器资料目录正在使用。请关闭另一个音乐下载器后再试。", ex);
+                throw new InvalidOperationException(I18n.T("This app's browser profile is in use. Close the other music downloader, then retry."), ex);
             }
             try
             {
                 string portFile = Path.Combine(fullProfile, "DevToolsActivePort");
                 if (File.Exists(portFile)) File.Delete(portFile);
-                var info = new ProcessStartInfo(chrome,
-                    "--remote-debugging-port=0 --remote-debugging-address=127.0.0.1 --user-data-dir=" + QuoteArgument(fullProfile) +
-                    " --no-first-run --no-default-browser-check" +
-                    (background ? " --headless=new --window-size=1440,1000 about:blank" : " --new-window about:blank"));
+                string shutdownName = "Local\\YRTMusicBrowser-" + Guid.NewGuid().ToString("N");
+                browserShutdown = new EventWaitHandle(false, EventResetMode.ManualReset, shutdownName);
+                int ownerId;
+                long ownerStarted;
+                using (var owner = Process.GetCurrentProcess())
+                {
+                    ownerId = owner.Id;
+                    ownerStarted = owner.StartTime.ToUniversalTime().Ticks;
+                }
+                var info = new ProcessStartInfo(chrome, QuoteArgument(fullProfile) + " " + (background ? "hidden" : "visible") + " " +
+                    ownerId.ToString(System.Globalization.CultureInfo.InvariantCulture) + " " +
+                    ownerStarted.ToString(System.Globalization.CultureInfo.InvariantCulture) + " " + QuoteArgument(shutdownName));
                 info.UseShellExecute = false;
                 info.CreateNoWindow = background;
+                info.WorkingDirectory = BrowserComponentDirectory;
+                // WebView2 environment overrides cannot redirect this child to an installed
+                // browser, a normal user profile, remote debugging or unsupported flags.
+                foreach (string variable in new[] { "WEBVIEW2_BROWSER_EXECUTABLE_FOLDER", "WEBVIEW2_USER_DATA_FOLDER", "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "WEBVIEW2_RELEASE_CHANNEL_PREFERENCE", "WEBVIEW2_CHANNEL_SEARCH_KIND", "WEBVIEW2_PIPE_FOR_SCRIPT_DEBUGGER", "WEBVIEW2_WAIT_FOR_SCRIPT_DEBUGGER" })
+                    info.EnvironmentVariables.Remove(variable);
                 if (background) info.WindowStyle = ProcessWindowStyle.Hidden;
                 browserProcess = Process.Start(info);
-                if (browserProcess == null) throw new InvalidOperationException("无法启动 Google Chrome。");
+                if (browserProcess == null) throw new InvalidOperationException(I18n.T("The bundled browser could not be started. Reinstall the full YRT Music package."));
                 string endpoint = null;
                 DateTime deadline = DateTime.UtcNow.AddSeconds(25);
                 while (DateTime.UtcNow < deadline)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    if (browserProcess.HasExited) throw new InvalidOperationException("独立 Chrome 已退出。资料目录可能正被其他 Chrome 使用，请关闭该独立窗口后重试。");
+                    if (browserProcess.HasExited) throw new InvalidOperationException(I18n.T("The bundled browser could not be started. Reinstall the full YRT Music package."));
                     if (File.Exists(portFile))
                     {
                         try
@@ -129,7 +169,7 @@ namespace YrtMusic
                     }
                     await Task.Delay(150, cancellationToken).ConfigureAwait(false);
                 }
-                if (endpoint == null) throw new TimeoutException("Chrome 在 25 秒内没有提供本地连接。请检查独立浏览器是否正常打开。");
+                if (endpoint == null) throw new TimeoutException(I18n.T("Chrome did not provide its local connection within 25 seconds. Check the independent browser and retry."));
                 socket = new ClientWebSocket();
                 socket.Options.Proxy = null;
                 socket.Options.KeepAliveInterval = TimeSpan.FromSeconds(20);
@@ -170,13 +210,58 @@ namespace YrtMusic
             lock (sync) pageUrl = url;
             var result = await CommandAsync("Page.navigate", Dict("url", url), pageSession, cancellationToken).ConfigureAwait(false);
             string error = Text(result, "errorText");
-            if (!String.IsNullOrEmpty(error)) throw new InvalidOperationException("Chrome 无法打开网页：" + error + "；地址：" + url);
+            if (!String.IsNullOrEmpty(error)) throw new InvalidOperationException(I18n.T("Chrome could not open the page: {0}. URL: {1}", error, url));
         }
 
         public Task<object> EvaluateAsync(string javascript, CancellationToken cancellationToken)
         {
             RequireRunning();
             return EvaluateOnSessionAsync(javascript, pageSession, cancellationToken);
+        }
+
+        internal async Task MovePagePointerAsync(double x, double y, CancellationToken cancellationToken)
+        {
+            RequireRunning();
+            ValidatePagePoint(x, y);
+            cancellationToken.ThrowIfCancellationRequested();
+            await CommandAsync("Input.dispatchMouseEvent",
+                Dict("type", "mouseMoved", "x", x, "y", y, "button", "none", "buttons", 0),
+                pageSession, cancellationToken, 2000).ConfigureAwait(false);
+        }
+
+        private static void ValidatePagePoint(double x, double y)
+        {
+            if (Double.IsNaN(x) || Double.IsInfinity(x) || x < 0 || Double.IsNaN(y) || Double.IsInfinity(y) || y < 0)
+                throw new ArgumentOutOfRangeException("x", "The page control is outside the viewport.");
+        }
+
+        internal async Task ClickPagePointAsync(double x, double y, CancellationToken cancellationToken)
+        {
+            RequireRunning();
+            ValidatePagePoint(x, y);
+            cancellationToken.ThrowIfCancellationRequested();
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo failure;
+            try
+            {
+                await DispatchLeftMouseAsync("mousePressed", x, y, cancellationToken).ConfigureAwait(false);
+                await DispatchLeftMouseAsync("mouseReleased", x, y, cancellationToken).ConfigureAwait(false);
+                return;
+            }
+            catch (Exception error) { failure = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error); }
+            // A cancelled command may already have reached the browser. Release away from the control.
+            using (var cleanup = new CancellationTokenSource(TimeSpan.FromMilliseconds(400)))
+            {
+                try { await DispatchLeftMouseAsync("mouseReleased", -1, -1, cleanup.Token).ConfigureAwait(false); }
+                catch (Exception) { }
+            }
+            failure.Throw();
+        }
+
+        private Task<Dictionary<string, object>> DispatchLeftMouseAsync(string type, double x, double y, CancellationToken token)
+        {
+            return CommandAsync("Input.dispatchMouseEvent",
+                Dict("type", type, "x", x, "y", y, "button", "left", "buttons", type == "mousePressed" ? 1 : 0, "clickCount", 1),
+                pageSession, token, 2000);
         }
 
         private async Task<object> EvaluateOnSessionAsync(string javascript, string session, CancellationToken cancellationToken)
@@ -187,7 +272,7 @@ namespace YrtMusic
             {
                 var details = Get(exception, "exception") as Dictionary<string, object>;
                 string description = details == null ? Text(exception, "text") : Text(details, "description");
-                throw new InvalidOperationException("网页执行失败：" + description);
+                throw new InvalidOperationException(I18n.T("The page operation failed: {0}", description));
             }
             var remote = AsDictionary(Get(result, "result"));
             return Get(remote, "value");
@@ -212,9 +297,10 @@ namespace YrtMusic
         {
             RequireRunning();
             ValidateHttpUrl(url);
-            if (String.IsNullOrWhiteSpace(destinationDirectory)) throw new ArgumentException("下载目录不能为空。", "destinationDirectory");
+            if (String.IsNullOrWhiteSpace(destinationDirectory)) throw new ArgumentException(I18n.T("The download folder cannot be empty."), "destinationDirectory");
             await downloadLock.WaitAsync(cancellationToken).ConfigureAwait(false);
             DownloadState state = null;
+            CancellationTokenRegistration progressCancellation = default(CancellationTokenRegistration);
             ChromeDownload completed = null;
             Exception failure = null;
             try
@@ -223,26 +309,30 @@ namespace YrtMusic
                 string destination = Path.GetFullPath(destinationDirectory);
                 Directory.CreateDirectory(destination);
                 state = new DownloadState();
+                state.CallerCancellation = cancellationToken;
+                progressCancellation = cancellationToken.Register(delegate { CancelProgressNotifications(state); });
                 state.Directory = Path.Combine(destination, ".yrt-chrome-" + System.Guid.NewGuid().ToString("N"));
                 state.Url = url;
                 state.ExpectedUrls.Add(NormalizeDownloadUrl(url));
                 Directory.CreateDirectory(state.Directory);
-                state.TargetId = Text(await CommandAsync("Target.createTarget", Dict("url", "about:blank"), null, cancellationToken).ConfigureAwait(false), "targetId");
-                state.SessionId = Text(await CommandAsync("Target.attachToTarget", Dict("targetId", state.TargetId, "flatten", true), null, cancellationToken).ConfigureAwait(false), "sessionId");
+                // WebView2 owns its page/controller. Reuse this isolated page rather than
+                // asking the browser to create a standalone tab/window outside the host.
+                state.SessionId = pageSession;
+                state.ReturnPageUrl = PageUrl;
                 await CommandAsync("Page.enable", null, state.SessionId, cancellationToken).ConfigureAwait(false);
                 await CommandAsync("Runtime.enable", null, state.SessionId, cancellationToken).ConfigureAwait(false);
                 if (IsBackground) await SetDesktopViewportAsync(state.SessionId, cancellationToken).ConfigureAwait(false);
                 await CommandAsync("Network.enable", null, state.SessionId, cancellationToken).ConfigureAwait(false);
                 var tree = await CommandAsync("Page.getFrameTree", null, state.SessionId, cancellationToken).ConfigureAwait(false);
                 state.FrameId = Text(AsDictionary(Get(AsDictionary(Get(tree, "frameTree")), "frame")), "id");
-                if (String.IsNullOrEmpty(state.FrameId)) throw new InvalidOperationException("Chrome 没有返回下载页标识，无法安全关联下载。");
+                if (String.IsNullOrEmpty(state.FrameId)) throw new InvalidOperationException(I18n.T("Chrome did not return a download-page ID. The download cannot be associated safely."));
                 lock (sync) activeDownload = state;
                 await CommandAsync("Browser.setDownloadBehavior", Dict("behavior", "allowAndName", "downloadPath", state.Directory, "eventsEnabled", true), null, cancellationToken).ConfigureAwait(false);
                 var navigation = await CommandAsync("Page.navigate", Dict("url", url), state.SessionId, cancellationToken).ConfigureAwait(false);
                 bool isDownload = Get(navigation, "isDownload") is bool && (bool)Get(navigation, "isDownload");
                 string navigationError = Text(navigation, "errorText");
                 if (!String.IsNullOrEmpty(navigationError) && navigationError != "net::ERR_ABORTED")
-                    throw new InvalidOperationException("Chrome 下载链接访问失败：" + navigationError);
+                    throw new InvalidOperationException(I18n.T("Chrome could not access the download link: {0}", navigationError));
                 if (!isDownload)
                 {
                     // Chrome opens inline audio in its normal media viewer. A same-origin download link
@@ -258,8 +348,8 @@ namespace YrtMusic
                         catch (OperationCanceledException)
                         {
                             cancellationToken.ThrowIfCancellationRequested();
-                            if (lifetime.IsCancellationRequested) throw new InvalidOperationException("下载期间 Chrome 会话已关闭。");
-                            throw new TimeoutException("Chrome 在 5 分钟内未完成下载。链接可能只提供在线播放、需要网页确认，或已失效。");
+                            if (lifetime.IsCancellationRequested) throw new InvalidOperationException(I18n.T("The Chrome session closed during the download."));
+                            throw new TimeoutException(I18n.T("Chrome did not finish the download within 5 minutes. The link may support streaming only, require confirmation, or have expired."));
                         }
                     }
                 }
@@ -267,9 +357,9 @@ namespace YrtMusic
                 DateTime fileDeadline = DateTime.UtcNow.AddSeconds(5);
                 while (!File.Exists(source) && DateTime.UtcNow < fileDeadline)
                     await Task.Delay(100, cancellationToken).ConfigureAwait(false);
-                if (!File.Exists(source)) throw new IOException("Chrome 已报告完成，但本次下载文件不存在。");
+                if (!File.Exists(source)) throw new IOException(I18n.T("Chrome reported completion, but this download file does not exist."));
                 var file = new FileInfo(source);
-                if (file.Length == 0) throw new IOException("下载文件为空，未作为成功下载保存。");
+                if (file.Length == 0) throw new IOException(I18n.T("The downloaded file is empty and was not saved as a successful download."));
                 string safeName = SafeFilename(state.SuggestedFilename);
                 string resultPath = MoveWithoutOverwrite(source, destination, safeName);
                 completed = new ChromeDownload { FullPath = resultPath, SuggestedFilename = state.SuggestedFilename, Url = state.Url, Bytes = new FileInfo(resultPath).Length };
@@ -280,19 +370,21 @@ namespace YrtMusic
                 if (state != null)
                 {
                     lock (sync) state.Closing = true;
+                    await CloseProgressNotificationsAsync(state, failure != null || cancellationToken.IsCancellationRequested).ConfigureAwait(false);
                     if (!String.IsNullOrEmpty(state.Guid) && !state.Complete.Task.IsCompleted)
                         await BestEffortCommandAsync("Browser.cancelDownload", Dict("guid", state.Guid), null).ConfigureAwait(false);
                     // Cancellation also marks Complete canceled, so ask Chrome to stop unless it really completed.
                     if (!String.IsNullOrEmpty(state.Guid) && (state.Complete.Task.IsCanceled || state.Complete.Task.IsFaulted))
                         await BestEffortCommandAsync("Browser.cancelDownload", Dict("guid", state.Guid), null).ConfigureAwait(false);
-                    if (!String.IsNullOrEmpty(state.TargetId))
-                        await BestEffortCommandAsync("Target.closeTarget", Dict("targetId", state.TargetId), null).ConfigureAwait(false);
                     await BestEffortCommandAsync("Browser.setDownloadBehavior", Dict("behavior", "deny", "eventsEnabled", true), null).ConfigureAwait(false);
+                    await BestEffortCommandAsync("Network.disable", null, pageSession).ConfigureAwait(false);
+                    if (!String.IsNullOrEmpty(state.ReturnPageUrl) && !String.Equals(PageUrl, state.ReturnPageUrl, StringComparison.Ordinal))
+                        await BestEffortCommandAsync("Page.navigate", Dict("url", state.ReturnPageUrl), pageSession).ConfigureAwait(false);
                     lock (sync) { if (Object.ReferenceEquals(activeDownload, state)) activeDownload = null; }
                     await CleanupDownloadAsync(state).ConfigureAwait(false);
                 }
             }
-            finally { downloadLock.Release(); }
+            finally { progressCancellation.Dispose(); downloadLock.Release(); }
             if (failure != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
             return completed;
         }
@@ -314,7 +406,7 @@ namespace YrtMusic
                 catch (Exception ex) { last = ex; }
                 await Task.Delay(200, cancellationToken).ConfigureAwait(false);
             }
-            throw new InvalidOperationException("链接未进入可下载网页。请在独立 Chrome 中确认该链接能正常打开。" + (last == null ? "" : " " + last.Message), last);
+            throw new InvalidOperationException(I18n.T("The link did not open a downloadable page. Check it in the verification browser. {0}", last == null ? "" : last.Message), last);
         }
 
         private async Task CleanupDownloadAsync(DownloadState state)
@@ -344,7 +436,7 @@ namespace YrtMusic
         private async Task<Dictionary<string, object>> CommandAsync(string method, Dictionary<string, object> parameters, string session, CancellationToken cancellationToken, int timeoutMilliseconds = 20000)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (socket == null || socket.State != WebSocketState.Open) throw new InvalidOperationException("独立 Chrome 连接已断开，请重新打开程序的浏览器。");
+            if (socket == null || socket.State != WebSocketState.Open) throw new InvalidOperationException(I18n.T("The independent Chrome connection is disconnected. Reopen the app's browser."));
             int id = Interlocked.Increment(ref nextId);
             var completion = new TaskCompletionSource<Dictionary<string, object>>(TaskCreationOptions.RunContinuationsAsynchronously);
             var command = Dict("id", id, "method", method);
@@ -374,14 +466,14 @@ namespace YrtMusic
                         finally { sendLock.Release(); }
                         var response = await completion.Task.ConfigureAwait(false);
                         var error = Get(response, "error") as Dictionary<string, object>;
-                        if (error != null) throw new InvalidOperationException("Chrome " + method + "：" + Text(error, "message"));
+                        if (error != null) throw new InvalidOperationException(I18n.T("Chrome {0}: {1}", method, Text(error, "message")));
                         return AsDictionary(Get(response, "result"));
                     }
                     catch (OperationCanceledException)
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-                        if (lifetime.IsCancellationRequested) throw new InvalidOperationException("独立 Chrome 会话已经关闭。");
-                        throw new TimeoutException("Chrome 操作超时：" + method);
+                        if (lifetime.IsCancellationRequested) throw new InvalidOperationException(I18n.T("The independent Chrome session is already closed."));
+                        throw new TimeoutException(I18n.T("The Chrome operation timed out: {0}", method));
                     }
                     finally { lock (sync) pending.Remove(id); }
                 }
@@ -402,9 +494,9 @@ namespace YrtMusic
                         do
                         {
                             part = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), lifetime.Token).ConfigureAwait(false);
-                            if (part.MessageType == WebSocketMessageType.Close) throw new IOException("独立 Chrome 窗口已经关闭。");
-                            if (part.MessageType != WebSocketMessageType.Text) throw new IOException("Chrome 返回了不支持的消息格式。");
-                            if (message.Length + part.Count > MaximumMessageBytes) throw new IOException("Chrome 返回的数据超过 8 MB 限制，请缩小本次网页读取范围。");
+                            if (part.MessageType == WebSocketMessageType.Close) throw new IOException(I18n.T("The independent Chrome window has closed."));
+                            if (part.MessageType != WebSocketMessageType.Text) throw new IOException(I18n.T("Chrome returned an unsupported message format."));
+                            if (message.Length + part.Count > MaximumMessageBytes) throw new IOException(I18n.T("Chrome returned more than the 8 MB limit. Reduce the amount of page data requested."));
                             message.Write(buffer, 0, part.Count);
                         } while (!part.EndOfMessage);
                         string json = new UTF8Encoding(false, true).GetString(message.ToArray());
@@ -420,15 +512,15 @@ namespace YrtMusic
                     }
                 }
             }
-            catch (OperationCanceledException) { failure = new IOException("独立 Chrome 会话已关闭。"); }
-            catch (Exception ex) { failure = new IOException("独立 Chrome 连接中断：" + ex.Message, ex); }
+            catch (OperationCanceledException) { failure = new IOException(I18n.T("The independent Chrome session has closed.")); }
+            catch (Exception ex) { failure = new IOException(I18n.T("The independent Chrome connection was interrupted: {0}", ex.Message), ex); }
             finally
             {
                 lock (sync)
                 {
                     started = false;
-                    foreach (var item in pending.Values) item.TrySetException(failure ?? new IOException("独立 Chrome 连接结束。"));
-                    if (activeDownload != null) activeDownload.Complete.TrySetException(failure ?? new IOException("下载期间独立 Chrome 连接结束。"));
+                    foreach (var item in pending.Values) item.TrySetException(failure ?? new IOException(I18n.T("The independent Chrome connection ended.")));
+                    if (activeDownload != null) activeDownload.Complete.TrySetException(failure ?? new IOException(I18n.T("The independent Chrome connection ended during the download.")));
                 }
             }
         }
@@ -479,15 +571,102 @@ namespace YrtMusic
             }
             else if (method == "Browser.downloadProgress")
             {
+                DownloadState current;
+                ChromeDownloadProgress progress;
+                string status = Text(parameters, "state");
                 lock (sync)
                 {
-                    if (activeDownload == null || Text(parameters, "guid") != activeDownload.Guid) return;
-                    object bytes = Get(parameters, "receivedBytes");
-                    if (bytes != null) activeDownload.Bytes = Convert.ToInt64(bytes);
-                    string status = Text(parameters, "state");
-                    if (status == "completed") activeDownload.Complete.TrySetResult(true);
-                    else if (status == "canceled") activeDownload.Complete.TrySetException(new IOException("Chrome 取消了本次下载。可能是链接失效、浏览器安全检查或用户取消。请查看独立 Chrome 的下载提示。"));
+                    current = activeDownload;
+                    if (current == null || current.Closing || current.Complete.Task.IsCompleted || String.IsNullOrEmpty(current.Guid) || Text(parameters, "guid") != current.Guid) return;
+                    if (status != "inProgress" && status != "completed" && status != "canceled") return;
+                    current.Bytes = NonNegativeByteCount(Get(parameters, "receivedBytes"));
+                    progress = new ChromeDownloadProgress {
+                        ReceivedBytes = current.Bytes,
+                        TotalBytes = NonNegativeByteCount(Get(parameters, "totalBytes")),
+                        State = status,
+                        Url = current.Url
+                    };
                 }
+                // Publish before releasing the completion waiter, so the actual browser completion
+                // snapshot is drained before a successful DownloadAsync returns.
+                QueueProgressNotification(current, progress);
+                if (status == "completed") current.Complete.TrySetResult(true);
+                else if (status == "canceled") current.Complete.TrySetException(new IOException(I18n.T("Chrome cancelled this download. The link may have expired, a browser safety check may have intervened, or the user may have cancelled. Check the verification browser's download message.")));
+            }
+        }
+
+        private static long NonNegativeByteCount(object value)
+        {
+            if (value == null) return 0;
+            try { return Math.Max(0, Convert.ToInt64(value, System.Globalization.CultureInfo.InvariantCulture)); }
+            catch (FormatException) { return 0; }
+            catch (InvalidCastException) { return 0; }
+            catch (OverflowException) { return 0; }
+        }
+
+        private void QueueProgressNotification(DownloadState state, ChromeDownloadProgress progress)
+        {
+            if (DownloadProgress == null || state.CallerCancellation.IsCancellationRequested || lifetime.IsCancellationRequested) return;
+            lock (state.ProgressSync)
+            {
+                if (state.ProgressClosed || state.ProgressCanceled) return;
+                state.PendingProgress = progress;
+                if (state.ProgressWorkerRunning) return;
+                state.ProgressWorkerRunning = true;
+                state.ProgressWorker = Task.Run(delegate { DrainProgressNotifications(state); });
+            }
+        }
+
+        private void DrainProgressNotifications(DownloadState state)
+        {
+            while (true)
+            {
+                ChromeDownloadProgress progress;
+                lock (state.ProgressSync)
+                {
+                    if (state.ProgressCanceled || state.CallerCancellation.IsCancellationRequested || lifetime.IsCancellationRequested)
+                        state.PendingProgress = null;
+                    progress = state.PendingProgress;
+                    state.PendingProgress = null;
+                    if (progress == null) { state.ProgressWorkerRunning = false; return; }
+                }
+                Action<ChromeDownloadProgress> handler = DownloadProgress;
+                if (handler == null) continue;
+                foreach (Action<ChromeDownloadProgress> subscriber in handler.GetInvocationList())
+                {
+                    if (state.ProgressCanceled || state.CallerCancellation.IsCancellationRequested || lifetime.IsCancellationRequested) break;
+                    // A subscriber must not break transport processing or other subscribers.
+                    // No global/progress lock is held while user code executes.
+                    try { subscriber(progress); } catch { }
+                }
+            }
+        }
+
+        private static void CancelProgressNotifications(DownloadState state)
+        {
+            if (state == null) return;
+            lock (state.ProgressSync)
+            {
+                state.ProgressCanceled = true;
+                state.PendingProgress = null;
+            }
+        }
+
+        private async Task CloseProgressNotificationsAsync(DownloadState state, bool cancel)
+        {
+            Task worker;
+            lock (state.ProgressSync)
+            {
+                state.ProgressClosed = true;
+                if (cancel) { state.ProgressCanceled = true; state.PendingProgress = null; }
+                worker = state.ProgressWorker;
+            }
+            if (worker != null)
+            {
+                // Normal subscribers are short notifications. Keep browser cleanup bounded even
+                // if an external subscriber blocks; a stopped state can dispatch no later snapshot.
+                Task finished = await Task.WhenAny(worker, Task.Delay(2000)).ConfigureAwait(false);
+                if (finished != worker) CancelProgressNotifications(state);
             }
         }
 
@@ -500,12 +679,15 @@ namespace YrtMusic
         private void RequireRunning()
         {
             if (disposed) throw new ObjectDisposedException("ChromeSession");
-            if (!IsRunning) throw new InvalidOperationException("请先启动本程序的独立 Chrome 浏览器。");
+            if (!IsRunning) throw new InvalidOperationException(I18n.T("Start the app's independent Chrome browser first."));
         }
 
         public void Dispose()
         {
-            lock (sync) { if (disposed) return; disposed = true; }
+            DownloadState stoppingDownload;
+            lock (sync) { if (disposed) return; disposed = true; stoppingDownload = activeDownload; }
+            CancelProgressNotifications(stoppingDownload);
+            try { if (browserShutdown != null) browserShutdown.Set(); } catch { }
             try
             {
                 if (socket != null && socket.State == WebSocketState.Open)
@@ -517,32 +699,36 @@ namespace YrtMusic
             try { if (socket != null) socket.Dispose(); } catch { }
             if (browserProcess != null)
             {
-                try { if (!browserProcess.HasExited && !browserProcess.WaitForExit(1500)) browserProcess.Kill(); } catch { }
+                try { if (!browserProcess.HasExited && !browserProcess.WaitForExit(4000)) browserProcess.Kill(); } catch { }
                 browserProcess.Dispose();
             }
+            if (browserShutdown != null) browserShutdown.Dispose();
             if (profileLock != null) profileLock.Dispose();
         }
 
         private static string FindChrome()
         {
-            var candidates = new List<string>();
-            foreach (RegistryHive hive in new[] { RegistryHive.CurrentUser, RegistryHive.LocalMachine })
-                foreach (RegistryView view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
-                {
-                    try
-                    {
-                        using (var root = RegistryKey.OpenBaseKey(hive, view))
-                        using (var key = root.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe"))
-                            if (key != null && key.GetValue(null) is string) candidates.Add(((string)key.GetValue(null)).Trim('"'));
-                    }
-                    catch (System.Security.SecurityException) { }
-                    catch (UnauthorizedAccessException) { }
-                }
-            candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Google", "Chrome", "Application", "chrome.exe"));
-            candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Google", "Chrome", "Application", "chrome.exe"));
-            candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Google", "Chrome", "Application", "chrome.exe"));
-            foreach (string candidate in candidates) if (File.Exists(candidate)) return Path.GetFullPath(candidate);
-            throw new FileNotFoundException("未找到 Google Chrome。请先安装 Chrome；本程序不会安装或接管其他浏览器。");
+            string component = Path.GetFullPath(BrowserComponentDirectory);
+            string directory = Path.Combine(component, "Runtime", ArchitectureConfig.WebViewRuntimeDirectory);
+            string executable = Path.Combine(component, "YrtBrowserHost.exe");
+            // A damaged component never falls back to an installed Chrome/Edge or PATH binary.
+            foreach (string required in new[] { "msedgewebview2.exe", "msedge.dll", "icudtl.dat", "resources.pak", "locales\\en-US.pak" })
+                if (!File.Exists(Path.Combine(directory, required)))
+                    throw new FileNotFoundException(I18n.T("The bundled browser component is missing or incomplete. Reinstall the full YRT Music package."));
+            foreach (string required in new[] { "YrtBrowserHost.exe", "Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll", "WebView2Loader.dll", "Component.json", "Licenses\\Runtime-EULA.txt", "Licenses\\SDK-LICENSE.txt" })
+                if (!File.Exists(Path.Combine(component, required)))
+                    throw new FileNotFoundException(I18n.T("The bundled browser component is missing or incomplete. Reinstall the full YRT Music package."));
+            string current = directory;
+            while (current != null && current.Length >= component.Length)
+            {
+                if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                    throw new InvalidDataException(I18n.T("The bundled browser component cannot be a linked folder. Reinstall the full YRT Music package."));
+                if (String.Equals(current, component, StringComparison.OrdinalIgnoreCase)) break;
+                current = Path.GetDirectoryName(current);
+            }
+            if ((File.GetAttributes(executable) & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidDataException(I18n.T("The bundled browser component cannot be a linked file. Reinstall the full YRT Music package."));
+            return executable;
         }
 
         private static string NormalizeDownloadUrl(string value)
@@ -558,23 +744,23 @@ namespace YrtMusic
         {
             Uri uri;
             if (!Uri.TryCreate(value, UriKind.Absolute, out uri) || (uri.Scheme != "https" && uri.Scheme != "http") || !String.IsNullOrEmpty(uri.UserInfo))
-                throw new ArgumentException("只支持正常的 HTTP/HTTPS 网页或下载链接，不能包含账号密码。", "value");
+                throw new ArgumentException(I18n.T("Only normal HTTP/HTTPS page or download links without embedded credentials are supported."), "value");
         }
 
         private static string QuoteArgument(string value)
         {
             // Directory paths cannot contain quotes on Windows; no shell is involved.
-            if (value.IndexOf('"') >= 0) throw new ArgumentException("浏览器资料目录含有无效字符。");
+            if (value.IndexOf('"') >= 0) throw new ArgumentException(I18n.T("The browser profile folder contains an invalid character."));
             return "\"" + value.TrimEnd('\\') + "\"";
         }
 
         private static string SafeFilename(string suggested)
         {
-            if (String.IsNullOrWhiteSpace(suggested)) suggested = "下载文件.bin";
+            if (String.IsNullOrWhiteSpace(suggested)) suggested = "Download.bin";
             suggested = suggested.Replace('/', '_').Replace('\\', '_');
             foreach (char invalid in Path.GetInvalidFileNameChars()) suggested = suggested.Replace(invalid, '_');
             suggested = suggested.Trim().TrimEnd('.', ' ');
-            if (suggested.Length == 0) suggested = "下载文件.bin";
+            if (suggested.Length == 0) suggested = "Download.bin";
             if (suggested.Length > 150)
             {
                 string extension = Path.GetExtension(suggested);
@@ -596,7 +782,7 @@ namespace YrtMusic
                 try { File.Move(source, target); return target; }
                 catch (IOException) { if (!File.Exists(target)) throw; }
             }
-            throw new IOException("下载目录中的同名文件过多，请整理后重试。");
+            throw new IOException(I18n.T("Too many files have this name in the download folder. Organize the folder and retry."));
         }
 
         private static JavaScriptSerializer NewSerializer() { return new JavaScriptSerializer { MaxJsonLength = MaximumMessageBytes, RecursionLimit = 100 }; }

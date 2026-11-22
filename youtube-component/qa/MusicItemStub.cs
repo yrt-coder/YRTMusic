@@ -1,0 +1,1 @@
+namespace YrtMusic { public sealed class MusicItem { public string ProviderId {get;set;} public string SourceId {get;set;} public string SourcePage {get;set;} public string Title {get;set;} public string Artist {get;set;} public double DurationSeconds {get;set;} public string State {get;set;} public string Detail {get;set;} public string ProgressText {get;set;} } }

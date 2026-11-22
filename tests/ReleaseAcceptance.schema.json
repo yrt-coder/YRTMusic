@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "YRT Music v1.3.5.2 same-artifact release verification summary",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "editor",
+    "applicationVersion",
+    "applicationSha256",
+    "componentManifestSha256",
+    "passed",
+    "executionScope",
+    "virtualMachineAcceptancePerformed",
+    "virtualMachineAcceptancePassed",
+    "checks"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "editor": {
+      "const": "YRT-GPT"
+    },
+    "applicationVersion": {
+      "const": "1.3.5.2"
+    },
+    "applicationSha256": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9]{64}$"
+    },
+    "componentManifestSha256": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9]{64}$"
+    },
+    "installerSha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Fa-f0-9]{64}$"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "executionScope": {
+      "enum": [
+        "PreparationOnly",
+        "ActualWindowsHost",
+        "WindowsSandboxGuest"
+      ]
+    },
+    "virtualMachineAcceptancePerformed": {
+      "type": "boolean"
+    },
+    "virtualMachineAcceptancePassed": {
+      "type": "boolean"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "passed",
+          "evidence"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "targetArchitecture": {
+      "enum": [
+        "x64",
+        "x86",
+        "arm64"
+      ]
+    },
+    "preparationChecksPassed": {
+      "type": "boolean"
+    },
+    "targetArm64RuntimeExecuted": {
+      "type": "boolean"
+    },
+    "actualRuntimePassed": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "executionScope": {
+            "const": "PreparationOnly"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "virtualMachineAcceptancePerformed": {
+            "const": false
+          },
+          "virtualMachineAcceptancePassed": {
+            "const": false
+          }
+        },
+        "anyOf": [
+          {
+            "properties": {
+              "passed": {
+                "const": false
+              }
+            }
+          },
+          {
+            "required": [
+              "targetArchitecture",
+              "preparationChecksPassed",
+              "targetArm64RuntimeExecuted",
+              "actualRuntimePassed"
+            ],
+            "properties": {
+              "passed": {
+                "const": true
+              },
+              "targetArchitecture": {
+                "const": "arm64"
+              },
+              "preparationChecksPassed": {
+                "const": true
+              },
+              "targetArm64RuntimeExecuted": {
+                "const": false
+              },
+              "actualRuntimePassed": {
+                "const": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "virtualMachineAcceptancePassed": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "virtualMachineAcceptancePerformed": {
+            "const": true
+          },
+          "executionScope": {
+            "const": "WindowsSandboxGuest"
+          }
+        }
+      }
+    }
+  ]
+}

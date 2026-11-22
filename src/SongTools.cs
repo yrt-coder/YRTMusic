@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -30,6 +30,7 @@ namespace YrtMusic
     // Editor: YRT-GPT. These helpers do not perform network or browser operations.
     public static class SongTools
     {
+        // Version labels below match original song metadata from the website.
         private static readonly Regex Versions = new Regex(
             @"(?i)\b(live|instrumental|karaoke|cover|remix|demo|dj)\b|现场|伴奏|翻唱|纯音乐|重混|合唱版",
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -43,14 +44,14 @@ namespace YrtMusic
                 string query = raw.Trim();
                 if (query.Length == 0 || !seen.Add(query)) continue;
                 result.Add(new MusicJob { Index = result.Count + 1, Query = query,
-                    Title = "", Artist = "", State = "待处理", Detail = "", FilePath = "", SourcePage = "" });
+                    Title = "", Artist = "", State = "Preparing", Detail = "", FilePath = "", SourcePage = "" });
             }
             return result;
         }
 
         public static string DefaultOutputDirectory()
         {
-            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "音乐");
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Music");
         }
 
         public static SongCandidate SelectBest(string query, IList<SongCandidate> candidates)
@@ -212,39 +213,39 @@ namespace YrtMusic
                 using (FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
                 {
                     long length = stream.Length;
-                    if (length < 8) return Bad(out reason, "文件过短，不能构成连续 MP3 音频帧。");
+                    if (length < 8) return Bad(out reason, I18n.T("The file is too short to contain consecutive MP3 audio frames."));
                     byte[] first = new byte[10];
                     int initial = ReadAt(stream, 0, first, first.Length);
                     long offset = 0;
                     if (initial >= 3 && first[0] == 'I' && first[1] == 'D' && first[2] == '3')
                     {
-                        if (initial < 10) return Bad(out reason, "ID3 标签头被截断。");
+                        if (initial < 10) return Bad(out reason, I18n.T("The ID3 tag header is truncated."));
                         int major = first[3];
                         if (major < 2 || major > 4 || first[4] == 255)
-                            return Bad(out reason, "ID3 标签版本无效。");
+                            return Bad(out reason, I18n.T("The ID3 tag version is invalid."));
                         int allowedFlags = major == 2 ? 0xC0 : (major == 3 ? 0xE0 : 0xF0);
                         if ((first[5] & ~allowedFlags) != 0)
-                            return Bad(out reason, "ID3 标签标志无效。");
+                            return Bad(out reason, I18n.T("The ID3 tag flags are invalid."));
                         for (int i = 6; i < 10; i++)
-                            if ((first[i] & 128) != 0) return Bad(out reason, "ID3 标签长度无效。");
+                            if ((first[i] & 128) != 0) return Bad(out reason, I18n.T("The ID3 tag length is invalid."));
                         long tagSize = ((long)first[6] << 21) | ((long)first[7] << 14) |
                             ((long)first[8] << 7) | first[9];
                         offset = 10 + tagSize + (major == 4 && (first[5] & 16) != 0 ? 10 : 0);
-                        if (offset > length - 8) return Bad(out reason, "ID3 标签或标签后的音频被截断。");
+                        if (offset > length - 8) return Bad(out reason, I18n.T("The ID3 tag or the following audio is truncated."));
                         if (major == 4 && (first[5] & 16) != 0)
                         {
                             byte[] footer = new byte[10];
                             if (ReadAt(stream, offset - 10, footer, 10) != 10 ||
                                 footer[0] != '3' || footer[1] != 'D' || footer[2] != 'I')
-                                return Bad(out reason, "ID3v2.4 尾标无效。");
+                                return Bad(out reason, I18n.T("The ID3v2.4 footer is invalid."));
                             for (int i = 3; i < 10; i++)
-                                if (footer[i] != first[i]) return Bad(out reason, "ID3v2.4 尾标与标签头不一致。");
+                                if (footer[i] != first[i]) return Bad(out reason, I18n.T("The ID3v2.4 footer does not match its header."));
                         }
                     }
                     byte[] prefix = new byte[512];
                     int prefixLength = ReadAt(stream, offset, prefix, prefix.Length);
                     if (LooksLikeOtherFormat(prefix, prefixLength))
-                        return Bad(out reason, "下载内容是网页、其他音频格式或错误响应，并非 MP3。");
+                        return Bad(out reason, I18n.T("The download contains a webpage, another audio format, or an error response instead of MP3 audio."));
 
                     // Some encoders leave zero padding after their declared ID3 body.
                     // Only zero bytes are tolerated; arbitrary junk is never searched for frame sync.
@@ -259,12 +260,12 @@ namespace YrtMusic
                     Frame one;
                     Frame two;
                     if (!ReadFrame(stream, offset, length, out one))
-                        return Bad(out reason, "未找到完整、合法的 MPEG Layer III 首帧。");
+                        return Bad(out reason, I18n.T("A complete, valid first MPEG Layer III frame was not found."));
                     if (!ReadFrame(stream, offset + one.Length, length, out two))
-                        return Bad(out reason, "第二个连续 MP3 音频帧无效或被截断。");
+                        return Bad(out reason, I18n.T("The second consecutive MP3 frame is invalid or truncated."));
                     if (one.Version != two.Version || one.SampleRate != two.SampleRate)
-                        return Bad(out reason, "连续 MP3 帧的版本或采样率不一致。");
-                    reason = "已确认两个连续且完整的 MPEG Layer III 音频帧。";
+                        return Bad(out reason, I18n.T("Consecutive MP3 frames have inconsistent versions or sample rates."));
+                    reason = I18n.T("Two consecutive complete MPEG Layer III audio frames were confirmed.");
                     return true;
                 }
             }
@@ -272,7 +273,7 @@ namespace YrtMusic
             {
                 if (!(exception is IOException) && !(exception is UnauthorizedAccessException) &&
                     !(exception is ArgumentException) && !(exception is NotSupportedException)) throw;
-                return Bad(out reason, "无法读取下载文件：" + exception.Message);
+                return Bad(out reason, I18n.T("The downloaded file could not be read: {0}", exception.Message));
             }
         }
 
@@ -340,8 +341,8 @@ namespace YrtMusic
 
         public static string MoveToMusic(string incomingFile, string outputDir, string title, string artist)
         {
-            if (string.IsNullOrWhiteSpace(incomingFile)) throw new ArgumentException("下载文件路径不能为空。", "incomingFile");
-            if (string.IsNullOrWhiteSpace(outputDir)) throw new ArgumentException("保存目录不能为空。", "outputDir");
+            if (string.IsNullOrWhiteSpace(incomingFile)) throw new ArgumentException(I18n.T("The downloaded file path cannot be empty."), "incomingFile");
+            if (string.IsNullOrWhiteSpace(outputDir)) throw new ArgumentException(I18n.T("The save folder cannot be empty."), "outputDir");
             string source = Path.GetFullPath(incomingFile);
             string directory = Path.GetFullPath(outputDir);
             string directoryRoot = Path.GetPathRoot(directory);
@@ -349,7 +350,7 @@ namespace YrtMusic
                 directory = directory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             Directory.CreateDirectory(directory);
             int maxStem = Math.Min(170, 238 - directory.Length - 1 - 4 - 8);
-            if (maxStem < 12) throw new PathTooLongException("保存目录过长，请选择较短的音乐文件夹路径。");
+            if (maxStem < 12) throw new PathTooLongException(I18n.T("The save path is too long. Choose a shorter music folder path."));
             string stem = SafeStem(string.IsNullOrWhiteSpace(artist) ? title : title + " - " + artist, maxStem);
             for (int number = 1; number <= 10000; number++)
             {
@@ -366,7 +367,7 @@ namespace YrtMusic
                     if (!File.Exists(destination) && !Directory.Exists(destination)) throw;
                 }
             }
-            throw new IOException("同名文件过多，无法安全保存下载文件。");
+            throw new IOException(I18n.T("Too many files have this name. The download cannot be saved safely."));
         }
 
         private static string SafeStem(string value, int limit)
@@ -379,7 +380,7 @@ namespace YrtMusic
                 result.Append(prohibited ? '_' : c);
             }
             string stem = Regex.Replace(result.ToString(), @"\s+", " ").Trim().TrimEnd('.', ' ');
-            if (stem.Length == 0) stem = "未命名歌曲";
+            if (stem.Length == 0) stem = "Untitled song";
             if (stem.Length > limit)
             {
                 stem = stem.Substring(0, limit);

@@ -1,0 +1,1308 @@
+{
+  "schemaVersion": 1,
+  "vendor": "Microsoft",
+  "runtimeVersion": "156.0.4314.58",
+  "sdkVersion": "1.0.4314.35",
+  "files": [
+    {
+      "path": "Microsoft.Web.WebView2.Core.dll",
+      "length": 703328,
+      "sha256": "ACDD517B951829F763D1255F32DF1E6A936CB8623A7EBFF6B8B24172DEDE6BD6"
+    },
+    {
+      "path": "Microsoft.Web.WebView2.WinForms.dll",
+      "length": 38792,
+      "sha256": "C66437F80886AECF074804B61AF4CC10AD90A95310C8E0A717F31EA377C26B03"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/156.0.4314.58.manifest",
+      "length": 226,
+      "sha256": "1232B15A0D565D242B4B9E09569F69E6063A3991780C3FCC40EED82237EDEBED"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/AdSelectionAttestationsPreloaded/ad-selection-attestations.dat",
+      "length": 63,
+      "sha256": "DC94C97FB9437A5137A1D47B376E212732A15CB1266148792B94DA6FA9939D17"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/AdSelectionAttestationsPreloaded/manifest.json",
+      "length": 128,
+      "sha256": "E92AD2A1A517EC4C6DB1538513B0A529966249182B3A571FAB3941EA3EFF5FF0"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/concrt140.dll",
+      "length": 384264,
+      "sha256": "1B0DA1D6DF1A870A65D596E20B0239DC03A2B49D7B4A6144B90051059F096A06"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Copilot.dat",
+      "length": 8192,
+      "sha256": "D79E27858722FCB4C2DB9A7FA6BB4FB958EB90C2AB12FD35370BE8C05DEE7878"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/copilot_overlay_images_100_percent.pak",
+      "length": 8684,
+      "sha256": "7488AC34C6A551652DEE5A3A4816430C1F20CB3694A585540848C74E04AF00CC"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/copilot_overlay_images_200_percent.pak",
+      "length": 23614,
+      "sha256": "D4350BD13DBC03B6BF4E28725BAC07B7C4F40D3E5DA96D048E953900ED95BD2C"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/copilot_overlay_unscaled_images.pak",
+      "length": 38789,
+      "sha256": "7A8BF84C03DE5113410D6F3B5A98EF9FD2A12407DF72446E2F16FD916F3747AF"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/copilotapp.exe",
+      "length": 5048648,
+      "sha256": "60E47E544D61E23C6BB6E903BC2B865C2792F0194222B61A9ED702F898E91A73"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/d3dcompiler_47.dll",
+      "length": 4763944,
+      "sha256": "6AC3A8FA8AF1317213E78894ADF54F1672524226D69BA0AD48CB59C24ADAD6D2"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/dual_engine_adapter_x64.dll",
+      "length": 5433544,
+      "sha256": "668B59FD7C78BB8BA9AF996969509AB92468DCDB337DEA6BAC4F491B3BD1796C"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/dxcompiler.dll",
+      "length": 20537160,
+      "sha256": "4400DAF60BD7FC84CA250BF843906DEDAC5AD4872BC532CEEAE4E844BDE032BD"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/EBWebView/x64/EmbeddedBrowserWebView.dll",
+      "length": 9078600,
+      "sha256": "F01EE4397E3F366460011CE1224E7E0F779D96321F97B6DE5A0BB435D319DCC4"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/EBWebView/x86/EmbeddedBrowserWebView.dll",
+      "length": 5779272,
+      "sha256": "31F8906B8C0B4E7980AEFEBC3D504BD76849910629637E2A8FF971A51B96CFF0"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Edge.dat",
+      "length": 12288,
+      "sha256": "AAD5A84356EE96F3D6CA9742B23B6124EAFBA558F6D60CEED6C3067DAC459C81"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/edge_feedback/camera_mf_trace.wprp",
+      "length": 24910,
+      "sha256": "3F2EB6455F54365C27829F85DD64CA0BAFAA8577A6C8E79A54A6DD4C67DF6470"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/edge_feedback/mf_trace.wprp",
+      "length": 12735,
+      "sha256": "79A228F8F85310C27C292055D9E0E9B827C319C2472B4BA5B40E88851BC4B4F3"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/EdgeWebView.dat",
+      "length": 8192,
+      "sha256": "482297326005FCB6E961E9B3E327E4CBB151901E7CA55CBE2BF982823BC06934"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/eventlog_provider.dll",
+      "length": 16200,
+      "sha256": "DCE921D5573FC9CCF66EA1A91992942C563565F509A87A97115ECDC85AB6AEC3"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Extensions/external_extensions.json",
+      "length": 99,
+      "sha256": "A68CAFD7D78D5C671C2560656653F2A4D83AB66D87A8728356A88FB1F477B3E6"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/ffmpeg.dll",
+      "length": 3107656,
+      "sha256": "C094DC090883B46BFCEFAB7DC78FEF9FA48DF04EA2EB90AD356253687508FF43"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/icudtl.dat",
+      "length": 12409424,
+      "sha256": "8FA69FC9EBCCE09FA8FFAC89AFCF8088E8F70A177FA90D80A90668F5389F2579"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Installer/copilot_setup.exe",
+      "length": 105288,
+      "sha256": "D46BED8779397873BEF0AFDAE88C7B26A83B55D5693CBE6217A3FE0B3EB6CECD"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/learning_tools.dll",
+      "length": 1312072,
+      "sha256": "8085575B73A64BE1628541717DE8FDBE06A48311F300F370CF74F26BF014E622"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/af.pak",
+      "length": 1086819,
+      "sha256": "B56F2B7CC78D6BF5C184AD820644ED98504A8ED31A20CD59C06EB63F86598D6A"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/am.pak",
+      "length": 1600856,
+      "sha256": "E7D62E98DF3F07A7CD202844579004803D572278DA14CFE1F84293959654D79A"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/ar.pak",
+      "length": 1661801,
+      "sha256": "FD8C03254F50DC389D3F4DA7B7397B6B7166B218D55D59B10B6115291506C748"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/as.pak",
+      "length": 2368003,
+      "sha256": "56EE792702CB4FBC70CE15FE55B021D9471954B70212B4182765D45C0A3DBAE6"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/az.pak",
+      "length": 1249269,
+      "sha256": "B4710DF35412A0362C1E4465BB6D2F9F6686CFC64AD22780E08D19FECB0500A0"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/bg.pak",
+      "length": 1867075,
+      "sha256": "3CBEB886036B608D6FD77862C6E34EA2EC51D53350EEA4A2B3E35B56F151205F"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/bn-IN.pak",
+      "length": 2446835,
+      "sha256": "1FF6764E28365DD5C5750324217194708E62D136F78ABC301358BE54352BA25D"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/bs.pak",
+      "length": 1161840,
+      "sha256": "0695AE8C956BCE7FF1E35B97C7455DC939848768E7C0E76966B595A8CCCA772A"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/ca-Es-VALENCIA.pak",
+      "length": 1218323,
+      "sha256": "233EAF252C548B877EA378A05D12D3819C62A3BB69D4F5148445ED11B469C29A"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/ca.pak",
+      "length": 1220030,
+      "sha256": "2F06896BCB155D40AE83808B3C150031C601C508E5178422FA6E3719BA86DCB3"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_af.pak",
+      "length": 65216,
+      "sha256": "BA5EB3D58A426F8AA6CB878C2241AE0108E3C5BC2D2F9BA11DEC4C47C8E8B515"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_am.pak",
+      "length": 95336,
+      "sha256": "E7CF44F8E8B1B281548B5D5A644B87082624EA6288EEF85647789F1AF9A6277F"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_ar.pak",
+      "length": 92226,
+      "sha256": "5EC3D7C237EA4F4B777F24D870F4BFDC09483D45FBDE14EFE5C75C01D9710480"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_as.pak",
+      "length": 142170,
+      "sha256": "93527665A74104C0E6467BE3CAD1D0CB8D9B6F5BA70E9512D59B9F7AD0724E3E"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_az.pak",
+      "length": 73296,
+      "sha256": "B1EE4DD191997EBD0651580A4330F63442ECBCFE59559B16AF574ABA9638F90E"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_bg.pak",
+      "length": 108208,
+      "sha256": "C3CC174950487EA7B2C57AB59040E8A4789154DE7588DE3A0152DAF15326D368"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_bn-IN.pak",
+      "length": 148590,
+      "sha256": "20E292DA1AA5E55DB2940DAAADB3F2A31B0461FA4C05F23AEBBDFFAF80BFA85F"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_bs.pak",
+      "length": 67846,
+      "sha256": "3E884360CBD166CC53EFD90AF8AA82EF5208431B24EF6D20BBBA972AF997B180"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_ca-Es-VALENCIA.pak",
+      "length": 71483,
+      "sha256": "D61DD9EA5E26D2A478A29A65EE4700A4D6BCFA7DE520274556794D1B20C563CE"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_ca.pak",
+      "length": 71270,
+      "sha256": "D2C41C9DF9228CA4AE8E7A50DDF1A53F4CA5D7E6A889B37D2C761E6E0F397A01"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_cs.pak",
+      "length": 69417,
+      "sha256": "E22BDD80ABC8D965E7C87A8F39A237F20ABD0E2F11D0B48A39AE8407B51330EC"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_cy.pak",
+      "length": 69559,
+      "sha256": "93EA4B2A41036DD748810C3DFC9844630DA3383AB7AE98498C89A8268C4B51FB"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_da.pak",
+      "length": 64737,
+      "sha256": "E9CF138967CAF92D1B95C33FDA8B771AB3896ED027A1C342701F2203D410E6D3"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_de.pak",
+      "length": 72268,
+      "sha256": "0BD9E0DE045D263C76B2C6C33F05B5831EBDAE391D76823A46C6FA1A0F10FF92"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_el.pak",
+      "length": 122568,
+      "sha256": "B7F01593C35E602F5E0390D2E4938A99849BFA948E431FB8872BC597FC0402BD"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_en-GB.pak",
+      "length": 59618,
+      "sha256": "DCD0FDFDD94FC32B3AEB3028EA030B81B5A2146334D88FFA9C28EEEAA8099A6D"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_en-US.pak",
+      "length": 58974,
+      "sha256": "1551218B8ED4AE14F8AA773D0773ACAC359C6B7E29ED33ADBC414AFFF860CC3A"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_es-419.pak",
+      "length": 69756,
+      "sha256": "AE0FA397E74E8C92AD3E3613FEB79F8D1C9736945C0715492C474C5B6E5C2A49"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_es.pak",
+      "length": 69561,
+      "sha256": "DF24B00426CF929BECA490E1B98AE71613D905960A685F643FE25171C767EA5A"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_et.pak",
+      "length": 63569,
+      "sha256": "FF210967176625A5DF8FC3BA7D0D4C8B42FA6EAF1AC98100EE899B8B0B02AFD1"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_eu.pak",
+      "length": 65531,
+      "sha256": "D307E24E20DB2E5AC5915274CABF6248E6E57B4C8655CCF1E8E7FAAEABD222D3"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_fa.pak",
+      "length": 101849,
+      "sha256": "A711AEB550CCC16D915F0C2559049CC1926DCF1576E879942B1D45058ADBCD6C"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_fi.pak",
+      "length": 67075,
+      "sha256": "4EE0D8C467178346557AD6D6626C5E9C15D8DA71592BED04EE57F99DB27A9459"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_fil.pak",
+      "length": 72980,
+      "sha256": "5220F89D1313053F428F2387570830D5E923D5E6198F42381BCB8B219F977393"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_fr-CA.pak",
+      "length": 76848,
+      "sha256": "DA0EFC3285B680C85D66F4F702CC733BCD47B5D18D83D940D6C14810758260DC"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_fr.pak",
+      "length": 76335,
+      "sha256": "C1D478718CB860281359C0935A29FB9B770451499614B1AF8CE41931C8C0DDB4"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_ga.pak",
+      "length": 76305,
+      "sha256": "7BE0D0E2493A42ADFCA9946A79A25AA703E1B8384390EF25ED99D68EF5BA92C1"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_gd.pak",
+      "length": 78130,
+      "sha256": "1F2304456A3B5F7DF44789DA7D8E451A2995874BD327928469C13FC087E5EB47"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_gl.pak",
+      "length": 68004,
+      "sha256": "47305D04B28F0E22E58EC002DF199C3CC766507213D5FD7467F84DB3A02E7AD9"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_gu.pak",
+      "length": 143755,
+      "sha256": "4905253A325C0DB395B157E86DD8EBA36BD44D8AFFEE4D836CE6A3BF31076DB2"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_he.pak",
+      "length": 82529,
+      "sha256": "3EDF8A7FE124F66C475BBE786A796DBD5CB68CCA22DEE150EA7468D5289551D8"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_hi.pak",
+      "length": 140646,
+      "sha256": "379E1882E71758245C35B121FD028DA2B9CA88D5AFFA6D8414C66974608E9C5E"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_hr.pak",
+      "length": 68377,
+      "sha256": "80F841601882025FAC43FAF36E44EF9272BA21B90D19EDBD8D99D6C3BC60BD84"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_hu.pak",
+      "length": 73285,
+      "sha256": "6C28D38093C76F20E65FE9EC59D91B358340E3870B6E440FB05BFB046678C9CE"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_id.pak",
+      "length": 64856,
+      "sha256": "166B0A9CBE67BF2B42216FA23CC328E272517FAA33FC4D3FD43B1B8B72DD2251"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_is.pak",
+      "length": 68902,
+      "sha256": "5193454797F295324D66648D73628BBA8AD86FEAF8F9346DD23AA5F08A49D16F"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_it.pak",
+      "length": 69394,
+      "sha256": "592693DD09D7ED179731A1128172C7CF13787BB81923F97FE6C5C1BA4021224C"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_ja.pak",
+      "length": 84014,
+      "sha256": "D572DB1DE2F8E00D483F573F3A15D598FA268B3A8788D0E8D873D4476AEE7457"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_ka.pak",
+      "length": 151545,
+      "sha256": "CB6E0FA892030B8427A0A27603F9379DF1E2BA194DD642674C9182036A99F896"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_kk.pak",
+      "length": 111507,
+      "sha256": "D9566923B8B155BD13C56A2B9ED85333FDA47F325C5688DBD6192D9DDB7DEAF9"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_km.pak",
+      "length": 152592,
+      "sha256": "2D369FB11F70315E32C15296BABB6E177359CF156A18A5623F07358CE87E6DE5"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_kn.pak",
+      "length": 154847,
+      "sha256": "DEA5789C8C1995ABF5B7E0DD53B62CF91CDF73DEBCD58D3A9657DDA775ADCE5F"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_ko.pak",
+      "length": 72465,
+      "sha256": "2EB70DBA6390B5832AC4A2C8ADA95E590C4339B1D2F63907E1CC150F209CD072"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_kok.pak",
+      "length": 134182,
+      "sha256": "2C5C72F27AEA9F17CDC57FFD7DBCE042EC7C05DE09DFAF872CB88CE2473AEF7C"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_lb.pak",
+      "length": 70123,
+      "sha256": "B183A03F0BE6DB01A57FD4057A429AC42EBC38E71ED029BD6BF051617CD51200"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_lo.pak",
+      "length": 138117,
+      "sha256": "ABE9562C43F01347618DCF17CA2B0C50C05576214B5CEC16130C3F6AB82AFCE1"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_lt.pak",
+      "length": 72447,
+      "sha256": "0E1D282AA17DABAABDCD6F8D9612E529217DA58D3ABB65FD65255CB71ADD5C46"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_lv.pak",
+      "length": 69850,
+      "sha256": "247496152C6BBE98B465F27D69C27B30C9AE6EA95D134C862842C7F879DA76F0"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_mi.pak",
+      "length": 70718,
+      "sha256": "788013F6E37BA9D7F7C5010F65F758FC790532A66819626FC08DF9CBF15A54FF"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_mk.pak",
+      "length": 109687,
+      "sha256": "3E4049ED5508130CAE6526DA601775223BE2A49501438985B5CEED6E95F64B27"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_ml.pak",
+      "length": 171848,
+      "sha256": "7DF9D012CE1BE042AA437AF7C51E7CC211601FB9DB297C8273C472C9BA100CEF"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_mr.pak",
+      "length": 144303,
+      "sha256": "8C0D17EF5F9D10E6BCC1D9F0B1290C6F6C16DF00D5CF7C833595B5C24139ECB3"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_ms.pak",
+      "length": 67201,
+      "sha256": "3562C62BB86C7D1F74D018EB0D3F49B338DDD243026D2DA051E4E329A61A43C4"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_mt.pak",
+      "length": 72829,
+      "sha256": "FB58045CB7F77A67E727335D827AB376A831D5FDDE177E8D93A21B61933A2764"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_nb.pak",
+      "length": 63110,
+      "sha256": "B70572086BDEE841AF243A52E1F0200BBB42FEDC2E08D392559A53EE6077DFF8"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_ne.pak",
+      "length": 148229,
+      "sha256": "D38FCF10F6CB02D6B5D0DCB7D38F19097BBE3F0AA9B6CE6C27C831009A5F1852"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_nl.pak",
+      "length": 67913,
+      "sha256": "2A144C50B829C1397803C29ED4B25DE13E0AEF343F99F9A68AA1D5013AFD30C1"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_nn.pak",
+      "length": 62974,
+      "sha256": "4E6E5DBBA46E775485DE93A22AA2DCCEACEB73DD0329FD1044EC346646F3CB7B"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_or.pak",
+      "length": 154786,
+      "sha256": "768EAF9D2F7FC1EAEACDE64EC68371B2BAD6EA76BAEE827D76CA0F340D3A377A"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_pa.pak",
+      "length": 147466,
+      "sha256": "561652E6F98544A9F21EE26E6D206F19023F587F6BC19CA30046A2F8F102BD13"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_pl.pak",
+      "length": 74820,
+      "sha256": "14F469513CC619C9C62B1C8E3585C95A113883EA645C7334F6486A77B54B17FA"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_pt-BR.pak",
+      "length": 68210,
+      "sha256": "56D275C08E5E505CDF93E9D972CF0C7CEC20C0302CDD25CDB7BA662AF5BD45AB"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_pt-PT.pak",
+      "length": 70455,
+      "sha256": "DB74C69B01480A1820FB82540C603B9AD910B8604F4B5D98E20EC6842DD0F035"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_qu.pak",
+      "length": 70419,
+      "sha256": "B04E43A6CDFA9F9D8C2006E7B4AD38C11D4B8E1962AF0846724CF753A36800A2"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_ro.pak",
+      "length": 71377,
+      "sha256": "14BE08437C1ABE119BC20183B474E958F47D26CFAEB53847B30341ABF7569101"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_ru.pak",
+      "length": 109769,
+      "sha256": "5F27269F429970172358F4A37422035152ED7FA13C5C54EEB2A818D4536E00ED"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_sk.pak",
+      "length": 70927,
+      "sha256": "E55E67C6D6FBBCFFBAFEA27A6F3278092474D0AE5352A2ACDA8CEDA97C14931F"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_sl.pak",
+      "length": 68602,
+      "sha256": "B19C96369D22D63599DFF6BBD320DF89F43BC1C717E1276A03EE3D71E0B9755C"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_sq.pak",
+      "length": 70496,
+      "sha256": "76446BE64828ABCE485865F5B69140CB7761E2933CFC39EA6BD810D246ADB92F"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_sr-Cyrl-BA.pak",
+      "length": 105619,
+      "sha256": "9D94C40BE938286E7C3334D6E4090954CFD127BB2B7E61D2F1B35022D7022D93"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_sr-Latn-RS.pak",
+      "length": 68580,
+      "sha256": "25CC860B4C266012D7BA5527267BC37FD9378656F452AA869795590D19C831B7"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_sr.pak",
+      "length": 107242,
+      "sha256": "5081C696D7C3869DFB53447071E67DABA43225F26273574135C946C408ABAF90"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_sv.pak",
+      "length": 64226,
+      "sha256": "6BAA3BB5E0D7908B4E94305CDC26DE9D4E6C03BF7891249E56C3E2DB9D48A450"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_ta.pak",
+      "length": 166993,
+      "sha256": "AA2EBD37DBE843C97FB4E7C2C8C5A4BD5F51FEF866B73C008912E831FA6EA9BB"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_te.pak",
+      "length": 153771,
+      "sha256": "DFFF0E4831207F20A320A70B42CA55F263924AC19884D58F57B69E041869E201"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_th.pak",
+      "length": 135731,
+      "sha256": "BCEDA97B8D7EA3A104654A7E9A52B78BD2F5D172E6AA741CAA717D820E609CAC"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_tr.pak",
+      "length": 69989,
+      "sha256": "9A9532D553E904EF904CC2E15C1C8179D8345139BE41447D5FDCAA3F98DC70DA"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_tt.pak",
+      "length": 106647,
+      "sha256": "C9AB1E92CE023E1979FCD78F5334B8918CAE7E79BCE39D3A29796FACE45B4CC3"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_ug.pak",
+      "length": 107854,
+      "sha256": "4018F411F756985A3FB0263B65B731A4915C688831DFD96F40D7F9AA637797BA"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_uk.pak",
+      "length": 106061,
+      "sha256": "F41C2EE18311F4273B089D28DFB3D96DD4B0FCEFAE9704487554BAA458FEAE38"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_ur.pak",
+      "length": 104042,
+      "sha256": "BDABE36933455238D63630BFA468D7D7B7BFF4235EB0924A3C5820B682EF0886"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_vi.pak",
+      "length": 80127,
+      "sha256": "E0A5A5EF8E26B39137F15EE4A847FA4FA32025FF7C2C7E6638F39EDD12451A2E"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_zh-CN.pak",
+      "length": 56007,
+      "sha256": "4BC767725DDCCE8E5BE672EA3F79CE15540687E9EEA02C80AF05603568193C70"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/copilot_overlay_strings_zh-TW.pak",
+      "length": 58223,
+      "sha256": "F43884C114E81BB4E9293EB026457962E5FCAE3C0A2B9AE0876BC9FB7ACD31A2"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/cs.pak",
+      "length": 1213973,
+      "sha256": "3E34FD09B135D06763803B91B37184392FCB685A49C5ED33012DB3FEC2707156"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/cy.pak",
+      "length": 1202567,
+      "sha256": "9DF525245537DBB573FFDBB0008BAE0EB787D2F3BFB67F630C21993304ABF41D"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/da.pak",
+      "length": 1088004,
+      "sha256": "944F9C74F6C51D1F85E95CC6CDE08A7B5095D1DB03CB895C0CACE43D6EA48A74"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/de.pak",
+      "length": 1213743,
+      "sha256": "238FA89C9CB77ED603BD4BF4CDE666D7C36BFB5361EDFCE64BD5E3DE3C5D8724"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/el.pak",
+      "length": 2066979,
+      "sha256": "49A2F0EAA63D682A875AD767548664397D8144A31DFB4B2E8A1CD385F2560759"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/en-GB.pak",
+      "length": 989296,
+      "sha256": "3810F07D7F6D2FD4DBD7412C94D6662ABBF9EF33B14B2C59A0E98A0F9EA2DB77"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/en-US.pak",
+      "length": 969735,
+      "sha256": "30ADE22BDCDA92E7252DD3B951906381EC7DCF2B792293337CCCB5135814F9D0"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/es-419.pak",
+      "length": 1204207,
+      "sha256": "AB6B7628F1604E1617AF3A24E1FDA04339F662FADB27B40D956980F0716641E8"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/es.pak",
+      "length": 1204821,
+      "sha256": "097349E1889C90AFF6AC4073DC22A2140F78D41B59E0DC43E00DADBC6200EDBF"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/et.pak",
+      "length": 1076452,
+      "sha256": "F1DD778A6EC9173CB72FFEF0A1E4757F97D51A8AEC4FF3218215931EDD0494BB"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/eu.pak",
+      "length": 1119233,
+      "sha256": "8139E25303131A219CDE8DFB4E1722618BAD9F55701FD1DCFB07BA0077EC3EE4"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/fa.pak",
+      "length": 1683983,
+      "sha256": "F9C679C3347292E9BF48D5BA82D79459ACCA41A7B127E13C17F4E5DF90B89557"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/fi.pak",
+      "length": 1124775,
+      "sha256": "1B413E46EA94EE42F70D7E4F56B25B9C01E6057802EEB8E0CDFEBA0C363E29A1"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/fil.pak",
+      "length": 1212836,
+      "sha256": "6428A2F52E41B680593E6F26E245F5D4A404473FDA30285EAA8F6362E80ACE8E"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/fr-CA.pak",
+      "length": 1297845,
+      "sha256": "8F1F501DED9281B94796F4AD2BAA895ACD338039659A0B9845751E9E3A93D976"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/fr.pak",
+      "length": 1288740,
+      "sha256": "559574E486A0DCDB93D9DB34EF3AF266B26846E4049C528CAD3FC36909EC00AF"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/ga.pak",
+      "length": 1291767,
+      "sha256": "9065EA30B06F6C4B385BD5D296D177B7650069880E9C93437F6746E143EF51D7"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/gd.pak",
+      "length": 1362491,
+      "sha256": "AA17D9B422F16A84FB0EF00A2F68C4E8A77ADBB9AD198C6ADE1B7589B584D0E0"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/gl.pak",
+      "length": 1153187,
+      "sha256": "F650DC067D92909506EA90CC00A2CF64C0E79C53348F7121ED54DBC81BE3582C"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/gu.pak",
+      "length": 2317596,
+      "sha256": "DD50A6AEA555FE961CB513D3DE89D9286CA6DFD32FF57CB5C8187E5F90AC403C"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/he.pak",
+      "length": 1399905,
+      "sha256": "6909520BCD1D47BB46DF2033551991ADEE90459CD6EEE4D30D7CCD805BAA0345"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/hi.pak",
+      "length": 2312991,
+      "sha256": "5973D73CCC517195DF840BF29A9842491EC3B199E49B5F4FCD0A7F7D4BF0DA86"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/hr.pak",
+      "length": 1175518,
+      "sha256": "D9143FE79CB3D822DD9A427A3D0F36B6F873F86AA7683684181FA124C64D8E47"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/hu.pak",
+      "length": 1243200,
+      "sha256": "B781FECA3295A6E4F379E869874483B245383C14AE1B59696C0024EA97C9C5F1"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/id.pak",
+      "length": 1062193,
+      "sha256": "C141385067417018FBED9E5635FCB31EAEA42FD8D3ADF484C87ECB24A6648A09"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/is.pak",
+      "length": 1141483,
+      "sha256": "0ADE5F4EBA364A3C8ABE419881911788F240222FBDC8F028E4A42946BC167C73"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/it.pak",
+      "length": 1188267,
+      "sha256": "0758B3C9F04F1E763295059D98C59429F7916F236A4CD477548DF4F90FC43514"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/ja.pak",
+      "length": 1385176,
+      "sha256": "CCCE7A5B7C419092E140CCEEEF1D157E5F48E42B54655FEF34806CDE0A2C2986"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/ka.pak",
+      "length": 2585369,
+      "sha256": "18E002E91CFC8F0FA0D57AA1092B9427B03F03AC5BBE5B8943255781B9CA5391"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/kk.pak",
+      "length": 1828849,
+      "sha256": "D06F307758DCBFD4283336A883713940DC6A3D454D15FFAFF43413942ED347C5"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/km.pak",
+      "length": 2490521,
+      "sha256": "B8FF36FA68BA5664F35AC0E584B06A25AF7919E9B043A808F7EAD65CB6066BD5"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/kn.pak",
+      "length": 2589422,
+      "sha256": "5B1FAF601591CFA878BD79EE72A109512233993089E7D3D02E8679D3AB979648"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/ko.pak",
+      "length": 1167605,
+      "sha256": "1A98D6A3F628B59E3ABA8CD92B1385CD1E231548498F90A30CFB12E883945F73"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/kok.pak",
+      "length": 2232032,
+      "sha256": "75BB4CB2A1AC5DAE600CE234C0AA60C0575B87311E375FDF43E941AD64D3E9A6"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/lb.pak",
+      "length": 1172110,
+      "sha256": "CD35FB37D41AC025507ACAC643C03AE0708A9F58D36EF0386D917970693329CC"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/lo.pak",
+      "length": 2260504,
+      "sha256": "E3438CF40B275B700936C31C63368FA8D14A4D4AD012AC23BCA79D9D5CE9B55C"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/lt.pak",
+      "length": 1231143,
+      "sha256": "26AB976002F44C685B71FFCB81A8F3E6011634C8F66CCA99D4417620F81FC55C"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/lv.pak",
+      "length": 1198068,
+      "sha256": "DE5DB0F97F4205E7F2EC085F44C304CC0F67428EBB0C1E248C17B098DC7F175C"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/mi.pak",
+      "length": 1172663,
+      "sha256": "D2D594283F0CA5C114252DB28A761A97DEE62E92048506E1D7FCAF3ABED41BA8"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/mk.pak",
+      "length": 1863465,
+      "sha256": "0FB7DA10A2B67E09BE8B839388BA7BB878A15FA511C3601AD371B0F1B10502D0"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/ml.pak",
+      "length": 2834955,
+      "sha256": "178FBE7756F96BB54D2894931E6415ACB094E2AD54DCC962F2A484A57344CA1A"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/mr.pak",
+      "length": 2335867,
+      "sha256": "42C3D2374D74318D01E37EF358DD58D3AEC02EC651BACFB5645FDDD7973051A8"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/ms.pak",
+      "length": 1096229,
+      "sha256": "8BB080443AB1841105C292ED8A0FA7E7057D5E2836BF1F05B0C532A661EAE881"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/mt.pak",
+      "length": 1250873,
+      "sha256": "336AF820DC6C3FF25BAB3C336366FB3E3EFCF22751566D9024071805DE1507D3"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/nb.pak",
+      "length": 1059059,
+      "sha256": "72E2FC572D70A26586E288CF0E297D675406DA3067016BEDB32DCBF6CEBC2330"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/ne.pak",
+      "length": 2482993,
+      "sha256": "1052AE07547575885D3FAB5125C913229D6E08CB191B0DC9737E4287D59ADA81"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/nl.pak",
+      "length": 1133329,
+      "sha256": "D50B14F352BAC65FB4B40BF5BBEE0D44FB65235449FCB3FC6483EA1EB3D4D9A4"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/nn.pak",
+      "length": 1063412,
+      "sha256": "AE8B247B9646EE1D81074921E34F08BAF2FF1648BB854982F32E76E8030CBFCD"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/or.pak",
+      "length": 2577920,
+      "sha256": "FA42F173E63758064E90CE38A6A1C109A00CD6F65E7693A2D0A9F439EAEC1232"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/pa.pak",
+      "length": 2359463,
+      "sha256": "8C7F746089C35B1FC7A676A41E8B78C8B348729DDC8C594B01AF0ECC6F18F04A"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/pl.pak",
+      "length": 1261361,
+      "sha256": "044CEC951F080219BDDCFA528681DE17CC7C96290379CEC30206D0A4D551B4D8"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/pt-BR.pak",
+      "length": 1169048,
+      "sha256": "7A8AE127C2B25F359FC59128CB3BBC82A8ACC4EEF64B42D2894386395FE59802"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/pt-PT.pak",
+      "length": 1203311,
+      "sha256": "1EE3334D1900EEE74F91A9D47C5B8F85818742E8E986F54457BE2D1EEFF0FF7C"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/qu.pak",
+      "length": 1204228,
+      "sha256": "95D8E72F0014B7CF0247A2AAD0EC275EA8EDC56BA371213195752724B211A273"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/ro.pak",
+      "length": 1216343,
+      "sha256": "FC272284424572EC0B3CCCB6A8CFBFFC7B42ED605BA545FE31FEF22DA5A927FD"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/ru.pak",
+      "length": 1909508,
+      "sha256": "29387BB881A897AB5BF7E9782075A5A022C2E26C3961ED24FF2C9EF5415A25CB"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/sk.pak",
+      "length": 1236541,
+      "sha256": "F5226EC4E4305FA76AA1D9BF635D706E4461A18186DD2259AEBEE89A7226C659"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/sl.pak",
+      "length": 1173590,
+      "sha256": "C016434C7DF7E84B5C594DB78D0416205477F8118DA6D0D50C4B546BCBBA1E26"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/sq.pak",
+      "length": 1190985,
+      "sha256": "E24171379796B11A4C44E03BFB3327B7B953B1360066DA25D22B1C17A0A3C96C"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/sr-Cyrl-BA.pak",
+      "length": 1804561,
+      "sha256": "27138B246EB5FBFF722985501C6A3143AC025CBF19DE23505BB9167993E901DA"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/sr-Latn-RS.pak",
+      "length": 1166322,
+      "sha256": "43826C07B8D975D4718931C4BA6F44EE6E825FE2DF45B881D75ED9594969BF0A"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/sr.pak",
+      "length": 1822802,
+      "sha256": "C8B195EF4D0654D460B3E6C1F12782B0D5EECB334691BC2A981D880823BE457C"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/sv.pak",
+      "length": 1089044,
+      "sha256": "8CB3FB35D45908F6333D2B8518551B0F38EBE4F2765D47817CD55E6A5695A429"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/ta.pak",
+      "length": 2823661,
+      "sha256": "DEB87ADB79F7867C730DA1023CA22DDD3951FBEDAE3D9346D52E46667E06ED9E"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/te.pak",
+      "length": 2551352,
+      "sha256": "68BB5DE669C1CBA6525A8DB4A9B7D22678ABD7DBDAB16B761EC22646D0C5E048"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/th.pak",
+      "length": 2234792,
+      "sha256": "CA41590CA76F81C4ACF9BD8A046428D2833B5C19FA17EDCBAF7C6EEAA8CFCEAA"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/tr.pak",
+      "length": 1166164,
+      "sha256": "2DD24934F4E400EF67C5D1AA697A127AEE15D6BABE5E52DFCB87C79E1EEAA5EC"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/tt.pak",
+      "length": 1837128,
+      "sha256": "37992AC27E25C33A54A92F842763B987CA9DF996F46F7AE9B145A0F8D1758F4B"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/ug.pak",
+      "length": 1778409,
+      "sha256": "4A965118413DD27D50399ABA331E5AABAA73CCD62B3B3A38C03673356B467B19"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/uk.pak",
+      "length": 1875204,
+      "sha256": "FDE511D3A1A65A97644F1654F64E8CC4322C7C8C1145EE8DC545077DEA0B9A6A"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/ur.pak",
+      "length": 1703415,
+      "sha256": "0A5D07F31616BEF83A0E7FA4E7ECC1074CE3DA6A79596732BC0382F64C4BA848"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/vi.pak",
+      "length": 1333431,
+      "sha256": "46D8220515C7652398CBDB8E35B3D58A74FC6D5F7D810B7B602B0E133531B003"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/zh-CN.pak",
+      "length": 930481,
+      "sha256": "BB231657DC78715E7667CD5AE7F0ACC6805948DEADFFC20E305FDFE45524CA86"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Locales/zh-TW.pak",
+      "length": 962759,
+      "sha256": "E3B85E87F19A78EC2B69E31E84276C0F124AD91EFA9908856133459ED0EC5220"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/MEIPreload/manifest.json",
+      "length": 238,
+      "sha256": "44844CF3DDE6E80087AE0E6BF0D9326D7EF7D23326D24AC83AF0850BE26923D2"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/MEIPreload/preloaded_data.pb",
+      "length": 8254,
+      "sha256": "C6070A157B4E28D16FBCCBD233E93846DDB070C85E1A1BC64469B7A5F1424FAD"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/microsoft_shell_integration.dll",
+      "length": 463688,
+      "sha256": "4861FD9C5E78C5C38BA9D1175E7024261A93A6075864814204A0DC8D08FCECCC"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/mip_core_gn.dll",
+      "length": 8606536,
+      "sha256": "ED6268551124FD498369B7B8E3A11FB1BD44A89047612F1392A0C85527C92BAC"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/mscopilot.exe",
+      "length": 5008712,
+      "sha256": "AD8ACCE7C65DDA184B2D4D80448475E0E07A3CDE0FF04CB2E70CFBDD67CE5920"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/msedge.dll",
+      "length": 355200328,
+      "sha256": "033D957E39D32AECA0F4B457B325EA8829306C3D9324DA05C7CF5378ACFF51AE"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/msedge.dll.sig",
+      "length": 1389,
+      "sha256": "770E4C1D1CE65603FF0CA1357EF66DF3204AF2BD9225A24A9A607D338BDCC795"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/msedge_100_percent.pak",
+      "length": 1568366,
+      "sha256": "BBFB3DB126B4090E3419958D96DD76274FCD2C241E969AF4EAB5E92E9303E890"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/msedge_200_percent.pak",
+      "length": 2268534,
+      "sha256": "DC87B8E01497D9F64E97C2C8CBFFE6FC084AA14D9489BF8839E53D73370043E9"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/msedge_elf.dll",
+      "length": 4053832,
+      "sha256": "1D4C5978C99DBCC6B5EA107EC9B002DF5BD56857508404686CFB9E5E69C60F4E"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/msedge_wer.dll",
+      "length": 125768,
+      "sha256": "FC9232381B7364CA08393F6B4596F682834B3C9658B412FAF2C790FD1A6B4ABD"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/msedgewebview2.exe",
+      "length": 4911936,
+      "sha256": "8B6FABDF9F4EBB331CB7325BB9947E4E3F9A2B5345602FEEACF277B1F9F355BE"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/msedgewebview2.exe.sig",
+      "length": 1389,
+      "sha256": "BD020C396087423BCC6BD46CC8D499374762CF75BFD9C127C9EC944244F82D28"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/mspdf.dll",
+      "length": 18856264,
+      "sha256": "C1C32D6B3E0A7F98C5D52E0B8C67500E8A9827478D90A3261BD51DAEC471C25D"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/msvcp140.dll",
+      "length": 653576,
+      "sha256": "283101E8E7FB0D6735945F784F919ACCB840E58BD5203B3F99545B39CD510D02"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/msvcp140_codecvt_ids.dll",
+      "length": 41216,
+      "sha256": "9C0932748716ED3D10C4E5F9A38CB2BF0CA8DFE2DA2B41DF8A2FDDB051775AD8"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/notification_helper.exe",
+      "length": 2868552,
+      "sha256": "227531D228C90649A6953D22727565D8F71F34965C7471C3001CEA8DFF8179E9"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/oneauth.dll",
+      "length": 6596936,
+      "sha256": "A3AC91264E775082A4C9453098E1550EE7FE0A9746265230B2304441C2885F66"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/oneds.dll",
+      "length": 3540808,
+      "sha256": "98B45FC1CA134123EE48CC0F2E71AC69BA17DCCCE5307E2BF16A763163F50823"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/onnxruntime.dll",
+      "length": 11282760,
+      "sha256": "94CD5E9A236D6E56619D6C203932B0708D8937C4289071A139D0C041247F951E"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/onramp.dll",
+      "length": 474440,
+      "sha256": "098D78DB0ECD0E437A681F4F0608DB8290296484E7EFC990A901125415A9397A"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/PdfPreview/PdfPreviewHandler.dll",
+      "length": 261448,
+      "sha256": "AF6C110F25E1B532C34A488820893FDA5E421A67B7DFFFB3E0ED75DF992ABCCF"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/platform_experiences_helper.exe",
+      "length": 3186504,
+      "sha256": "E4E52E72A5B56558B1CF1E259CBC9DEF1615F374F9BC51B9D9E99B8589B969BC"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/prefs_enclave_x64.dll",
+      "length": 116504,
+      "sha256": "235D3E53B48FA12756D9563ADA650889356F3A98BD48BE88AEF2D9F09F8A2DAE"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/resources.pak",
+      "length": 34472217,
+      "sha256": "A6E20956362156BCD59983CBADC460419FF3E65593A45978C2CBBA2B54C00B92"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/show_third_party_software_licenses.bat",
+      "length": 270,
+      "sha256": "3E867E263B64592B2DAD5C334B6AA46D0BB46A20AA0DB01C5FF08C707C3E148D"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/telclient.dll",
+      "length": 4092232,
+      "sha256": "7B98E9B296E22EB5AB1F513F59CCE49981EA02442B7B0CDC165B9B825A1D8C93"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/textInputMethod.sccd",
+      "length": 18615,
+      "sha256": "F88664C021237BBC0299B5AE3F5686B915E3007BF2902BE8186AD847476447BF"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/manifest.json",
+      "length": 132,
+      "sha256": "DE864BF0AB8ABACFBA536D4E9764ECA658F903BD2457F955E128C4EE181C7E58"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Mu/Advertising",
+      "length": 19889,
+      "sha256": "231BE4E0BE45F588B161634C816B9A5A49F530C0DCB55461D37715A94482DCA1"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Mu/Analytics",
+      "length": 4036,
+      "sha256": "BBA2063D20D70F4AB06DC2AE04C2564CC2B8C631B6DAB68248957DBDF107FDD2"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Mu/CompatExceptions",
+      "length": 689,
+      "sha256": "5B462316A51C918D0BAE95959BF827CB9C72BBD84FFB0E43B750AA91FBF3BA53"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Mu/Content",
+      "length": 4486,
+      "sha256": "9A63F38E22B8573CBD47A4EF7B67CCB0934B87239E075C5CFAFC7A1014E340C6"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Mu/Cryptomining",
+      "length": 552,
+      "sha256": "BDEE796BF07922C152D770CD5928955F1B12C12515C4DB6FC0AB8D2AD0C44C4E"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Mu/Entities",
+      "length": 69999,
+      "sha256": "F6E93C83D9E3CFDFF064535647CEE76FC85AA1C86FD22A93DCF3D2C377346D94"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Mu/Fingerprinting",
+      "length": 1113,
+      "sha256": "05B29240A28BB75B4535D558EDC510EB92DF0AC27E9502498B99CDBC576B8298"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Mu/LICENSE",
+      "length": 35147,
+      "sha256": "8CEB4B9EE5ADEDDE47B31E975C1D90C73AD27B6B165A1DCD80C7C545EB65B903"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Mu/Other",
+      "length": 34,
+      "sha256": "2B4A47B82CBE70E34407C7DF126A24007AFF8B45D5716DB384D27CC1F3B30707"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Mu/Social",
+      "length": 754,
+      "sha256": "4955C3E7F56641A4AE0CE9C79B4CEEE4B21733B0F6DEDC980BF8D822A792EBA2"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Mu/TransparentAdvertisers",
+      "length": 105,
+      "sha256": "D2CD0BEF5F45DAF490C53E705D6F67DFE12390C72A00EFA6F5117432BD8EDB8C"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Sigma/Advertising",
+      "length": 21511,
+      "sha256": "5C62EE354070033DBA1BAD40DCDE115A81DB45943B2274FAE7059A5AA5C61D33"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Sigma/Analytics",
+      "length": 3349,
+      "sha256": "D303BE86132F8D7131941D41736694C2E29647EBAECCB38C0976FE66616EC8AF"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Sigma/Content",
+      "length": 5938,
+      "sha256": "70C295600066E9D3FEEACD6BFC735BBCAC6243694E4259477822D3DB252729E1"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Sigma/Cryptomining",
+      "length": 32,
+      "sha256": "696E930706B5D391EB8778F73B0627FFC2BE7F6C9A3E7659170D9D37FC4A97B5"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Sigma/Entities",
+      "length": 131834,
+      "sha256": "A5409D2C6A8CBD9339A95A5E09FCAEDD4546A49D47FC4EBEDA2D8749CFC66987"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Sigma/Fingerprinting",
+      "length": 2307,
+      "sha256": "5306139881E81EEBFFD97DE016130FDBB04E3AE976D94AD7A74E5DEE63FBAFCD"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Sigma/LICENSE",
+      "length": 66,
+      "sha256": "44071E0FCFFB9A9A32E8FA7010BB18DBC41AFD0B176F81BF700B15B638A88A51"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Sigma/Other",
+      "length": 34,
+      "sha256": "2B4A47B82CBE70E34407C7DF126A24007AFF8B45D5716DB384D27CC1F3B30707"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Sigma/Social",
+      "length": 3434,
+      "sha256": "28AC79097CF67587A228FDFE4746A1A9B31DAE94D5A63BB3FCAA82443D69E7AF"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/Sigma/Staging",
+      "length": 1361,
+      "sha256": "F90F4CB0976A046E93978971B58FBA24BC93B0129E8612FDD0E5646A1BEBED22"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/Trust Protection Lists/trust_protection_lists.bin",
+      "length": 230781,
+      "sha256": "08494CCA10CE6CA8F2A66B4D4A7103EBC1CC201EE107C45E6152D7FF8F7C431B"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/unified_copilot_telemetry.dll",
+      "length": 1745224,
+      "sha256": "8B5E6E1EC94CFE23EB3CAE9D77F924299B2DDDC77A3C10F2CAA86247590B87EA"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/v8_context_snapshot.bin",
+      "length": 769976,
+      "sha256": "A77D5A66934587D3E3B5AB8DA6516A68FD77B6398BB69E6CD362C41987E2A9C3"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/vccorlib140.dll",
+      "length": 360712,
+      "sha256": "CEAE7380B8310863EE8FAE30F78B84614904BF0FA28985989819E6E39D24CAA4"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/vcruntime140.dll",
+      "length": 188680,
+      "sha256": "7B5F653C15CCF87B7DA81E9185C62F67514DB866FCAFC2627D37229BBF8B9EA7"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/vcruntime140_1.dll",
+      "length": 60168,
+      "sha256": "EB2813468FDCB1893DE66E9EF41054F9C005D16BA585E3F7FC555F7791581CE9"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/vk_swiftshader.dll",
+      "length": 4563272,
+      "sha256": "7920B27008F425905CD5FCD8D94CBF1F83444429415CFBB0287F4B5FB9BAFDAC"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/vk_swiftshader_icd.json",
+      "length": 106,
+      "sha256": "32D83FF113FEF532A9F97E0D2831F8656628AB1C99E9060F0332B1532839AFD9"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/vulkan-1.dll",
+      "length": 975688,
+      "sha256": "A83BB57D54E880078EFA37DE72375B82CEEE70AA170E65B3C665AC6200E3FFD0"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/wdag.dll",
+      "length": 251208,
+      "sha256": "EE5CF51772B67D060CCF174870C659D890EDEE5841BE68E7D022D5B68AB9DFBB"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/webview2_integration.dll",
+      "length": 31560,
+      "sha256": "064904D186E639D7E1C387916916799033945F39074E904CCA1D646156BA9D2A"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/WidevineCdm/_platform_specific/win_x64/widevinecdm.dll",
+      "length": 22716072,
+      "sha256": "D5A6D4383F0765B19480D47D83B4926F57FC45BB4ECEFBEEFA7FCEA3556CA72D"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/WidevineCdm/_platform_specific/win_x64/widevinecdm.dll.sig",
+      "length": 1389,
+      "sha256": "36CAFCB11C972D5B7C5C5B1144CB9DA0827DB191A1C3DEB849BBD9187F819047"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/WidevineCdm/LICENSE",
+      "length": 473,
+      "sha256": "20DE375707692099B3132084695377CE5FEC0AEC05813DEDCCE094B8EDA44386"
+    },
+    {
+      "path": "Runtime/Microsoft.WebView2.FixedVersionRuntime.156.0.4314.58.x64/WidevineCdm/manifest.json",
+      "length": 1002,
+      "sha256": "DCA3CD7A673D0776A085C0B8958A85BDD8392923DB21A0B55F4D37210F752322"
+    },
+    {
+      "path": "WebView2Loader.dll",
+      "length": 194912,
+      "sha256": "D3FCE90BDEECB08596E377DEA6A316354DD8949E32FF09B89D51BE00C14E21B6"
+    }
+  ]
+}

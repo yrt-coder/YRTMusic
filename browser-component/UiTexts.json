@@ -1,0 +1,18 @@
+{
+  "The bundled browser component is missing or incomplete. Reinstall the full YRT Music package.": [
+    "内置浏览器组件缺失或不完整。请重新安装完整版 YRT Music。",
+    "內建瀏覽器元件遺失或不完整。請重新安裝完整版 YRT Music。"
+  ],
+  "The bundled browser component cannot be a linked folder. Reinstall the full YRT Music package.": [
+    "内置浏览器组件不能使用链接文件夹。请重新安装完整版 YRT Music。",
+    "內建瀏覽器元件不能使用連結資料夾。請重新安裝完整版 YRT Music。"
+  ],
+  "The bundled browser component cannot be a linked file. Reinstall the full YRT Music package.": [
+    "内置浏览器组件不能使用链接文件。请重新安装完整版 YRT Music。",
+    "內建瀏覽器元件不能使用連結檔案。請重新安裝完整版 YRT Music。"
+  ],
+  "The bundled browser could not be started. Reinstall the full YRT Music package.": [
+    "无法启动内置浏览器。请重新安装完整版 YRT Music。",
+    "無法啟動內建瀏覽器。請重新安裝完整版 YRT Music。"
+  ]
+}

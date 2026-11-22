@@ -1,0 +1,14 @@
+{
+  "The audio stream did not become ready. Try again.": [
+    "音频暂未准备好，请重试。",
+    "音訊尚未準備好，請重試。"
+  ],
+  "The audio stream could not be played: {0}": [
+    "无法播放音频：{0}",
+    "無法播放音訊：{0}"
+  ],
+  "External WebView2 overrides must be removed before private audio playback.": [
+    "请先移除外部 WebView2 覆盖设置，再使用私密音频播放。",
+    "請先移除外部 WebView2 覆寫設定，再使用私密音訊播放。"
+  ]
+}

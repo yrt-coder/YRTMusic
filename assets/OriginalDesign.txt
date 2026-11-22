@@ -1,0 +1,6 @@
+YRT-GPT Original Y Music Mark
+
+Original geometric design commissioned for this application: the vertical stroke of Y connects to a musical-note head, with two sound waves at the right. No existing brand logo or stock icon is used.
+Editable master: logo.svg. Reproducible renderer: GenerateIcon.ps1.
+Windows ICO sizes: 16, 20, 24, 32, 40, 48, 64, 96, 128 and 256 pixels. logo.png is the 256-pixel transparent-edge export.
+Editor and signature: YRT-GPT, 2026.

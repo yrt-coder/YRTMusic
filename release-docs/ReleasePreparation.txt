@@ -1,0 +1,76 @@
+YRT Music v1.4.0 x64 | YRT-GPT | Release preparation
+
+Use Windows PowerShell 5.1 in the context that can access the original YRT-GPT
+signing certificate. The date comes from the same public GitHub Release. Actual
+compilation, signing and verification timestamps are retained in local records.
+
+Before preparing delivery, compile a private x64 runtime. Keep the exact app,
+configuration and reviewed x64 Components bundle together. Sign the app with
+the pinned certificate and retain Info/Signing.json and Info/YRT-GPT.cer.
+Use the signed executable for host tests and for the user's final review.
+
+With $project set to this source tree and $runtime to the isolated runtime:
+
+    & "$project/build.ps1" -OutputDirectory $runtime -TargetArchitecture x64 -BrowserComponentDirectory "$runtime/Components/Browser" -YouTubeComponentDirectory "$runtime/Components/YouTube"
+    & "$project/signing/Sign-Release.ps1" -ExePath "$runtime/YRTMusic.exe" -PublicCertificatePath "$runtime/Info/YRT-GPT.cer" -ReportPath "$runtime/Info/Signing.json" -CertificateThumbprint '829F1791163A1EEEF649844EAC79A294CCB7B82A'
+
+Before compiling a formally published build, save the verified GitHub Release
+API response and use it to populate the embedded changelog once:
+
+    python "$project/release-docs/Apply-GitHubPublication.py" "$githubReleaseRecord" "$project/assets/ChangeLog.json"
+
+Keep the repository's canonical release.json alongside build.ps1. Compile into
+a fresh runtime and record the executable hash after signing.
+
+The user must see the final interface and functional results and then approve
+both. Record their actual decision separately from the delivery folder as
+review-approval.json. Required fields are:
+
+    schemaVersion: 1 (number)
+    applicationVersion: "1.4.0"
+    targetArchitecture: "x64"
+    applicationSha256: SHA-256 of the exact signed YRTMusic.exe
+    uiApproved, featuresApproved: true (JSON booleans, after explicit approval)
+    approvedAtUtc: actual UTC ISO 8601 approval time
+
+If the app changes after review, repeat the affected checks and get approval
+for the new candidate. Do not infer approval from a passed automated check.
+
+Choose paths for $project, $runtime, $hostSpec, $hostSummary, $approval, $compiler,
+$outputs and $evidence. The evidence directory must be new. Use an isolated
+workspace path for $testRoot. The spec is a nonempty JSON array of
+{name,path,applicationHashField?,checksField?,networkAcceptance?}. The reports
+must bind the signed app and contain actual successful Windows host checks.
+
+    python "$project/release-docs/Write-VerificationSummary.py" --application "$runtime/YRTMusic.exe" --components-manifest "$runtime/Components/Manifest.json" --architecture x64 --spec "$hostSpec" --output "$hostSummary" --release-history "$project/assets/ChangeLog.json"
+
+The network status defaults to NotPerformed. If a network check actually ran,
+record its actual scope using the script's documented network options. Local
+fixtures cannot establish a successful live source check.
+
+After both user approvals, run:
+
+    & "$project/release-docs/Prepare-X64Delivery.ps1" -SignedRuntimeDirectory $runtime -HostSummaryPath $hostSummary -ReviewApprovalPath $approval -CompilerPath $compiler -OutputsDirectory $outputs -EvidenceDirectory $evidence
+
+Use the original signed Inno Setup 6.7.4 ISCC.exe. The script projects an exact
+x64 folder, independently recompiles the delivered own source and verifies the
+folder inventory before compiling the signed Setup. It does not run Setup.
+Supply -SupportSourceDirectory if the prior x64 folder with unchanged helper
+source is elsewhere. Only the current src, assets and build.ps1 may be used
+for the new application source. Failed attempts leave their evidence in place.
+
+In a desktop session without an existing installation registration for this
+product, run full installation acceptance. The script inspects the wizard and
+then installs, launches and uninstalls using a new isolated custom directory.
+An existing installation stops the fixture instead of being replaced.
+
+    $setup = Join-Path $outputs "Releases/v1.4.0/YRTMusic-Setup-v1.4.0-x64.exe"
+    python "$project/installer/InstallerAcceptance.py" --setup "$setup" --evidence "$evidence/Install" --test-root "$testRoot"
+    & "$project/release-docs/Verify-SignedDelivery.ps1" -OutputsDirectory $outputs -SigningSourceDirectory "$project/signing" -ReportPath "$evidence/SignedFiles.json"
+    python "$project/release-docs/Write-DeliveryIndex.py" --outputs "$outputs" --evidence "$evidence"
+
+Stop if any command fails. The final index verifies the exact reviewed app,
+folder bytes, source audit, three pinned signatures and successful full
+installer acceptance. Deliver the x64 folder, Setup and its checksum after that
+index succeeds. Raw host and installer reports, profiles and test audio stay
+in private evidence. GitHub publication is a separate action.

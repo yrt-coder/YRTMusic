@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "product": "YRT Music",
+  "author": "YRT-GPT",
+  "currentVersion": "1.4.0",
+  "releaseDate": "2026-11-22",
+  "license": "MIT",
+  "entries": [
+    {
+      "version": "1.4.0",
+      "date": "2026-11-22",
+      "status": "published",
+      "changes": {
+        "en": [
+          "Updated the sidebar, settings, player and song list. Click a cover to play or pause. Local and download lists show duration and size.",
+          "Added an editable playback queue and local playlists with playlist favorites.",
+          "Added a song details view with synchronized lyrics and downloads from gequhai and YouTube where available.",
+          "Added loading modes and a retry for recoverable playback failures. Closing defaults to the system tray. Added optional local diagnostics."
+        ],
+        "zh-CN": [
+          "改进侧栏、设置、播放栏和歌曲列表。点封面即可播放或暂停，本地和下载列表显示时长和大小。",
+          "新增可编辑的播放队列、自建歌单和收藏歌单。",
+          "新增歌曲详情与同步歌词显示，并支持下载 gequhai 和 YouTube 上可确认的歌词。",
+          "新增两种加载模式和同曲重试。关闭窗口默认缩到托盘，新增可选的本机诊断。"
+        ],
+        "zh-TW": [
+          "改進側欄、設定、播放列與歌曲清單。點封面即可播放或暫停，本機和下載清單顯示長度與大小。",
+          "新增可編輯的播放佇列、自建歌單及收藏歌單。",
+          "新增歌曲詳細資訊與同步歌詞顯示，並支援下載 gequhai 和 YouTube 上可確認的歌詞。",
+          "新增兩種載入模式和同曲重試。關閉視窗預設縮至系統匣，新增可選的本機診斷。"
+        ]
+      },
+      "publishedAtUtc": "2026-11-22T04:50:06Z",
+      "githubReleaseId": 454209838,
+      "source": "https://github.com/yrt-coder/YRTMusic/releases/tag/v1.4.0"
+    },
+    {
+      "version": "1.3.5.2",
+      "date": null,
+      "status": "candidate",
+      "changes": {
+        "en": [
+          "Redesigned the interface and its playback controls."
+        ],
+        "zh-CN": [
+          "大幅度改进了UI界面，使UI界面可操作焕然一新"
+        ],
+        "zh-TW": [
+          "大幅改進 UI 介面，更新操作體驗"
+        ]
+      }
+    },
+    {
+      "version": "1.3.5.1",
+      "date": null,
+      "status": "candidate",
+      "changes": {
+        "en": [
+          "Added sequential playback.",
+          "Updated the Me menu colors.",
+          "Added Check for updates (Beta).",
+          "Updated About and moved version history to a separate window."
+        ],
+        "zh-CN": [
+          "新增顺序播放功能",
+          "调整主页菜单配色",
+          "新增检查更新（Beta）",
+          "更新关于界面与更新日志窗口"
+        ],
+        "zh-TW": [
+          "新增順序播放功能",
+          "調整主頁選單配色",
+          "新增檢查更新（Beta）",
+          "更新關於介面與更新日誌視窗"
+        ]
+      }
+    },
+    {
+      "version": "1.3.5",
+      "date": null,
+      "status": "candidate",
+      "changes": {
+        "en": [
+          "Improved music format conversion.",
+          "Enlarged song selection boxes.",
+          "Added Me."
+        ],
+        "zh-CN": [
+          "改进了音乐转换问题",
+          "增大了歌曲选择框",
+          "新增“主页”功能"
+        ],
+        "zh-TW": [
+          "改進了音樂轉換問題",
+          "增大了歌曲選取框",
+          "新增「主頁」功能"
+        ]
+      }
+    },
+    {
+      "version": "1.3.4",
+      "date": null,
+      "status": "candidate",
+      "changes": {
+        "en": [
+          "Optimized some behavior.",
+          "Improved the UI design.",
+          "Improved caching.",
+          "Added download format selection."
+        ],
+        "zh-CN": [
+          "优化了一些内容",
+          "优化了UI设计",
+          "优化了缓存",
+          "新增下载格式选择"
+        ],
+        "zh-TW": [
+          "優化了一些內容",
+          "優化了UI設計",
+          "優化了快取",
+          "新增下載格式選擇"
+        ]
+      }
+    },
+    {
+      "version": "1.3.3",
+      "date": null,
+      "status": "candidate",
+      "changes": {
+        "en": [
+          "Added in-app YouTube search, full audio playback and downloads, with more results loaded on scroll.",
+          "Added default MP3 output and a source M4A option. All required components are included.",
+          "Removed the installed-Chrome requirement. Website processing stays in the background during normal use."
+        ],
+        "zh-CN": [
+          "YouTube 改为软件内搜索、完整音频试听与下载，滚动到底可继续加载结果。",
+          "默认保存 MP3，可选来源 M4A；完整安装包附带所需组件。",
+          "取消预装 Chrome 的要求，正常使用时网页处理保持后台运行。"
+        ],
+        "zh-TW": [
+          "YouTube 改為軟體內搜尋、完整音訊試聽與下載，捲動到底可繼續載入結果。",
+          "預設儲存 MP3，可選來源 M4A；完整安裝包附帶所需元件。",
+          "取消預先安裝 Chrome 的要求，正常使用時網頁處理維持背景執行。"
+        ]
+      },
+      "buildDate": "2026-11-01"
+    },
+    {
+      "version": "1.3.2",
+      "date": null,
+      "status": "candidate",
+      "changes": {
+        "en": [
+          "Added YouTube Music official search and authorized audio links alongside Gequhai.",
+          "Added encrypted preview cache in .cache, cache-first playback, full-result background prefetch and adjustable retention and capacity.",
+          "Stopped playback at the end of a song; added a single-song repeat button and improved seeking."
+        ],
+        "zh-CN": [
+          "增加 YouTube Music 官方搜索入口和授权音频网址来源。",
+          "试听缓存加密存入 .cache，优先播放已有缓存；搜索后后台预缓存，保留时间和容量可调。",
+          "修复歌曲结束后继续播放，增加单曲循环按钮并改进播放进度条。"
+        ],
+        "zh-TW": [
+          "新增 YouTube Music 官方搜尋入口及授權音訊網址來源。",
+          "試聽快取加密存入 .cache，優先播放已有快取；搜尋後背景預快取，保留時間與容量可調。",
+          "修正歌曲結束後繼續播放，新增單曲循環按鈕並改善播放進度條。"
+        ]
+      },
+      "buildDate": "2026-10-31"
+    },
+    {
+      "version": "1.3.1",
+      "date": null,
+      "status": "candidate",
+      "changes": {
+        "en": [
+          "Simplified About page with version, author and date-only release history.",
+          "Per-user installation wizard and MIT software license.",
+          "More responsive search and preview interaction, with clearly identified cached results."
+        ],
+        "zh-CN": [
+          "简化关于页面，显示版本、作者及仅含年月日的真实更新记录。",
+          "增加个人用户安装向导，采用 MIT 软件许可。",
+          "优化搜索与试听操作响应，明确标识缓存结果。"
+        ],
+        "zh-TW": [
+          "簡化關於頁面，顯示版本、作者及僅含年月日的真實更新記錄。",
+          "新增個人使用者安裝精靈，採用 MIT 軟體授權。",
+          "改善搜尋與試聽操作回應，明確標示快取結果。"
+        ]
+      },
+      "buildDate": "2026-10-31"
+    },
+    {
+      "version": "1.3",
+      "date": null,
+      "status": "candidate",
+      "changes": {
+        "en": [
+          "Added inline online preview with pause, stop, seek and volume.",
+          "Collected all returned website search pages into one deduplicated list.",
+          "Improved compact rows, high-resolution wheel input and selection preservation."
+        ],
+        "zh-CN": [
+          "加入内置在线播放，支持暂停、停止、进度及音量。",
+          "自动收集网站返回的全部搜索页，去重后汇集到同一列表。",
+          "改进紧凑行高、高精度滚轮及勾选保留。"
+        ],
+        "zh-TW": [
+          "加入內建線上播放，支援暫停、停止、進度及音量。",
+          "自動收集網站傳回的所有搜尋頁，去除重複後彙整至同一清單。",
+          "改善緊湊列高、高精度滾輪及勾選保留。"
+        ]
+      },
+      "buildDate": "2026-10-31"
+    },
+    {
+      "version": "1.2",
+      "date": null,
+      "status": "candidate",
+      "changes": {
+        "en": [
+          "Introduced the original Y/music icon and editable artwork.",
+          "Added System, Light, Dark and Custom themes and three interface languages.",
+          "Improved download progress, retries and persistent history."
+        ],
+        "zh-CN": [
+          "采用原创 Y 字母音乐图标，并保留可编辑原稿。",
+          "加入跟随系统、浅色、深色、自定义主题及三语界面。",
+          "改进下载进度、失败重试和持久化下载记录。"
+        ],
+        "zh-TW": [
+          "採用原創 Y 字母音樂圖示，並保留可編輯原稿。",
+          "加入跟隨系統、淺色、深色、自訂佈景主題及三語介面。",
+          "改善下載進度、失敗重試和持續儲存的下載記錄。"
+        ]
+      },
+      "buildDate": "2026-10-30"
+    },
+    {
+      "version": "1.1",
+      "date": "2026-11-04",
+      "status": "published",
+      "changes": {
+        "en": [
+          "Changed the workflow to search first, then choose individual or multiple songs.",
+          "Added a saved custom destination, background Chrome and standard Windows menus.",
+          "Kept a 14-point default with 12/16-point options."
+        ],
+        "zh-CN": [
+          "改为先搜索、再由用户选择单首或多首下载。",
+          "增加保存自定义目录、后台 Chrome 和标准 Windows 菜单。",
+          "保留默认 14 磅及 12／16 磅选项。"
+        ],
+        "zh-TW": [
+          "改為先搜尋，再由使用者選擇單首或多首下載。",
+          "新增儲存自訂資料夾、背景 Chrome 和標準 Windows 功能表。",
+          "保留預設 14 點及 12／16 點選項。"
+        ]
+      },
+      "buildDate": "2026-10-25",
+      "publishedAtUtc": "2026-11-04T09:15:12Z"
+    },
+    {
+      "version": "1.0",
+      "date": "2026-10-31",
+      "status": "published",
+      "changes": {
+        "en": [
+          "Created the first local Windows music downloader with a large-text interface.",
+          "Supported multi-line song queries and public preview MP3 downloads.",
+          "The automatic best-match workflow was later replaced by user selection in version 1.1."
+        ],
+        "zh-CN": [
+          "建立首个本地 Windows 音乐下载程序，采用大字界面。",
+          "支持多行歌名查询及公开试听 MP3 下载。",
+          "自动匹配下载的操作方式后来在 1.1 版改为用户自行选歌。"
+        ],
+        "zh-TW": [
+          "建立首個本機 Windows 音樂下載程式，採用大字介面。",
+          "支援多行歌名查詢及公開試聽 MP3 下載。",
+          "自動配對下載的操作方式後來在 1.1 版改為使用者自行選歌。"
+        ]
+      },
+      "buildDate": "2026-10-23",
+      "githubTag": "v1.0",
+      "publishedAtUtc": "2026-10-31T05:09:48Z"
+    }
+  ],
+  "publicationStatus": "published"
+}

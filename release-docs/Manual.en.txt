@@ -1,0 +1,83 @@
+YRT Music v1.4.0
+Formal publication date 2026-11-22 (Asia/Shanghai)
+
+1. Choose gequhai, YouTube or an authorized audio URL. Enter an artist or song,
+   search, then click a song cover to play or pause. YouTube loads more results
+   as you scroll down. The MV button opens YouTube's player inside the app.
+   Use its controls for playback, seeking, speed, captions and fullscreen.
+   Downloaded videos use the built-in local player.
+2. Choose a track and use the bottom player for previous/next, play/pause,
+   seeking and volume. Cover artwork appears when available.
+   The mode icon offers Shuffle, Play in order, Repeat one and Repeat playlist.
+   Play in order is the initial default. It stops at the end of the list captured
+   when you start playing. Repeat playlist returns to the first track.
+   The app remembers the selected mode.
+   Open the queue from the lower-right player icon. A song's menu can insert
+   it as next or append it. Move or remove songs in the queue panel.
+   The queue is kept across restarts.
+3. Set the default format under Downloads and cache. MP3 is the default.
+   Select constant or variable bitrate and the quality for MP3 downloads.
+   The app reuses a complete source cache; the status stays Downloading while
+   copying or converting. Existing destination files are not overwritten.
+4. Source tags and supported cover artwork are retained. Missing fields are only
+   filled from information explicitly supplied by the selected source. WAV/raw
+   AAC tag support differs by player. FLAC/WAV cannot restore quality lost in
+   a compressed source, and an excerpt cannot supply the rest of a recording.
+5. Click the empty heart to like a track. A liked track has a red filled heart.
+   The left sidebar opens search, liked songs, recently played and local and
+   downloaded music. The bottom player remains available when you change views.
+   Use the chevron to collapse or expand the sidebar. Playlists has separate
+   views for playlists you created and playlists you marked as favorites.
+   A song's menu includes Add to playlist and Download lyrics. Click the player
+   cover or its Lyrics button to open the lyrics view. Timed lyrics highlight
+   the current line; plain text can be scrolled.
+6. Likes retain separate versions from different sources. Recently played records
+   successful playback, keeps one entry per source track, and updates its date
+   and position when replayed. The fixed limit is 500 unique tracks.
+7. Local and downloads has Local songs, Downloaded and Downloading. Add audio
+   files or manually choose a folder; the app does not scan the whole computer.
+   Existing download history is imported. Duration and size are displayed when
+   known. A missing file is marked as missing.
+8. Removing an entry from Likes or Recently played only removes that record.
+   Deleting a local/downloaded song moves the actual file into the app Recycle
+   bin. Open it from Local and downloads. Restore supports multiple entries and
+   uses a new name if the original filename is occupied. Manual permanent delete
+   supports multiple entries and asks for confirmation.
+9. Recycle bin retention defaults to 30 days; settings offer 60 days, 90 days or
+   Never. Expiration is measured from deletion. Expired files are permanently
+   removed only when the app starts or runs. No cleanup runs after the app exits.
+10. Cache Settings offers a read-only path, Browse, Open folder and Clear cache.
+    Browse selects a new path; migration must verify before the app switches.
+    Cache audio is unencrypted and is independent of exported music/recycle bin.
+11. Playback has priority. Background prefetch starts at the next song and
+    fills earlier tracks after reaching the list end. Standard loading allows
+    one background audio transfer. Extended preloading adds a second audio slot
+    and prepares artwork and available lyrics in parallel. A source's wait
+    applies before other tracks from that source continue. If opening fails,
+    playback attempts recovery for the same song once before moving on.
+    When gequhai has no online audio for that song, the app tries its public
+    audition. An audition is played from a temporary file or playback cache.
+    If both routes fail, the app shows an error and advances the queue.
+12. Cache retention is 30/60/90 days or no time-based clearing. Capacity defaults
+    to 5 GB; zero means unlimited. Current results may exceed it temporarily,
+    then least-recently-used cleanup applies. Active audio remains protected.
+13. Open Settings with the gear in the lower-left corner. Click a category or
+    scroll to its section. General includes language, text size and theme.
+    Set the lyrics destination under Downloads and cache. It defaults to
+    Windows Music. Closing the window minimizes to the tray by default.
+    Change this in General or quit from the tray menu. In General, enable the User
+    Experience Improvement Program to keep technical diagnostics locally.
+    Preview, export or clear them in the app. To share a report, review it first
+    and submit it yourself on GitHub Issues.
+14. General includes About, the change log and updates. Automatic update
+    checks query GitHub releases and can be toggled. A locally newer version
+    is shown separately from an equal version or an available newer release.
+    A failed check does not mean this version is latest. The GitHub button opens
+    the release page only when clicked; no automatic download or installation.
+    A formal release date comes only from that same GitHub Release's published_at
+    in Asia/Shanghai. An unpublished candidate has no assigned formal date.
+
+Full source/artwork/installer source: Info/Source. Component licenses/source:
+Components. Actual verification scope: Info/Verification. This delivery targets
+x64 Windows. Uninstall keeps
+user settings, cache, recycle bin and saved music. Back up anything you need.

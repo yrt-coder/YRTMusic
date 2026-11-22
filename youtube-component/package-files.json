@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "sourceAccessMode": "network-source",
+  "sourceAccessInventory": "source/source-access-inventory.json",
+  "verifiedSourceLocationsComplete": true,
+  "completeCorrespondingSource": false,
+  "allSourceArchivesBundled": false,
+  "payloadFiles": [
+    {
+      "path": "component-manifest.json",
+      "sha256": "C5722736EF272FA33B14E7B512836426FAE3360D743E3123FBBFCBC440CFB29C",
+      "length": 2132
+    },
+    {
+      "path": "deno.exe",
+      "sha256": "924397800533D3EB0ED0C889B20AD70E18B970D93ACD8135BC043F425E528266",
+      "length": 98081568
+    },
+    {
+      "path": "ffmpeg.exe",
+      "sha256": "D03C858A130CAE1382902925D9F46EB15D7DE42E025D34CC29B7DDCA6CFB4C62",
+      "length": 132190720
+    },
+    {
+      "path": "ffprobe.exe",
+      "sha256": "61D1EEF897BFA42306AC4AB36AFC6ADCE23CCCCE577BDA88B84C06D44E1B9183",
+      "length": 131990016
+    },
+    {
+      "path": "licenses/BtbN-build-README.md",
+      "sha256": "4F6F817FD57C5524E0D0832618E8F75D589093E2F05EF1EC2839AF98E70E5053",
+      "length": 2777
+    },
+    {
+      "path": "licenses/deno-MIT-LICENSE.txt",
+      "sha256": "F62497FFFECC0852960C8D3E6934B9DB86D16396E9B604072E923892CAE3A588",
+      "length": 1074
+    },
+    {
+      "path": "licenses/ffmpeg-build-information.txt",
+      "sha256": "DBA5C068204DEA1E70BF441C6367255AF2842DE3704F9A11166EFA7517E10764",
+      "length": 2411
+    },
+    {
+      "path": "licenses/ffmpeg-bundle-LICENSE.txt",
+      "sha256": "DA7EABB7BAFDF7D3AE5E9F223AA5BDC1EECE45AC569DC21B3B037520B4464768",
+      "length": 7651
+    },
+    {
+      "path": "licenses/ffmpeg-runtime-license.txt",
+      "sha256": "0EC19A653B5CACF4D6938FA109D91A62DB9FA1FF83EA8A1E203036ACB24E9DC6",
+      "length": 3028
+    },
+    {
+      "path": "licenses/GPL-3.0.txt",
+      "sha256": "3972DC9744F6499F0F9B2DBF76696F2AE7AD8AF9B23DDE66D6AF86C9DFB36986",
+      "length": 35149
+    },
+    {
+      "path": "licenses/LGPL-3.0.txt",
+      "sha256": "E3A994D82E644B03A792A930F574002658412F62407F5FEE083F2555C5F23118",
+      "length": 7652
+    },
+    {
+      "path": "licenses/SOURCE-STATUS.json",
+      "sha256": "E69FABCBB1532E9343C11BCF5C96CE69F812D482DC7698C56287E602D5181803",
+      "length": 1942
+    },
+    {
+      "path": "licenses/THIRD-PARTY-NOTICES.txt",
+      "sha256": "096ED0F5703B26CE6942827FB17ACA30E860DCDF7E8E33A33332409E1EE23F2A",
+      "length": 2488
+    },
+    {
+      "path": "licenses/yt-dlp-LICENSE.txt",
+      "sha256": "7E12E5DF4BAE12CB21581BA157CED20E1986A0508DD10D0E8A4AB9A4CF94E85C",
+      "length": 1211
+    },
+    {
+      "path": "licenses/yt-dlp-pyproject.toml",
+      "sha256": "E030907B6FFFB781C0E5F208EC51A90DEC45AE10DCBF9CC33AF4CD665D886C4D",
+      "length": 12716
+    },
+    {
+      "path": "licenses/yt-dlp-THIRD_PARTY_LICENSES.txt",
+      "sha256": "472AEFE951C7DB35E1657C1D13FD337140511ED6F2B329205105AD441C5A02B7",
+      "length": 243550
+    },
+    {
+      "path": "README.txt",
+      "sha256": "A19CAC6E6EDE116CBD8E244253D8A821BA263D3D0DB260F7E29E46C37F6D2DB4",
+      "length": 1412
+    },
+    {
+      "path": "source/BtbN-FFmpeg-Builds-5031c6f.tar.gz",
+      "sha256": "3D82BBB1DD436116034BB4D945245E5550DFF0D89DB0094E9AF90382527C2C17",
+      "length": 116910
+    },
+    {
+      "path": "source/ejs-npm-source-locations.json",
+      "sha256": "95D29C040DD43F108EE949CFCE5F6C6C60FAEE8291A98FD020A4EC0E9C36B346",
+      "length": 906
+    },
+    {
+      "path": "source/extra-source-locations.json",
+      "sha256": "EBE19E1918BE5C799718CB9BB45C5FE601F3F763DBD362B152508AD4205588A2",
+      "length": 4648
+    },
+    {
+      "path": "source/FFmpeg-7adfbe40dc.tar.gz",
+      "sha256": "4BABDA050DCFCCB1194DD2A9E75B5E5EC1AA33B3E99D4F6A7106B6337B6B4A0C",
+      "length": 17331463
+    },
+    {
+      "path": "source/ffmpeg-source-inventory.json",
+      "sha256": "F9FAE3929D4B487D90AA31D1455B84E66CF6B4D96C5805748DB936B3E1B8F206",
+      "length": 240461
+    },
+    {
+      "path": "source/GNU-libiconv-source-proof.json",
+      "sha256": "1B3D9856C1D8A203C58E19061230F1FFBDE69FEA0ABC5C0C08A09E4A823EA9E4",
+      "length": 586
+    },
+    {
+      "path": "source/python-build-metadata/get_external.py",
+      "sha256": "4387F99E1E3DE7B183F2C893BA0A2C7EA406DA028C6A7A4B5284F47CD1F0C26D",
+      "length": 3056
+    },
+    {
+      "path": "source/python-build-metadata/get_externals.bat",
+      "sha256": "4E2A2946A943DE2C26825901C4F7AAD60F59CCE82B400B9BAF4F78EF758B6313",
+      "length": 4626
+    },
+    {
+      "path": "source/python-build-metadata/libffi.props",
+      "sha256": "0D0857E98B277E82D7184AC04DB86F3D6F5A28B99C0223765CC8651FB071B41C",
+      "length": 1048
+    },
+    {
+      "path": "source/python-build-metadata/openssl.props",
+      "sha256": "31FDDD41B4354300DAB069726DD7A71C08580BAC70EA642B490C39B18CC29F76",
+      "length": 1710
+    },
+    {
+      "path": "source/python-build-metadata/python.props",
+      "sha256": "D925BC2B59C2BF3ADB3B11EB9E8738F3B6E101981BA7D1564B293AE55DD9906C",
+      "length": 18803
+    },
+    {
+      "path": "source/source-access-inventory.json",
+      "sha256": "B9326CD29B6CA3E803A9BE1EE49C39A908CA9C8F898A220CCA2D451F86337819",
+      "length": 150519
+    },
+    {
+      "path": "source/source-location-availability.json",
+      "sha256": "3AEB2C9D4E0AAA0694A613115B193C14705F5A564663083DFF141F35AAD3EAE5",
+      "length": 59060
+    },
+    {
+      "path": "source/source-materials.json",
+      "sha256": "24F489A7C8C0AD0367F3010FC557F534D7A107B4EA7B9B27034506A85988B79E",
+      "length": 1262
+    },
+    {
+      "path": "source/SourceLocations.md",
+      "sha256": "D64C764053613BFA9CB5CF70CDEDBBC112DF33AEA0B73B072583C84320938184",
+      "length": 32555
+    },
+    {
+      "path": "source/yt-dlp-2026.10.26.tar.gz",
+      "sha256": "21F942D258D25CC4E60B4982A25C423460F0BEBB835F38E6DFD1FCB140087F95",
+      "length": 6019106
+    },
+    {
+      "path": "source/yt-dlp-carchive-inventory.json",
+      "sha256": "2DFAD2CA8B939A4AE92B50B486CB0C2E94FA2AAA08111C6730245BDFEF66A54F",
+      "length": 4848
+    },
+    {
+      "path": "source/yt-dlp-hidden-build-source-locations.json",
+      "sha256": "87C9F93FF96081D19E4CDBF22FE273D07E30B0407F1393F2BDE727E3BE6F398B",
+      "length": 2452
+    },
+    {
+      "path": "source/yt-dlp-PyInstaller-build-provenance.json",
+      "sha256": "0A0F2D6031CDC423BFB5FD4DCE4069AC56C9813B2CB26E9A72A27437A511C281",
+      "length": 1466
+    },
+    {
+      "path": "source/yt-dlp-pypi-source-locations.json",
+      "sha256": "255A57FFDB03402629C459B4A1211C0F5C658DE48199BE44D2C91B5C085A6526",
+      "length": 7252
+    },
+    {
+      "path": "source/yt-dlp-Windows-build-workflow.yml",
+      "sha256": "DA2B4A3AC8869CB43434D62EB06AFE34B321A623BFAC0D3F5CD228844B5171A9",
+      "length": 22613
+    },
+    {
+      "path": "source/yt-dlp-Windows-requirements/curl-cffi.txt",
+      "sha256": "9848B41FA2D668268DF4F3F144DB77AAEE0C56F8D362507ED94BF438183E7A23",
+      "length": 47833
+    },
+    {
+      "path": "source/yt-dlp-Windows-requirements/default.txt",
+      "sha256": "43581B108C9B2D7355D3A9D39F810378EE2EE4412AE9D2A00CEC8FC16423C42A",
+      "length": 37608
+    },
+    {
+      "path": "source/yt-dlp-Windows-requirements/pip.txt",
+      "sha256": "A5156DC41A4A00784002D063A17D6FCDB3E6922DD650046FD907B80173A502A7",
+      "length": 182
+    },
+    {
+      "path": "source/yt-dlp-Windows-requirements/win-x64-pyinstaller.txt",
+      "sha256": "49AD64CF38A9A39D525890B4A88F2511F032D38D459D683BC0DB7D1DED0442E5",
+      "length": 1855
+    },
+    {
+      "path": "yt-dlp.exe",
+      "sha256": "F5389D3698ECDE4EF06F4E6B1CE0294FE9AC1396228C8990B8D3416D6D177A7D",
+      "length": 23575744
+    }
+  ]
+}
