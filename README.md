@@ -10,7 +10,7 @@
 
 ## Downloads
 
-**v1.4.0** · 2026-11-22 (Asia/Shanghai)
+**v1.4.0** · 2026-11-27 (Asia/Shanghai)
 
 | Package | What to use it for |
 | --- | --- |

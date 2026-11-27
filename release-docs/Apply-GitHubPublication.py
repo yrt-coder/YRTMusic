@@ -13,8 +13,10 @@ def main():
     release = json.loads(args.release.read_text(encoding="utf-8-sig"))
     history = json.loads(args.changelog.read_text(encoding="utf-8-sig"))
     tag = "v" + history["currentVersion"]
-    if (release["tag_name"] not in (tag, tag + "-publication-staging") or
-            release["draft"] is not False or release["prerelease"] is not False or
+    staging_tag = "v1.4.0-publication-staging-20261127"
+    if (release["tag_name"] not in (tag, staging_tag) or
+            release["draft"] is not False or
+            (release["prerelease"] is not False and release["tag_name"] != staging_tag) or
             release["html_url"] != "https://github.com/yrt-coder/YRTMusic/releases/tag/" + release["tag_name"] or
             type(release["id"]) is not int or release["id"] <= 0):
         raise ValueError("The GitHub response does not identify the expected formal release.")

@@ -1,6 +1,6 @@
 # Changelog / 更新记录
 
-## 1.4.0 · 2026-11-22
+## 1.4.0 · 2026-11-27
 
 正式版本以 GitHub Release 的 `published_at` 换算北京时间。 / The formal date is derived from GitHub Release `published_at` in Asia/Shanghai.
 

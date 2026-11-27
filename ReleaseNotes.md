@@ -1,4 +1,4 @@
-Windows x64 · 2026 年 11 月 22 日（北京时间） / 2026-11-22 (Asia/Shanghai)
+Windows x64 · 2026 年 11 月 27 日（北京时间） / 2026-11-27 (Asia/Shanghai)
 
 | 下载 / Files | 用途 / Use |
 | --- | --- |

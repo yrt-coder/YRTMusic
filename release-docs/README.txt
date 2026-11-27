@@ -1,5 +1,5 @@
 YRT Music v1.4.0
-Formal publication date / 正式发布日期 / 正式發佈日期 2026-11-22 (Asia/Shanghai)
+Formal publication date / 正式发布日期 / 正式發佈日期 2026-11-27 (Asia/Shanghai)
 
 Run YRTMusic.exe from this complete folder, or use the matching installer.
 Search, choose songs, play audio and download inside YRT Music. No separately

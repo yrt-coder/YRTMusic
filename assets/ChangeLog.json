@@ -3,12 +3,12 @@
   "product": "YRT Music",
   "author": "YRT-GPT",
   "currentVersion": "1.4.0",
-  "releaseDate": "2026-11-22",
+  "releaseDate": "2026-11-27",
   "license": "MIT",
   "entries": [
     {
       "version": "1.4.0",
-      "date": "2026-11-22",
+      "date": "2026-11-27",
       "status": "published",
       "changes": {
         "en": [
@@ -30,8 +30,8 @@
           "新增兩種載入模式和同曲重試。關閉視窗預設縮至系統匣，新增可選的本機診斷。"
         ]
       },
-      "publishedAtUtc": "2026-11-22T04:50:06Z",
-      "githubReleaseId": 454209838,
+      "publishedAtUtc": "2026-11-27T07:16:45Z",
+      "githubReleaseId": 460272455,
       "source": "https://github.com/yrt-coder/YRTMusic/releases/tag/v1.4.0"
     },
     {

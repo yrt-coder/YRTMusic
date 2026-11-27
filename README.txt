@@ -1,5 +1,5 @@
 YRT Music v1.4.0 source | YRT-GPT
-Formal publication date 2026-11-22 (Asia/Shanghai).
+Formal publication date 2026-11-27 (Asia/Shanghai).
 
 src contains the complete current application, source adapters, player, cache,
 six-format converter, personal library and recoverable file deletion. assets
