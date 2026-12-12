@@ -1,0 +1,68 @@
+name: Verify and publish YRT Music v1.4.1
+
+on:
+  push:
+    branches: [codex/v1.4.1-release-prep]
+    paths:
+      - 'release-docs/Publish-StagedV141.ps1'
+      - '.github/release/v1.4.1.approved.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yrtmusic-v141-staged-release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check release script and publication gate
+    runs-on: windows-latest
+    timeout-minutes: 8
+    outputs:
+      publish: ${{ steps.gate.outputs.publish }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Parse script and check approval change
+        id: gate
+        shell: powershell
+        run: |
+          $tokens = $null
+          $errors = $null
+          $script = (Resolve-Path -LiteralPath 'release-docs/Publish-StagedV141.ps1').Path
+          $null = [System.Management.Automation.Language.Parser]::ParseFile($script, [ref]$tokens, [ref]$errors)
+          if ($errors.Count) { throw (($errors | ForEach-Object Message) -join [Environment]::NewLine) }
+          $path = '.github/release/v1.4.1.approved.json'
+          $approved = Test-Path -LiteralPath $path -PathType Leaf
+          if ($approved) {
+            $event = Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
+            if ($event.before -notmatch '^[0-9a-f]{40}$' -or $event.before -eq ('0' * 40)) {
+              throw 'A release approval must be pushed to the existing preparation branch.'
+            }
+            $changed = @(& git diff --name-only $event.before $env:GITHUB_SHA -- $path)
+            if ($LASTEXITCODE -ne 0) { throw 'Unable to verify the approval diff.' }
+            $approved = $changed -contains $path
+          }
+          if (!$approved) { Write-Host 'Preparation check passed. No release approval in this push.' }
+          "publish=$($approved.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+  release:
+    name: Verify staged Windows x64 packages and publish
+    needs: check
+    if: needs.check.outputs.publish == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify and publish the existing draft
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./release-docs/Publish-StagedV141.ps1
