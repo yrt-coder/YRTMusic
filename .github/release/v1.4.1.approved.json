@@ -6,5 +6,5 @@
   "installer_sha256": "C59DDA6527E0C25C94B904B624904C09D8CCA9190B1F2FA04A7462D29602CE98",
   "portable_sha256": "7CFF9317EA3A955ABE8AD6BD2C1E36F501DCA44A4D1D2EF51441F077DDA8A63B",
   "release_date_shanghai": "2026-12-12",
-  "retry": "bounded-cloud-verification"
+  "retry": "verified-empty-tag-matching"
 }
