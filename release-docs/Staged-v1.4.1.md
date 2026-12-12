@@ -4,7 +4,7 @@
 
 ## 1. 放好对应源码
 
-将与签名成品对应的完整源码提交到 [release/v1.4.1-source](https://github.com/yrt-coder/YRTMusic/tree/release/v1.4.1-source)。这个分支以 main 为起点，需要用正式 v1.4.1 源码更新。包括 src、assets、构建和打包脚本、测试，以及与候选正式日期对应的 assets/ChangeLog.json 和 release.json。仓库是公开的，只提交准备发布的源码。
+将与签名成品对应的完整源码提交到 [release/v1.4.1-source](https://github.com/yrt-coder/YRTMusic/tree/release/v1.4.1-source)。这个分支以 main 为起点，需要用正式 v1.4.1 源码更新。包括 src、assets、构建和打包脚本、测试，以及与候选正式日期对应的 assets/ChangeLog.json 和 release.json。仓库是公开的，只提交准备发布的源码。清理源分支从 main 继承的 YRTMusic-v1.0.zip 和 YRTMusic-v1.1.zip 等历史包，以及 Build、outputs 和用户数据。源码 ZIP 会归档这个提交中的全部跟踪文件。
 
 ## 2. 准备两件 Windows x64 成品
 
