@@ -1,0 +1,30 @@
+name: Import approved v1.4.1 source staging
+
+on:
+  push:
+    branches: [codex/v1.4.1-release-prep]
+    paths: ['.github/release/v1.4.1.source-import.json']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yrtmusic-v141-source-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: release/v1.4.1-source
+          path: candidate-source
+      - name: Verify, import and remove only the staged source attachment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 release-docs/Import-StagedV141.py
