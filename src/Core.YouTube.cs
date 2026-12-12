@@ -17,7 +17,9 @@ namespace YrtMusic
         {
             string id;
             if (item == null || !AudioSources.TryYouTubeId(item.SourcePage, out id)) throw new ArgumentException("A valid YouTube source is required.");
-            item.ProviderId = "youtube"; item.SourceId = id; item.SourcePage = "https://www.youtube.com/watch?v=" + id;
+            item.ProviderId = "youtube"; item.SourceId = id;
+            if (item.SourcePage != YouTubeClient.MusicCanonical(id))
+                item.SourcePage = "https://www.youtube.com/watch?v=" + id;
         }
 
         public async Task<SearchResult> SearchYouTubeAsync(string keyword, int limit, CancellationToken token)
@@ -37,6 +39,11 @@ namespace YrtMusic
                 return new SearchResult { Items = found, QueryUsed = query, Pages = new List<SearchPage>(),
                     PagesVisited = (found.Count + 19) / 20, PagesDiscovered = (limit + 19) / 20,
                     IsComplete = found.Count < limit, LastUpdatedUtc = DateTime.UtcNow.ToString("o") };
+            }
+            catch (YouTubeSourceException error)
+            {
+                if (error.Code != "NotYouTubeMusicSong") throw;
+                throw new YouTubeSourceException(error.Code, I18n.T(error.Message));
             }
             catch (OperationCanceledException)
             { return new SearchResult { Items = partial, QueryUsed = query, Pages = new List<SearchPage>(), Cancelled = true, IsComplete = false }; }

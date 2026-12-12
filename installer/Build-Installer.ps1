@@ -8,7 +8,8 @@ param(
     [string]$SigningScript,
     [string]$CertificateThumbprint='829F1791163A1EEEF649844EAC79A294CCB7B82A',
     [switch]$NoSign,
-    [switch]$AllowDevelopmentPayload
+    [switch]$AllowDevelopmentPayload,
+    [string]$LocalTrialReport
 )
 $ErrorActionPreference='Stop'
 if(-not $CompilerPath){
@@ -29,6 +30,10 @@ $version=[string]$history.currentVersion
 $application=Join-Path $payload 'YRTMusic.exe'
 . (Join-Path $root 'release-docs/Publication.ps1')
 $publication=Read-YrtPublication $history
+$localTrial = -not [string]::IsNullOrWhiteSpace($LocalTrialReport)
+if($localTrial -and ($publication.published -or $NoSign -or $AllowDevelopmentPayload -or $output -match '[\\/]Releases[\\/]')){
+    throw 'A local trial is an unpublished, signed build produced outside the Releases directory.'
+}
 foreach($required in @($application,(Join-Path $payload 'YRTMusic.exe.config'),(Join-Path $payload 'README.txt'),(Join-Path $payload 'Info'),(Join-Path $payload 'Components'),$compiler)){
     if(-not (Test-Path -LiteralPath $required)){throw ('Missing installer input: '+$required)}
 }
@@ -68,6 +73,15 @@ if(-not $NoSign){
     $applicationSignature=Get-AuthenticodeSignature -LiteralPath $application
     $applicationIntegrity=Test-YrtOwnedSignature -FilePath $application -ExpectedThumbprint $CertificateThumbprint
     if(-not $applicationIntegrity.passed){throw 'The payload must carry the pinned cryptographically valid YRT-GPT signature.'}
+    if($localTrial){
+        $trial = Get-Content -LiteralPath $LocalTrialReport -Raw -Encoding UTF8 | ConvertFrom-Json
+        $appHash = (Get-FileHash -LiteralPath $application -Algorithm SHA256).Hash
+        if($trial.passed -ne $true -or $trial.executionScope -ne 'ActualWindowsHost' -or
+           $trial.applicationSha256 -ne $appHash -or $trial.applicationSha256After -ne $appHash){
+            throw 'The local trial requires a passing actual-Windows report for its exact signed executable.'
+        }
+        $hostRuntimeVerified=$true
+    }else{
     $projectionPath=Join-Path $payload 'Info\Verification\PublicProjection.json'
     if(-not (Test-Path -LiteralPath $projectionPath -PathType Leaf)){throw 'A signed release installer requires the reviewed public-folder projection record.'}
     $projection=Get-Content -LiteralPath $projectionPath -Raw -Encoding UTF8|ConvertFrom-Json
@@ -78,8 +92,10 @@ if(-not $NoSign){
     if($projection.userReviewApprovalSha256 -ne (Get-FileHash -LiteralPath $reviewPath -Algorithm SHA256).Hash){throw 'The final user review record differs from the one used in the audited projection.'}
     $hostRuntimeVerified=$true
     $networkStatus=[string]$projection.networkAcceptanceStatus;$networkPerformed=$projection.networkAcceptancePerformed -eq $true;$networkComplete=$projection.requiredNetworkAcceptanceComplete -eq $true
+    }
 }
 $base='YRTMusic-Setup-v'+$version+'-'+$TargetArchitecture
+if($localTrial){$base+='-Trial'}
 if($NoSign){$base+='-unsigned'}
 if($AllowDevelopmentPayload){$base+='-development'}
 $setup=Join-Path $output ($base+'.exe')
@@ -130,7 +146,7 @@ $record=[ordered]@{
     applicationSha256=(Get-FileHash -LiteralPath $application -Algorithm SHA256).Hash
     installer=$setup;installerSha256=(Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash;installerBytes=(Get-Item -LiteralPath $setup).Length
     signed=(-not $NoSign);signedUninstaller=(-not $NoSign);developmentPayload=[bool]$AllowDevelopmentPayload
-    windowsSignatureStatus=[string]$signature.Status;signerThumbprint=if($signature.SignerCertificate){$signature.SignerCertificate.Thumbprint}else{$null}
+    localTrial=$localTrial;windowsSignatureStatus=[string]$signature.Status;signerThumbprint=if($signature.SignerCertificate){$signature.SignerCertificate.Thumbprint}else{$null}
     payloadDirectory=$payload;temporaryDirectory=$job;signingEvidenceDirectory=$evidence
     componentManifestSha256=$bundle.manifestSha256;componentFileCount=$bundle.fileCount;vendorFilesResigned=$false;perMonitorV2ConfigurationIncluded=$true;win10RuntimeAccessRuleIncluded=$true;windows10RuntimeExecutionVerified=$false
     compilerExitCode=$exitCode;githubPublished=$publication.published;timestampRequested=$false;rootCertificateImported=$false
@@ -142,7 +158,7 @@ $publicRecord=[ordered]@{
     publicationStatus=$publication.status;formalReleaseDate=$publication.date;githubReleaseId=$publication.releaseId;publishedAtUtc=$publication.publishedAtUtc;passed=$true;compilerVersion=$record.compilerVersion;compilerSha256=$record.compilerSha256
     applicationSha256=$record.applicationSha256;installer=($base+'.exe');installerSha256=$record.installerSha256;installerBytes=$record.installerBytes
     signed=$record.signed;signedUninstaller=$record.signedUninstaller;developmentPayload=$record.developmentPayload
-    windowsSignatureStatus=$record.windowsSignatureStatus;signerThumbprint=$record.signerThumbprint
+    localTrial=$record.localTrial;windowsSignatureStatus=$record.windowsSignatureStatus;signerThumbprint=$record.signerThumbprint
     compilerExitCode=$exitCode;githubPublished=$publication.published;timestampRequested=$false;rootCertificateImported=$false
     componentManifestSha256=$bundle.manifestSha256;componentFileCount=$bundle.fileCount;vendorFilesResigned=$false;perMonitorV2ConfigurationIncluded=$true;win10RuntimeAccessRuleIncluded=$true;windows10RuntimeExecutionVerified=$false
     privacyNote='Public build summary. Machine-specific input, temporary and signing-log paths are retained only in private local build evidence.'

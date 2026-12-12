@@ -64,7 +64,7 @@ namespace YrtMusic
                     searchComplete = !youtubeHasMore; searchCancelled = result.Cancelled;
                     pagesVisited = (result.Items.Count + YouTubeBatchSize - 1) / YouTubeBatchSize; pagesDiscovered = pagesVisited;
                     searchUpdatedUtc = result.LastUpdatedUtc;
-                    SetStatus("YouTube: {0} results. Choose Play or Download.", false, items.Count);
+                    SetWorkspaceStatus("Search", "YouTube: {0} results. Choose Play or Download.", false, items.Count);
                     QueueAudioPrefetch();
                 }, false, query);
             }

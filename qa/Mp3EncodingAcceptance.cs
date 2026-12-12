@@ -132,7 +132,7 @@ internal static class Mp3EncodingAcceptance
                 store.StoreAsync(metadata, input, CancellationToken.None).GetAwaiter().GetResult();
             var leaseConstructor = typeof(DownloadAudioSource).GetConstructor(nonPublicInstance, null,
                 new[] { typeof(AudioCacheReadLease), typeof(Action) }, null);
-            Func<MusicItem, CancellationToken, Task<DownloadAudioSource>> acquire = (song, token) =>
+            Func<MusicItem, CancellationToken, Action<long, long>, Task<DownloadAudioSource>> acquire = (song, token, progress) =>
             {
                 AudioCacheReadLease lease;
                 Require(store.TryAcquire(AudioSources.Identity(song), out lease), "Actual cache lease is available");

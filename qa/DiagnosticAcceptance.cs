@@ -152,9 +152,37 @@ internal static class DiagnosticAcceptance
             report.Contains("\tApplication\tFailed\tAccess\t0\t0") &&
             report.Contains("\tApplication\tFailed\tNetwork\t0\t429") &&
             PlaybackTime(report) >= 20);
-        Check("Raw query, credential, path and title are absent from report and persisted journal",
-            !ContainsPrivateMarkers(report) && !ContainsPrivateMarkers(File.ReadAllText(localFile)));
-        File.AppendAllText(localFile, SecretMessage + Environment.NewLine);
+        RecordTransport("ResolveAddress", new System.Net.Sockets.SocketException((int)System.Net.Sockets.SocketError.HostNotFound));
+        RecordTransport("ProxyTunnel", new IOException(SecretMessage));
+        RecordTransport("ConnectSource", new System.Net.Sockets.SocketException((int)System.Net.Sockets.SocketError.ConnectionRefused));
+        RecordTransport("NegotiateSourceTls", new System.Security.Authentication.AuthenticationException(SecretMessage));
+        RecordTransport("ReadAudioPrefix", new EndOfStreamException(SecretMessage));
+        report = Preview(journal);
+        Check("Audio transport reports DNS, proxy, connection, TLS and receiving failures by stage",
+            report.Contains("\tApplication\tFailed\tDns\t") && report.Contains("\tApplication\tFailed\tProxy\t") &&
+            report.Contains("\tApplication\tFailed\tConnection\t") && report.Contains("\tApplication\tFailed\tTls\t") &&
+            report.Contains("\tApplication\tFailed\tStream\t"));
+        Invoke(form, "RecordApplicationError", new AudioSourceHttpException(407));
+        Invoke(form, "RecordApplicationError", new YouTubeSourceException("Unavailable", SecretMessage));
+        Type decoder = typeof(MainForm).Assembly.GetType("YrtMusic.AudioDecoderOpeningException", true);
+        var decodeFailure = (Exception)Activator.CreateInstance(decoder, Instance, null, new object[] { SecretMessage, true }, null);
+        Type fallback = typeof(MainForm).GetNestedType("AuditionPlaybackOpeningException", BindingFlags.NonPublic);
+        var wrappedDecoder = (Exception)Activator.CreateInstance(fallback, Instance, null, new object[] { decodeFailure }, null);
+        Invoke(form, "RecordApplicationError", wrappedDecoder);
+        Invoke(form, "RecordApplicationError", new IOException(SecretMessage, new AudioSourceHttpException(407)));
+        Invoke(form, "RecordApplicationError", new OperationCanceledException(SecretMessage));
+        report = Preview(journal);
+        Check("Diagnostics distinguish proxy-auth status, absent sources, decoded errors and local I/O",
+            report.Contains("\tApplication\tFailed\tProxy\t0\t407") && report.Contains("\tApplication\tFailed\tNoSource\t") &&
+            report.Contains("\tApplication\tFailed\tDecoder\t") && report.Contains("\tApplication\tFailed\tFile\t0\t0"));
+        Check("Cancellation is categorized as cancelled with no failure reason",
+            report.Contains("\tApplication\tCancelled\tNone\t0\t0"));
+        lock (journal.GetType().GetField("fileLock", Instance).GetValue(journal))
+        {
+            Check("Raw query, credential, path and title are absent from report and persisted journal",
+                !ContainsPrivateMarkers(report) && !ContainsPrivateMarkers(File.ReadAllText(localFile)));
+            File.AppendAllText(localFile, SecretMessage + Environment.NewLine);
+        }
         report = Preview(journal);
         Check("Preview excludes arbitrary lines even if an existing journal was modified", !ContainsPrivateMarkers(report));
 
@@ -188,6 +216,13 @@ internal static class DiagnosticAcceptance
             Check("Public GitHub action opens only the fixed new-issue page and includes no report data",
                 navigation.SequenceEqual(new[] { "https://github.com/yrt-coder/YRTMusic/issues/new" }));
         }
+    }
+
+    private static void RecordTransport(string phase, Exception cause)
+    {
+        Type transport = typeof(MainForm).Assembly.GetType("YrtMusic.AudioTransportException", true);
+        var error = (Exception)Activator.CreateInstance(transport, Instance, null, new object[] { phase, cause }, null);
+        Invoke(form, "RecordApplicationError", error);
     }
 
     private static async Task TestPublicRestartAsync(string data)

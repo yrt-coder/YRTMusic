@@ -19,6 +19,7 @@ def main():
     parser.add_argument("--application", type=Path, required=True)
     parser.add_argument("--expected-sha256", required=True)
     parser.add_argument("--evidence", type=Path, required=True)
+    parser.add_argument("--live-catalog", action="store_true")
     args = parser.parse_args()
     application = args.application.resolve(strict=True)
     expected = args.expected_sha256.upper()
@@ -56,7 +57,10 @@ def main():
         "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll", "/r:System.Web.Extensions.dll", str(source),
     ], check=True, cwd=runtime)
     shutil.copy2(config, harness.with_suffix(".exe.config"))
-    exit_code = desktop.run_on_private_desktop([str(harness), str(evidence), expected], runtime, 90)
+    command = [str(harness), str(evidence), expected]
+    if args.live_catalog:
+        command.append("live")
+    exit_code = desktop.run_on_private_desktop(command, runtime, 120 if args.live_catalog else 90)
     if digest(application) != expected or digest(tested) != expected:
         raise ValueError("The executable changed during acceptance.")
     report_path = evidence / "SearchWorkspaceAcceptance.json"

@@ -123,7 +123,10 @@ namespace YrtMusic
             }
         }
 
-        public async Task<AudioCacheEntryInfo> StoreAsync(CacheWriteMetadata metadata, Stream input, CancellationToken token)
+        public Task<AudioCacheEntryInfo> StoreAsync(CacheWriteMetadata metadata, Stream input, CancellationToken token)
+        { return StoreAsync(metadata, input, token, null); }
+
+        internal async Task<AudioCacheEntryInfo> StoreAsync(CacheWriteMetadata metadata, Stream input, CancellationToken token, Action<long, long> progress)
         {
             if (metadata == null) throw new ArgumentNullException("metadata");
             if (input == null || !input.CanRead) throw new ArgumentException("A readable source stream is required.", "input");
@@ -167,7 +170,7 @@ namespace YrtMusic
                 {
                     var normalized = new CacheWriteMetadata(metadata.Identity, metadata.Title, metadata.Artist, metadata.MimeType) { ExpectedLength = length };
                     AudioCacheEntryInfo complete = await WritePlainAsync(writer.Path, normalized, Now(), input,
-                        value => ReserveWriter(writer, value), combined.Token).ConfigureAwait(false);
+                        value => ReserveWriter(writer, value), combined.Token, progress).ConfigureAwait(false);
                     combined.Token.ThrowIfCancellationRequested();
                     // Verify the complete authenticated file before it becomes discoverable.
                     VerifyEntryFile(writer.Path, complete);
@@ -576,18 +579,21 @@ namespace YrtMusic
                 if (Hex(hash.ComputeHash(input)) != entry.ContentSha256) throw new InvalidDataException("The cached audio checksum is invalid.");
             input.Position = 0;
         }
-        private static async Task<AudioCacheEntryInfo> WritePlainAsync(string path, CacheWriteMetadata metadata, DateTime created, Stream input, Action<long> reserve, CancellationToken token)
+        private static async Task<AudioCacheEntryInfo> WritePlainAsync(string path, CacheWriteMetadata metadata, DateTime created, Stream input, Action<long> reserve, CancellationToken token, Action<long, long> progress)
         {
-            long length = 0; string digest; byte[] buffer = new byte[128 * 1024];
+            long length = 0, expected = metadata.ExpectedLength.GetValueOrDefault();
+            string digest; byte[] buffer = new byte[128 * 1024];
             using (var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 128 * 1024, FileOptions.Asynchronous))
             using (SHA256 hash = SHA256.Create())
             {
+                if (progress != null) progress(0, expected);
                 for (;;)
                 {
                     token.ThrowIfCancellationRequested(); int count = await input.ReadAsync(buffer, 0, buffer.Length, token).ConfigureAwait(false); if (count == 0) break;
                     length = checked(length + count);
                     if (metadata.ExpectedLength.HasValue && length > metadata.ExpectedLength.Value) throw new InvalidDataException("The audio response is longer than its declared length.");
                     reserve(length); hash.TransformBlock(buffer, 0, count, null, 0); await file.WriteAsync(buffer, 0, count, token).ConfigureAwait(false);
+                    if (progress != null) progress(length, expected);
                 }
                 if (length == 0 || metadata.ExpectedLength.HasValue && length != metadata.ExpectedLength.Value) throw new InvalidDataException("The audio response ended before its declared length.");
                 hash.TransformFinalBlock(new byte[0], 0, 0); digest = Hex(hash.Hash);

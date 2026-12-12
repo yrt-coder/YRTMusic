@@ -30,6 +30,10 @@ namespace YrtMusic
             I18n.Add("Buffer changes apply when the next native track opens.", "缓冲设置从下一首使用原生播放器的歌曲起生效。", "緩衝設定從下一首使用原生播放器的歌曲起生效。");
             I18n.Add("Respond to multimedia keys", "响应多媒体键", "回應多媒體鍵");
             I18n.Add("Show a tray notification when a track changes", "切歌时显示托盘通知", "切歌時顯示系統匣通知");
+            I18n.Add("Open YouTube videos with", "YouTube 视频打开方式", "YouTube 影片開啟方式");
+            I18n.Add("Windows default", "Windows 默认", "Windows 預設");
+            I18n.Add("Built-in player", "内置播放器", "內建播放器");
+            I18n.Add("Could not open the YouTube video in the Windows default browser.", "无法使用 Windows 默认浏览器打开 YouTube 视频。", "無法使用 Windows 預設瀏覽器開啟 YouTube 影片。");
             I18n.Add("Playing a track in the library", "从音乐库点播歌曲", "從音樂庫點播歌曲");
             I18n.Add("Replace the queue with this list", "用当前列表替换播放队列", "使用目前清單取代播放佇列");
             I18n.Add("Add only this track to the queue", "只添加这首歌到队列", "只將這首歌加入佇列");

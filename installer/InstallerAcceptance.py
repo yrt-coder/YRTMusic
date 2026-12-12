@@ -13,6 +13,7 @@ parser=argparse.ArgumentParser()
 parser.add_argument('--setup',required=True);parser.add_argument('--evidence',required=True)
 parser.add_argument('--test-root',required=True);parser.add_argument('--ui-only',action='store_true')
 parser.add_argument('--cleanup-window',type=int)
+parser.add_argument('--expected-version',default='1.4.0')
 args=parser.parse_args()
 setup=Path(args.setup).resolve(); evidence=Path(args.evidence).resolve(); evidence.mkdir(parents=True,exist_ok=True)
 build_record=setup.with_suffix('.build.json')
@@ -20,10 +21,10 @@ if not build_record.is_file():raise RuntimeError('The exact Setup build record i
 expected_build=json.loads(build_record.read_text(encoding='utf-8-sig'))
 architecture=expected_build.get('targetArchitecture')
 app_ids={'x64':'7AEAB1E2-4740-44EA-9EEC-1186AE7647AF'}
-if architecture != 'x64':raise RuntimeError('v1.4.0 installer acceptance requires the x64 target.')
+if architecture != 'x64':raise RuntimeError('Installer acceptance requires the x64 target.')
 default_folder='yrtmusic'
 
-if not expected_build.get('passed') or expected_build.get('version')!='1.4.0' or hashlib.sha256(setup.read_bytes()).hexdigest().upper()!=expected_build.get('installerSha256','').upper():raise RuntimeError('Setup does not match the successful v1.4.0 build record.')
+if not expected_build.get('passed') or expected_build.get('version')!=args.expected_version or hashlib.sha256(setup.read_bytes()).hexdigest().upper()!=expected_build.get('installerSha256','').upper():raise RuntimeError('Setup does not match the successful build record for the expected version.')
 test_root=Path(args.test_root).resolve()/uuid.uuid4().hex;test_root.mkdir(parents=True)
 u=c.windll.user32;g=c.windll.gdi32;k=c.windll.kernel32
 try:u.SetProcessDpiAwarenessContext(c.c_void_p(-4))

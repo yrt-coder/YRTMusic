@@ -35,6 +35,7 @@ internal sealed class YrtBrowserHost : Form
 #endif
     private readonly string profile;
     private readonly bool visibleMode;
+    private readonly bool http11;
     private readonly int parentId;
     private readonly long parentStarted;
     private readonly EventWaitHandle shutdown;
@@ -44,10 +45,11 @@ internal sealed class YrtBrowserHost : Form
     private bool closing;
     private Process parent;
 
-    private YrtBrowserHost(string profilePath, bool visible, int parentProcessId, long parentStartTicks, string shutdownName)
+    private YrtBrowserHost(string profilePath, bool visible, int parentProcessId, long parentStartTicks, string shutdownName, bool http11)
     {
         profile = Path.GetFullPath(profilePath);
         visibleMode = visible;
+        this.http11 = http11;
         parentId = parentProcessId;
         parentStarted = parentStartTicks;
         if (!shutdownName.StartsWith("Local\\YRTMusicBrowser-", StringComparison.Ordinal) || shutdownName.Length != 54)
@@ -91,6 +93,7 @@ internal sealed class YrtBrowserHost : Form
             var options = new CoreWebView2EnvironmentOptions();
             options.AdditionalBrowserArguments = "--remote-debugging-address=127.0.0.1 --remote-debugging-port=" + port +
                 " --no-first-run --no-default-browser-check --disable-background-networking --disable-component-update --disable-sync";
+            if (http11) options.AdditionalBrowserArguments += " --disable-http2 --disable-quic";
             options.ExclusiveUserDataFolderAccess = true;
             CoreWebView2Environment environment = await CoreWebView2Environment.CreateAsync(runtime, profile, options);
             CoreWebView2 web;
@@ -145,7 +148,7 @@ internal sealed class YrtBrowserHost : Form
             var ready = new Dictionary<string, object> {
                 { "hostProcessId", Process.GetCurrentProcess().Id }, { "browserProcessId", web.BrowserProcessId },
                 { "runtimeVersion", environment.BrowserVersionString }, { "runtimeExecutable", actualBrowser },
-                { "profileDirectory", profile }, { "visible", visibleMode }, { "installedRuntimeFallback", false }
+                { "profileDirectory", profile }, { "visible", visibleMode }, { "http11", http11 }, { "installedRuntimeFallback", false }
             };
             File.WriteAllText(Path.Combine(profile, "YrtBrowserHost.ready.json"), new JavaScriptSerializer().Serialize(ready), new UTF8Encoding(false));
         }
@@ -222,7 +225,7 @@ internal sealed class YrtBrowserHost : Form
     {
         try
         {
-            if (args.Length != 5) return 64;
+            if (args.Length != 5 && (args.Length != 6 || args[5] != "http11")) return 64;
             string profile = args[0];
             bool visible = args[1] == "visible";
             if (!visible && args[1] != "hidden") return 64;
@@ -230,7 +233,7 @@ internal sealed class YrtBrowserHost : Form
             long started = Int64.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            using (var form = new YrtBrowserHost(profile, visible, parentId, started, args[4]))
+            using (var form = new YrtBrowserHost(profile, visible, parentId, started, args[4], args.Length == 6))
             {
                 // Creating handles does not show a window. Normal operation never calls Show().
                 IntPtr formHandle = form.Handle;

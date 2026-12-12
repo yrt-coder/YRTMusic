@@ -65,6 +65,14 @@ internal static class ArtworkFixture
                 ((SearchResult)PrivateStatic(Application.GetType("YrtMusic.MusicMemoryCache", true), "Clone").Invoke(null, new object[] { new SearchResult { Items = new List<MusicItem> { song } } })).Items.Single().ArtworkUrl == SongCover);
             using (var service = new MusicService(Path.Combine(evidence, "ServiceData")))
             {
+                EventInfo coverFound = typeof(MusicService).GetEvent("TrackArtworkFound", BindingFlags.Instance | BindingFlags.NonPublic);
+                Check("cover notifications identify the exact provider track", coverFound.EventHandlerType == typeof(Action<string>));
+                var changed = new List<string>();
+                coverFound.GetAddMethod(true).Invoke(service, new object[] { new Action<string>(changed.Add) });
+                MethodInfo remember = typeof(MusicService).GetMethod("RememberTrackArtwork", BindingFlags.Instance | BindingFlags.NonPublic);
+                remember.Invoke(service, new object[] { song, SongCover });
+                remember.Invoke(service, new object[] { song, SongCover });
+                Check("same artwork metadata emits one stable identity", changed.SequenceEqual(new[] { "gequhai:331" }));
                 MethodInfo parse = typeof(MusicService).GetMethod("ReadResults", BindingFlags.Instance | BindingFlags.NonPublic);
                 var rows = new object[] { new Dictionary<string, object> { { "title", song.Title }, { "url", SongPage }, { "artwork", SongCover } } };
                 var state = new Dictionary<string, object> { { "url", "https://www.gequhai.com/search?s=fixture" }, { "rows", rows } };

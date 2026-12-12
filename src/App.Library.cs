@@ -211,7 +211,7 @@ namespace YrtMusic
                 }
                 else if (libraryPage == "Active")
                 {
-                    foreach (MusicItem item in pendingDownloads.Where(x => x.State != "Completed")) libraryItems.Add(item);
+                    foreach (MusicItem item in pendingDownloads) libraryItems.Add(item);
                 }
                 else
                 {
@@ -244,7 +244,15 @@ namespace YrtMusic
         private void ToggleLiked(MusicItem item)
         {
             if (library == null || libraryOperation) return;
-            try { library.ToggleFavorite(item); if (libraryPage == "Favorites") ReloadLibraryRows(); results.Invalidate(); UpdateSelection(); }
+            try
+            {
+                library.ToggleFavorite(item);
+                RefreshPlayerFavorite();
+                RefreshTrayPlayback();
+                if (libraryPage == "Favorites") ReloadLibraryRows();
+                results.Invalidate();
+                UpdateSelection();
+            }
             catch (Exception error) { SetStatus("Operation failed: {0}", true, error.Message); }
         }
 
@@ -314,6 +322,7 @@ namespace YrtMusic
             }
             else using (var picker = new OpenFileDialog { Multiselect = true, Filter = "Audio|*.mp3;*.flac;*.wav;*.m4a;*.aac;*.ogg;*.opus|All files|*.*", Title = I18n.T("Add local songs") })
             { if (picker.ShowDialog(this) != DialogResult.OK) return; files.AddRange(picker.FileNames); }
+            string page = libraryPage;
             await RunOperationAsync("Adding local songs...", async delegate(CancellationToken token)
             {
                 if (chosenFolder != null) await Task.Run(() => CollectAudioFiles(chosenFolder, files, token), token);
@@ -329,7 +338,7 @@ namespace YrtMusic
                     catch { /* A readable untagged audio file can still be added by filename. */ }
                     library.ImportFile(path, title, artist); count++;
                 }
-                SetStatus("Added {0} local song(s).", false, count);
+                SetWorkspaceStatus(page, "Added {0} local song(s).", false, count);
             }, false);
             ReloadLibraryRows(); UpdateSelection();
         }
@@ -352,7 +361,15 @@ namespace YrtMusic
             if (busy || closing || libraryOperation) return;
             MusicItem[] chosen = libraryItems.Where(x => x.Selected).ToArray();
             if (chosen.Length == 0) return;
-            if (libraryPage == "Favorites") { foreach (MusicItem item in chosen) if (library.IsFavorite(item)) library.ToggleFavorite(item); ReloadLibraryRows(); UpdateSelection(); return; }
+            if (libraryPage == "Favorites")
+            {
+                foreach (MusicItem item in chosen) if (library.IsFavorite(item)) library.ToggleFavorite(item);
+                RefreshPlayerFavorite();
+                RefreshTrayPlayback();
+                ReloadLibraryRows();
+                UpdateSelection();
+                return;
+            }
             if (libraryPage == "Recent") { foreach (MusicItem item in chosen) library.RemoveRecent(item); ReloadLibraryRows(); UpdateSelection(); return; }
             bool permanent = libraryPage == "Recycle";
             string message = I18n.T(permanent ? "Permanently delete {0} item(s)? This cannot be undone." : "Move {0} audio file(s) to the YRT Music recycle bin? The original files will leave their current folders.", chosen.Length);
@@ -429,7 +446,6 @@ namespace YrtMusic
             bool selected = libraryItems.Any(x => x.Selected);
             removeLibrary.Enabled = restoreLibrary.Enabled = idle && !libraryOperation && selected;
             selection.Visible = IsSavedMediaPage && localBatchSelection;
-            searchPlayResults.Visible = libraryPage == "Search";
             RefreshPlaylistActionState(idle);
         }
         private void ApplyLibraryTheme()

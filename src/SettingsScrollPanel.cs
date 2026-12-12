@@ -12,6 +12,7 @@ namespace YrtMusic
         private const int NativeInvisibleOrOffscreen = 0x18000;
         private const int WheelAnimationMilliseconds = 145;
         private readonly ScrollRail rail;
+        private readonly bool customWheelInput;
         private readonly Timer wheelTimer;
         private ThemePalette theme;
         private long wheelStart;
@@ -23,22 +24,32 @@ namespace YrtMusic
 
         internal Panel Host { get; private set; }
 
-        internal SettingsScrollPanel()
+        internal SettingsScrollPanel() : this("SettingsScroll", true) { }
+
+        internal SettingsScrollPanel(string name, bool customWheelInput)
         {
+            Name = name;
+            this.customWheelInput = customWheelInput;
             AutoScroll = true;
             Dock = DockStyle.Fill;
-            SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.Selectable, true);
-            TabStop = true;
-            AccessibleName = I18n.T("Settings");
+            SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint, true);
+            if (customWheelInput) SetStyle(ControlStyles.Selectable, true);
+            TabStop = customWheelInput;
+            if (customWheelInput) AccessibleName = I18n.T("Settings");
 
-            Host = new SettingsViewportHost { Name = "SettingsScrollHost", Dock = DockStyle.Fill };
-            rail = new ScrollRail { Name = "SettingsScrollRail", Visible = false };
+            Host = customWheelInput ? new SettingsViewportHost() : new Panel();
+            Host.Name = name + "Host";
+            Host.Dock = DockStyle.Fill;
+            rail = new ScrollRail { Name = name + "Rail", Visible = false };
             Host.Controls.Add(this);
             Host.Controls.Add(rail);
             rail.BringToFront();
 
-            wheelTimer = new Timer { Interval = 15 };
-            wheelTimer.Tick += AdvanceWheel;
+            if (customWheelInput)
+            {
+                wheelTimer = new Timer { Interval = 15 };
+                wheelTimer.Tick += AdvanceWheel;
+            }
         }
 
         private sealed class SettingsViewportHost : Panel
@@ -60,6 +71,8 @@ namespace YrtMusic
             rail.ApplyPalette(palette);
             RefreshRail();
         }
+
+        internal bool WheelScrollActive { get { return wheelTimer != null && wheelTimer.Enabled; } }
 
         internal void StopWheelScroll()
         {
@@ -84,8 +97,11 @@ namespace YrtMusic
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            Application.AddMessageFilter(this);
-            wheelFilterInstalled = true;
+            if (customWheelInput)
+            {
+                Application.AddMessageFilter(this);
+                wheelFilterInstalled = true;
+            }
             RefreshRail();
         }
 
@@ -110,7 +126,7 @@ namespace YrtMusic
 
         protected override void OnMouseWheel(MouseEventArgs e)
         {
-            if (!VerticalScroll.Visible || (ModifierKeys & (Keys.Control | Keys.Shift)) != Keys.None)
+            if (!customWheelInput || !VerticalScroll.Visible || (ModifierKeys & (Keys.Control | Keys.Shift)) != Keys.None)
             {
                 base.OnMouseWheel(e);
                 return;
@@ -213,18 +229,18 @@ namespace YrtMusic
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            if (e.Button == MouseButtons.Left && CanFocus) Focus();
+            if (customWheelInput && e.Button == MouseButtons.Left && CanFocus) Focus();
         }
 
         protected override bool IsInputKey(Keys keyData)
         {
-            return Focused && IsScrollKey(keyData) || base.IsInputKey(keyData);
+            return customWheelInput && Focused && IsScrollKey(keyData) || base.IsInputKey(keyData);
         }
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
-            if (e.Handled || !Focused || !VerticalScroll.Visible || !IsScrollKey(e.KeyData)) return;
+            if (!customWheelInput || e.Handled || !Focused || !VerticalScroll.Visible || !IsScrollKey(e.KeyData)) return;
             int current = -AutoScrollPosition.Y;
             int step = Math.Max(Font.Height, VerticalScroll.SmallChange);
             int offset;

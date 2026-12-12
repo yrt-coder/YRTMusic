@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -19,8 +21,10 @@ internal static class MusicVideoAcceptance
     private const string Watch = "https://www.youtube.com/watch?v=";
     private const string Embed = "https://www.youtube.com/embed/";
     private const string LocalPlayer = "https://yrtmusic.app/player/";
+    private const string BrowserError = "Could not open the YouTube video in the Windows default browser.";
     private const BindingFlags PrivateInstance = BindingFlags.NonPublic | BindingFlags.Instance;
     private static readonly List<object> checks = new List<object>();
+    private static readonly List<ProcessStartInfo> browserStarts = new List<ProcessStartInfo>();
     private static MainForm form;
     private static string failure;
 
@@ -31,10 +35,11 @@ internal static class MusicVideoAcceptance
         string data = Path.Combine(output, "Data");
         var serializer = new JavaScriptSerializer();
         Directory.CreateDirectory(data);
-        File.WriteAllText(Path.Combine(data, "settings.json"), serializer.Serialize(new
+        string settings = Path.Combine(data, "settings.json");
+        File.WriteAllText(settings, serializer.Serialize(new
         {
             Language = "en", ReadingPoints = 14, ThemeMode = "Light", MinimizeOnClose = false,
-            CacheDirectory = Path.Combine(output, "Cache"), Volume = 0
+            CacheDirectory = Path.Combine(output, "Cache"), Volume = 0, Desktop = new { WarmHome = false }
         }));
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
@@ -51,7 +56,7 @@ internal static class MusicVideoAcceptance
                 form.Load += delegate { Invoke("ShowLibraryPage", "Search"); };
                 form.Shown += async delegate
                 {
-                    try { await Run(); }
+                    try { await Run(settings); }
                     catch (Exception error) { failure = error.ToString(); }
                     finally { if (!form.IsDisposed) form.Close(); }
                 };
@@ -72,8 +77,17 @@ internal static class MusicVideoAcceptance
         return failure == null ? 0 : 1;
     }
 
-    private static async Task Run()
+    private static async Task Run(string settings)
     {
+        ComboBox playerChoice = OpenVideoSettings();
+        Check("An older settings file defaults to Windows default browser",
+            playerChoice.SelectedIndex == 0 && !BuiltInVideo());
+        Invoke("HideSettingsPage");
+        FieldInfo launcher = typeof(MainForm).GetField("youTubeVideoBrowserLauncher", PrivateInstance);
+        Check("Browser launches can be observed without using the Windows handler",
+            launcher != null && launcher.FieldType == typeof(Action<ProcessStartInfo>));
+        launcher.SetValue(form, (Action<ProcessStartInfo>)browserStarts.Add);
+
         var grid = Field<DataGridView>("results");
         var menu = Field<ContextMenuStrip>("resultMenu");
         var source = Field<ComboBox>("searchSource");
@@ -85,7 +99,8 @@ internal static class MusicVideoAcceptance
         VerifyPlayerDocument();
 
         MusicItem supported = Item("YouTube video", "youtube", VideoId, Watch + VideoId);
-        MusicItem second = Item("Second YouTube video", "youtube", OtherVideoId, Watch + OtherVideoId);
+        MusicItem second = Item("Second YouTube video", "youtube", OtherVideoId,
+            "https://youtu.be/" + OtherVideoId + "?si=fixture");
         MusicItem gequhai = Item("gequhai song", "gequhai", "478", "https://www.gequhai.com/play/478");
         MusicItem direct = Item("Public audio link", "direct", "audio", "https://example.com/owned.mp3");
         MusicItem local = Item("Local file with copied YouTube page", "local", VideoId, Watch + VideoId);
@@ -114,6 +129,25 @@ internal static class MusicVideoAcceptance
             Check("Search video download availability for " + track.Title, downloadVideo.Available == hasVideo);
             menu.Close();
         }
+
+        VerifyBrowserActions("Search", grid, menu, videoAction, supported, second);
+        int requestCount = browserStarts.Count;
+        foreach (MusicItem track in tracks.Skip(2))
+            Check("Browser launch rejects " + track.Title, CaptureDialog(() => Invoke("OpenYouTubeVideo", track)) == null &&
+                browserStarts.Count == requestCount);
+
+        launcher.SetValue(form, (Action<ProcessStartInfo>)(request =>
+        {
+            browserStarts.Add(request);
+            throw new Win32Exception(1155);
+        }));
+        int failedRow = FindRow(grid, supported.Title);
+        grid.CurrentCell = grid.Rows[failedRow].Cells["Title"];
+        Check("A Windows default-browser failure reports the error without opening a dialog or retrying",
+            CaptureDialog(() => PressVideoShortcut(grid)) == null &&
+            browserStarts.Count == requestCount + 1 && Field<string>("statusKey") == BrowserError &&
+            Equals(Field<Label>("status").Tag, "statusError"));
+        launcher.SetValue(form, (Action<ProcessStartInfo>)browserStarts.Add);
 
         int previousVideoRow = FindRow(grid, supported.Title);
         foreach (int nonVideoSource in new[] { 0, 2 })
@@ -150,6 +184,13 @@ internal static class MusicVideoAcceptance
         Invoke("ShowSongActions", favorite, new Point(15, 28));
         Check("Favorites exposes Watch MV while video download remains limited to Search",
             menu.Visible && videoAction.Available && !downloadVideo.Available);
+        menu.Close();
+        VerifyBrowserActions("Favorites", grid, menu, videoAction, supported, supported);
+        CommitVideoPreference(settings, true);
+        favorite = FindRow(grid, supported.Title);
+        grid.CurrentCell = grid.Rows[favorite].Cells["Title"];
+        favoriteVideo = FindVideoTarget(grid, favorite);
+        Invoke("ShowSongActions", favorite, new Point(15, 28));
         VerifyDialog("Favorites More menu", supported, videoAction.PerformClick);
         menu.Close();
         VerifyDialog("Favorites inline MV icon", supported, () => ClickVideo(grid, favorite, favoriteVideo.Value));
@@ -171,7 +212,85 @@ internal static class MusicVideoAcceptance
 
         source.SelectedIndex = 1;
         await OpenWorkspacePage("Search");
+        int browserStartsBeforeBuiltIn = browserStarts.Count;
         VerifyPlayers(grid, menu, videoAction, supported, second);
+        Check("Explicit built-in mode launches no Windows browser for the Search actions",
+            browserStarts.Count == browserStartsBeforeBuiltIn);
+
+        CommitVideoPreference(settings, false);
+        VerifyBrowserActions("Search after choosing Windows default again", grid, menu, videoAction, supported, second);
+    }
+
+    private static ComboBox OpenVideoSettings()
+    {
+        var settingsButton = (Button)form.Controls.Find("SidebarSettings", true).Single();
+        settingsButton.PerformClick();
+        var choice = form.Controls.Find("SettingsYouTubeVideoPlayer", true).OfType<ComboBox>().SingleOrDefault();
+        Check("General settings offers both YouTube video players",
+            choice != null && choice.Visible &&
+            choice.Items.Cast<string>().SequenceEqual(new[] { "Windows default", "Built-in player" }));
+        return choice;
+    }
+
+    private static void CommitVideoPreference(string settings, bool builtIn)
+    {
+        var choice = OpenVideoSettings();
+        choice.SelectedIndex = builtIn ? 1 : 0;
+        typeof(ComboBox).GetMethod("OnSelectionChangeCommitted", PrivateInstance).Invoke(choice, new object[] { EventArgs.Empty });
+
+        string player = builtIn ? "Built-in player" : "Windows default";
+        var serialized = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(settings));
+        var desktop = (Dictionary<string, object>)serialized["Desktop"];
+        Check(player + " takes effect and is saved in desktop settings",
+            BuiltInVideo() == builtIn && Equals(desktop["UseBuiltInYouTubePlayer"], builtIn));
+
+        object desktopState = Field<object>("desktop");
+        desktopState.GetType().GetField("UseBuiltInYouTubePlayer").SetValue(desktopState, !builtIn);
+        Invoke("LoadSettings", true);
+        Check(player + " is restored from the saved settings", BuiltInVideo() == builtIn);
+        Invoke("HideSettingsPage");
+    }
+
+    private static bool BuiltInVideo()
+    {
+        object desktop = Field<object>("desktop");
+        return (bool)desktop.GetType().GetField("UseBuiltInYouTubePlayer").GetValue(desktop);
+    }
+
+    private static void VerifyBrowserActions(string page, DataGridView grid, ContextMenuStrip menu,
+        ToolStripMenuItem videoAction, MusicItem first, MusicItem second)
+    {
+        int firstRow = FindRow(grid, first.Title), secondRow = FindRow(grid, second.Title);
+        grid.CurrentCell = grid.Rows[firstRow].Cells["Title"];
+        Invoke("ShowSongActions", firstRow, new Point(15, 28));
+        Check(page + " shows Watch MV in the row menu", menu.Visible && videoAction.Available);
+        VerifyBrowserLaunch(page + " More menu", first, videoAction.PerformClick);
+        menu.Close();
+
+        grid.CurrentCell = grid.Rows[secondRow].Cells["Title"];
+        grid.Focus();
+        Point? icon = FindVideoTarget(grid, secondRow);
+        Check(page + " has a clickable inline MV icon", icon.HasValue);
+        VerifyBrowserLaunch(page + " inline MV icon", second, () => ClickVideo(grid, secondRow, icon.Value));
+
+        grid.CurrentCell = grid.Rows[firstRow].Cells["Title"];
+        grid.Focus();
+        VerifyBrowserLaunch(page + " Ctrl+Enter", first, () => PressVideoShortcut(grid));
+    }
+
+    private static void VerifyBrowserLaunch(string activation, MusicItem track, Action activate)
+    {
+        int before = browserStarts.Count;
+        DialogObservation dialog = CaptureDialog(activate);
+        ProcessStartInfo request = browserStarts.Count == before + 1 ? browserStarts[before] : null;
+        Check(activation + " shells exactly once to the canonical watch URL without opening an app dialog",
+            dialog == null && Field<object>("youtubeVideoWindow") == null && request != null &&
+            request.UseShellExecute && request.FileName == Watch + track.SourceId && String.IsNullOrEmpty(request.Arguments));
+    }
+
+    private static void PressVideoShortcut(DataGridView grid)
+    {
+        grid.GetType().GetMethod("ProcessDialogKey", PrivateInstance).Invoke(grid, new object[] { Keys.Control | Keys.Enter });
     }
 
     private static async Task OpenWorkspacePage(string page)

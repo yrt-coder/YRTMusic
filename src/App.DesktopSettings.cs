@@ -25,6 +25,7 @@ namespace YrtMusic
         public bool PlaybackNotifications;
         public bool AppendOnly;
         public bool PreferDownloads = true;
+        public bool UseBuiltInYouTubePlayer;
         public int NativeBalance;
         public bool AutomaticUpdates = true;
         public bool DesktopLyrics;

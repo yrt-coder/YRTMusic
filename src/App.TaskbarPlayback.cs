@@ -7,6 +7,7 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace YrtMusic
@@ -22,14 +23,24 @@ namespace YrtMusic
         private string taskbarPlaybackLanguage;
         private Color taskbarIconInk;
         private Size taskbarIconSize;
+        private bool taskbarButtonReady, taskbarToolbarRecoveryUsed;
+        private int taskbarRegistrationGeneration;
+        private bool TaskbarWindowVisible { get { return IsHandleCreated && ShowInTaskbar && IsWindowVisible(Handle); } }
 
         private bool HandleTaskbarPlaybackMessage(ref Message message)
         {
+            if (HandleTaskbarPreviewMessage(ref message)) return true;
             if (taskbarButtonCreatedMessage != 0 && message.Msg == taskbarButtonCreatedMessage)
             {
-                AttachTaskbarPlayback();
+                taskbarButtonReady = true;
+                taskbarToolbarRecoveryUsed = false;
+                ReleaseTaskbarToolbar();
+                RestartTaskbarPreview();
+                int generation = ++taskbarRegistrationGeneration;
+                if (!TaskbarWindowVisible || !AttachTaskbarPlayback()) RegisterTaskbarToolbarAsync(generation);
                 return true;
             }
+            if (message.Msg == 0x031e) RestartTaskbarPreview(); // WM_DWMCOMPOSITIONCHANGED
             if (message.Msg != TaskbarCommand) return false;
             long command = message.WParam.ToInt64();
             if (((command >> 16) & 0xffff) != TaskbarThumbnailClicked) return false;
@@ -59,29 +70,42 @@ namespace YrtMusic
             }
         }
 
-        private void AttachTaskbarPlayback()
+        private async void RegisterTaskbarToolbarAsync(int generation)
         {
-            if (closing || !IsHandleCreated || !ShowInTaskbar) return;
-            ReleaseTaskbarPlayback();
+            // Explorer can announce the button while its thumbnail toolbar is still being built.
+            foreach (int delay in new[] { 40, 180, 450 })
+            {
+                await Task.Delay(delay);
+                if (generation != taskbarRegistrationGeneration || closing ||
+                    !IsHandleCreated || !taskbarButtonReady || taskbarPlayback != null) return;
+                if (TaskbarWindowVisible && AttachTaskbarPlayback()) return;
+            }
+        }
+
+        private bool AttachTaskbarPlayback()
+        {
             object instance = null;
             try
             {
                 var taskbarClass = new Guid("56FDF344-FD6D-11D0-958A-006097C9A090");
                 instance = Activator.CreateInstance(Type.GetTypeFromCLSID(taskbarClass, true));
                 var toolbar = instance as IThumbnailTaskbar;
-                if (toolbar == null || toolbar.HrInit() < 0) return;
+                if (toolbar == null || toolbar.HrInit() < 0) return false;
                 taskbarIconInk = SystemTaskbarIconColor();
                 taskbarIconSize = SystemTaskbarIconSize(DeviceDpi);
                 int state = ReadTaskbarPlaybackState();
-                if (!SendTaskbarPlaybackButtons(toolbar, true)) return;
+                if (!SendTaskbarPlaybackButtons(toolbar, true)) return false;
                 taskbarPlayback = toolbar;
                 taskbarPlaybackState = state;
                 taskbarPlaybackLanguage = I18n.Language;
                 instance = null;
+                UpdateTaskbarPreviewTooltip();
+                return true;
             }
             catch (ExternalException) { }
             catch (TargetInvocationException) { }
             finally { if (instance != null) Marshal.ReleaseComObject(instance); }
+            return false;
         }
 
         private void RefreshTaskbarPlaybackAppearance()
@@ -98,13 +122,19 @@ namespace YrtMusic
 
         private void RefreshTaskbarPlayback()
         {
+            RefreshTaskbarPreview();
             if (taskbarPlayback == null || closing || !IsHandleCreated) return;
             int state = ReadTaskbarPlaybackState();
             string language = I18n.Language;
             if (taskbarPlaybackState == state && taskbarPlaybackLanguage == language) return;
             if (!SendTaskbarPlaybackButtons(taskbarPlayback, false))
             {
-                ReleaseTaskbarPlayback();
+                ReleaseTaskbarToolbar();
+                if (!taskbarToolbarRecoveryUsed && taskbarButtonReady)
+                {
+                    taskbarToolbarRecoveryUsed = true;
+                    RegisterTaskbarToolbarAsync(++taskbarRegistrationGeneration);
+                }
                 return;
             }
             taskbarPlaybackState = state;
@@ -223,7 +253,7 @@ namespace YrtMusic
                 if (button.Icon != IntPtr.Zero) DestroyIcon(button.Icon);
         }
 
-        private void ReleaseTaskbarPlayback()
+        private void ReleaseTaskbarToolbar()
         {
             IThumbnailTaskbar toolbar = taskbarPlayback;
             taskbarPlayback = null;
@@ -232,9 +262,27 @@ namespace YrtMusic
             if (toolbar != null) Marshal.ReleaseComObject(toolbar);
         }
 
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            if (!IsHandleCreated || closing) return;
+            ++taskbarRegistrationGeneration;
+            RestartTaskbarPreview();
+            if (Visible && taskbarButtonReady)
+            {
+                taskbarToolbarRecoveryUsed = false;
+                RegisterTaskbarToolbarAsync(taskbarRegistrationGeneration);
+            }
+            else if (!Visible) ReleaseTaskbarToolbar();
+        }
+
         protected override void OnHandleDestroyed(EventArgs e)
         {
-            ReleaseTaskbarPlayback();
+            ++taskbarRegistrationGeneration;
+            taskbarButtonReady = false;
+            ReleaseTaskbarToolbar();
+            taskbarPreviewEnabled = taskbarPreviewAttempted = false;
+            taskbarPreviewClientSize = Size.Empty;
             base.OnHandleDestroyed(e);
         }
 
@@ -268,6 +316,9 @@ namespace YrtMusic
                 SizeParamIndex = 1)] ThumbnailButton[] buttons);
             [PreserveSig] int ThumbBarUpdateButtons(IntPtr window, uint count, [In, MarshalAs(UnmanagedType.LPArray,
                 SizeParamIndex = 1)] ThumbnailButton[] buttons);
+            [PreserveSig] int ThumbBarSetImageList(IntPtr window, IntPtr images);
+            [PreserveSig] int SetOverlayIcon(IntPtr window, IntPtr icon, [MarshalAs(UnmanagedType.LPWStr)] string description);
+            [PreserveSig] int SetThumbnailTooltip(IntPtr window, [MarshalAs(UnmanagedType.LPWStr)] string text);
         }
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
@@ -276,5 +327,7 @@ namespace YrtMusic
         private static extern int GetSystemMetricsForDpi(int metric, uint dpi);
         [DllImport("user32.dll")]
         private static extern bool DestroyIcon(IntPtr icon);
+        [DllImport("user32.dll")]
+        private static extern bool IsWindowVisible(IntPtr window);
     }
 }

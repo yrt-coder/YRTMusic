@@ -27,7 +27,10 @@ namespace YrtMusic
         private Label settingsHeading;
         private readonly Dictionary<SettingsSection, TableLayoutPanel> settingsSections =
             new Dictionary<SettingsSection, TableLayoutPanel>();
-        private bool changingSettingsPage, applyingInlineCacheSettings;
+        private readonly Timer settingsFillTimer = new Timer { Interval = 32 };
+        private bool changingSettingsPage, applyingInlineCacheSettings, refreshingSettingsValues, settingsDocumentDirty;
+        private int settingsDocumentDpi;
+        private string settingsDisplaySignature;
 
         private void BuildSettingsPage(Panel content)
         {
@@ -43,6 +46,13 @@ namespace YrtMusic
             settingsPage.Controls.Add(settingsHeading);
             content.Controls.Add(settingsPage);
             settingsPage.SizeChanged += delegate { AlignSettingsPage(); };
+            settingsPage.VisibleChanged += delegate
+            {
+                if (!settingsPage.Visible) settingsFillTimer.Stop();
+                else if (SettingsPageVisible) ScheduleRemainingSettings();
+            };
+            settingsPage.Disposed += delegate { settingsFillTimer.Dispose(); };
+            settingsFillTimer.Tick += BuildNextSettingsSection;
             Activated += delegate { RefreshSettingsAudioOutput(); };
             settingsScroll.ViewportMoved += delegate { UpdateSettingsHighlight(); };
             foreach (SettingsSection section in SettingsOrder) AddSettingsTab(section);
@@ -58,38 +68,41 @@ namespace YrtMusic
             if (closing || settingsPage == null || applyingInlineCacheSettings) return;
             bool entering = !SettingsPageVisible;
             HideLyricsDisplay();
-            if (entering)
-            {
-                RefreshSettingsChrome();
-                BuildSettingsDocument();
-                // Creating native editors can trigger nested layout once per child. The
-                // document is already measured, so arrange the subtree after showing it.
-                SuspendSettingsLayout(settingsDocument, true);
-                try { settingsPage.Visible = true; }
-                finally { SuspendSettingsLayout(settingsDocument, false); }
-                settingsPage.BringToFront();
-                HideWorkspaceHome();
-                layout.Visible = false;
-                UpdateWorkspaceSearchVisibility();
-                settingsScroll.PerformLayout();
-                RefreshWorkspaceNavigation();
-            }
-
-            settingsSection = section;
-            settingsRouteGroup = group;
-            Control target = settingsSections[section];
-            if (group != null)
-            {
-                Control[] anchors = target.Controls.Find(group, true);
-                if (anchors.Length == 1) target = anchors[0];
-            }
             changingSettingsPage = true;
             try
             {
+                if (settingsDocument == null || settingsDocumentDirty || settingsDocumentDpi != DeviceDpi ||
+                    entering && settingsDisplaySignature != null && settingsDisplaySignature != SettingsDisplaySignature())
+                    CreateSettingsDocument();
+                EnsureSettingsSection(section);
+                if (entering)
+                {
+                    RefreshSettingsValues();
+                    SuspendSettingsLayout(settingsDocument, true);
+                    try { settingsPage.Visible = true; }
+                    finally { SuspendSettingsLayout(settingsDocument, false); }
+                    settingsPage.BringToFront();
+                    HideWorkspaceHome();
+                    layout.Visible = false;
+                    RefreshWorkspaceCommands();
+                    UpdateWorkspaceSearchVisibility();
+                    settingsScroll.PerformLayout();
+                    RefreshWorkspaceNavigation();
+                }
+
+                settingsSection = section;
+                settingsRouteGroup = group;
+                Control target = settingsSections[section];
+                if (group != null)
+                {
+                    Control[] anchors = target.Controls.Find(group, true);
+                    if (anchors.Length == 1) target = anchors[0];
+                }
                 MoveSettingsViewport(SettingsOffset(target));
                 SetSettingsHighlight(section);
             }
             finally { changingSettingsPage = false; }
+            ScheduleRemainingSettings();
             RecordWorkspaceRoute();
             RefreshSettingsReleaseControls();
             RefreshSettingsAudioOutput();
@@ -105,88 +118,185 @@ namespace YrtMusic
         {
             if (settingsPage == null || !settingsPage.Visible) return;
             settingsScroll.StopWheelScroll();
+            settingsFillTimer.Stop();
             settingsPage.Visible = false;
+            RefreshWorkspaceCommands();
             layout.Visible = libraryPage != "Home";
             UpdateWorkspaceSearchVisibility();
         }
 
         private void RebuildSettingsPage()
         {
-            if (!SettingsPageVisible || changingSettingsPage || applyingInlineCacheSettings) return;
+            if (settingsDocument == null || changingSettingsPage || applyingInlineCacheSettings) return;
+            settingsDocumentDirty = true;
+            if (!SettingsPageVisible) return;
             SettingsSection visibleSection = settingsHighlightedSection;
             int relative = -settingsScroll.AutoScrollPosition.Y - SettingsOffset(settingsSections[visibleSection]);
             changingSettingsPage = true;
             try
             {
-                RefreshSettingsChrome();
-                BuildSettingsDocument();
+                CreateSettingsDocument();
+                EnsureSettingsSection(visibleSection);
                 MoveSettingsViewport(SettingsOffset(settingsSections[visibleSection]) + relative);
+                SetSettingsHighlight(visibleSection);
             }
             finally { changingSettingsPage = false; }
-            UpdateSettingsHighlight();
+            ScheduleRemainingSettings();
             RefreshSettingsReleaseControls();
             RefreshSettingsAudioOutput();
         }
 
-        private void BuildSettingsDocument()
+        private void CreateSettingsDocument()
         {
-            var previous = settingsDocument;
-            var document = new FlowLayoutPanel { Name = "SettingsFields", Dock = DockStyle.Top,
-                FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = Padding.Empty, Tag = "card" };
-            settingsDocument = document;
-            settingsSections.Clear();
+            settingsFillTimer.Stop();
             settingsScroll.StopWheelScroll();
             settingsScroll.SuspendLayout();
-            document.SuspendLayout();
+            try
+            {
+                if (settingsDocument != null) settingsDocument.Dispose();
+                settingsDocument = new FlowLayoutPanel { Name = "SettingsFields", Dock = DockStyle.Top,
+                    FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true,
+                    AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = Padding.Empty, Tag = "card",
+                    BackColor = palette.Surface };
+                settingsSections.Clear();
+                settingsDocumentDirty = false;
+                settingsDocumentDpi = DeviceDpi;
+                settingsDisplaySignature = null;
+                RefreshSettingsChrome();
+                settingsScroll.Controls.Add(settingsDocument);
+            }
+            finally { settingsScroll.ResumeLayout(true); }
+        }
+
+        private void EnsureSettingsSection(SettingsSection section)
+        {
+            if (settingsSections.ContainsKey(section)) return;
+
+            var content = CreateSettingsStack("SettingsSection" + section);
+            content.Padding = new Padding(0, DesignPixels(11), 0, DesignPixels(7));
+            SizeSettingsSection(content);
+            settingsFields = content;
+            content.SuspendLayout();
+            try
+            {
+                var title = new Label { Text = I18n.T(SettingsSectionLabel(section)), Name = content.Name + "Heading",
+                    AutoSize = true, UseMnemonic = false, Font = WorkspaceFont(readingPoints + 1, FontStyle.Bold),
+                    Margin = new Padding(0, 0, 0, DesignPixels(14)) };
+                AddSettingsRow(content, title);
+                switch (section)
+                {
+                    case SettingsSection.General: BuildGeneralSettings(); break;
+                    case SettingsSection.Files: BuildFileSettings(); break;
+                    case SettingsSection.Lyrics:
+                        BuildDesktopLyricsSettings();
+                        settingsDisplaySignature = SettingsDisplaySignature();
+                        break;
+                    case SettingsSection.Keys: BuildShortcutSettings(); break;
+                    case SettingsSection.Network: BuildNetworkSettings(); break;
+                    case SettingsSection.Audio: BuildAudioSettings(); break;
+                    case SettingsSection.Effects: BuildPlaybackEffectsSettings(); break;
+                }
+                AlignSettingsFields(content);
+                foreach (Control group in content.Controls) group.ResumeLayout(false);
+                palette.Apply(content);
+            }
+            finally
+            {
+                settingsFields = settingsGroup = null;
+                content.ResumeLayout(false);
+            }
+
+            int index = 0;
+            foreach (SettingsSection candidate in SettingsOrder)
+            {
+                if (candidate == section) break;
+                if (settingsSections.ContainsKey(candidate)) index++;
+            }
+            settingsScroll.SuspendLayout();
+            settingsDocument.SuspendLayout();
+            try
+            {
+                settingsSections.Add(section, content);
+                settingsDocument.Controls.Add(content);
+                settingsDocument.Controls.SetChildIndex(content, index);
+            }
+            finally
+            {
+                settingsDocument.ResumeLayout(true);
+                settingsScroll.ResumeLayout(true);
+            }
+        }
+
+        private void ScheduleRemainingSettings()
+        {
+            if (!closing && settingsSections.Count < SettingsOrder.Length) settingsFillTimer.Start();
+        }
+
+        private void BuildNextSettingsSection(object sender, EventArgs e)
+        {
+            if (closing || !SettingsPageVisible || settingsSections.Count == SettingsOrder.Length)
+            {
+                settingsFillTimer.Stop();
+                return;
+            }
+            if (changingSettingsPage || settingsScroll.Capture || settingsScroll.WheelScrollActive) return;
+
+            TableLayoutPanel anchor = settingsSections[settingsHighlightedSection];
+            int relative = -settingsScroll.AutoScrollPosition.Y - SettingsOffset(anchor);
+            changingSettingsPage = true;
             try
             {
                 foreach (SettingsSection section in SettingsOrder)
                 {
-                    var content = CreateSettingsStack("SettingsSection" + section);
-                    content.Padding = new Padding(0, DesignPixels(11), 0, DesignPixels(7));
-                    settingsSections.Add(section, content);
-                    SizeSettingsSection(content);
-                    document.Controls.Add(content);
-                    settingsFields = content;
-                    content.SuspendLayout();
-                    var title = new Label { Text = I18n.T(SettingsSectionLabel(section)), Name = content.Name + "Heading",
-                        AutoSize = true, UseMnemonic = false, Font = WorkspaceFont(readingPoints + 1, FontStyle.Bold),
-                        Margin = new Padding(0, 0, 0, DesignPixels(14)) };
-                    AddSettingsRow(content, title);
-                    switch (section)
-                    {
-                        case SettingsSection.General: BuildGeneralSettings(); break;
-                        case SettingsSection.Files: BuildFileSettings(); break;
-                        case SettingsSection.Lyrics: BuildDesktopLyricsSettings(); break;
-                        case SettingsSection.Keys: BuildShortcutSettings(); break;
-                        case SettingsSection.Network: BuildNetworkSettings(); break;
-                        case SettingsSection.Audio: BuildAudioSettings(); break;
-                        case SettingsSection.Effects: BuildPlaybackEffectsSettings(); break;
-                    }
-                    AlignSettingsFields(content);
-                    foreach (Control group in content.Controls) group.ResumeLayout(false);
-                    content.ResumeLayout(false);
+                    if (settingsSections.ContainsKey(section)) continue;
+                    EnsureSettingsSection(section);
+                    break;
                 }
-                settingsFields = settingsGroup = null;
-                SuspendSettingsLayout(document, true);
-                try
-                {
-                    palette.Apply(document);
-                    if (previous != null)
-                    {
-                        SuspendSettingsLayout(previous, true);
-                        previous.Dispose();
-                    }
-                    settingsScroll.Controls.Add(document);
-                }
-                finally { SuspendSettingsLayout(document, false); }
+                int offset = Math.Max(0, SettingsOffset(anchor) + relative);
+                if (-settingsScroll.AutoScrollPosition.Y != offset) MoveSettingsViewport(offset);
             }
-            finally
+            finally { changingSettingsPage = false; }
+            if (settingsSections.Count == SettingsOrder.Length) settingsFillTimer.Stop();
+        }
+
+        private static string SettingsDisplaySignature()
+        {
+            return String.Join("|", Array.ConvertAll(Screen.AllScreens, screen => screen.DeviceName + screen.Bounds));
+        }
+
+        private void RefreshSettingsValues()
+        {
+            refreshingSettingsValues = true;
+            try
             {
-                document.ResumeLayout(false);
-                settingsScroll.ResumeLayout(true);
+                var startup = FindSettingsControl<CheckBox>("SettingsWindowsStartup");
+                if (startup != null) startup.Checked = StartupIsEnabled();
+                var desktopLyrics = FindSettingsControl<CheckBox>("SettingsShowDesktopLyrics");
+                if (desktopLyrics != null) desktopLyrics.Checked = desktop.DesktopLyrics;
+                var volume = FindSettingsControl<TrackBar>("SettingsPlaybackVolume");
+                if (volume != null) volume.Value = playbackVolume.Value;
+
+                var audioFolder = FindSettingsControl<TextBox>("SettingsAudioFolder");
+                if (audioFolder != null) audioFolder.Text = outputDir;
+                var cacheFolder = FindSettingsControl<TextBox>("InlineCachePath");
+                if (cacheFolder != null) cacheFolder.Text = audioCacheRoot ?? selectedCacheDirectory ?? "";
+                var capacity = FindSettingsControl<NumericUpDown>("InlineCacheCapacity");
+                if (capacity != null) capacity.Value = Math.Min(capacity.Maximum, cacheLimitBytes / (1024m * 1024 * 1024));
+                int loadingMode = IsExtendedLoading(cachePrefetchMode) ? 1 : 0;
+                SetSettingsChoice("InlineCacheSpeed", loadingMode);
+                SetSettingsChoice("SettingsNetworkLoading", loadingMode);
+                SetSettingsChoice("InlineCacheRetention", Math.Max(0, Array.IndexOf(new[] { 30, 60, 90, 0 }, cacheRetentionDays)));
+                var format = FindSettingsControl<ComboBox>("SettingsDownloadFormat");
+                if (format != null) format.SelectedItem = NormalizeDownloadFormat(service.DownloadFormat);
+                RefreshMp3EditorControls();
             }
+            finally { refreshingSettingsValues = false; }
+        }
+
+        private void SetSettingsChoice(string name, int index)
+        {
+            var choice = FindSettingsControl<ComboBox>(name);
+            if (choice != null) choice.SelectedIndex = index;
         }
 
         private static TableLayoutPanel CreateSettingsStack(string name)
@@ -220,16 +330,19 @@ namespace YrtMusic
 
         private void UpdateSettingsHighlight()
         {
-            if (changingSettingsPage || !SettingsPageVisible || settingsSections.Count != SettingsOrder.Length) return;
-            var section = SettingsSection.General;
+            if (changingSettingsPage || !SettingsPageVisible || settingsSections.Count == 0) return;
+            var section = settingsHighlightedSection;
             int offset = -settingsScroll.AutoScrollPosition.Y;
             int maximum = settingsScroll.VerticalScroll.Maximum - settingsScroll.VerticalScroll.LargeChange + 1;
-            if (maximum > 0 && offset >= maximum) section = SettingsSection.Audio;
+            if (settingsSections.Count == SettingsOrder.Length && maximum > 0 && offset >= maximum)
+                section = SettingsSection.Audio;
             else
             {
                 foreach (SettingsSection candidate in SettingsOrder)
                 {
-                    if (settingsSections[candidate].Top > offset + DesignPixels(10)) break;
+                    TableLayoutPanel content;
+                    if (!settingsSections.TryGetValue(candidate, out content)) continue;
+                    if (content.Top > offset + DesignPixels(10)) break;
                     section = candidate;
                 }
             }
@@ -247,8 +360,11 @@ namespace YrtMusic
         private void UpdateSettingsHeadingMetrics()
         {
             if (settingsHeading == null) return;
-            settingsHeading.Font = WorkspaceFont(readingPoints + 5, FontStyle.Bold);
-            settingsHeading.Height = settingsHeading.Font.Height + DesignPixels(26);
+            bool compact = settingsPage.ClientSize.Height < DesignPixels(405);
+            settingsHeading.Font = WorkspaceFont(readingPoints + (compact ? 3 : 5), FontStyle.Bold);
+            settingsHeading.Height = settingsHeading.Font.Height + DesignPixels(compact ? 12 : 26);
+            foreach (Control tab in settingsTabs.Controls)
+                tab.Height = Math.Max(DesignPixels(compact ? 31 : 35), tab.Font.Height + DesignPixels(compact ? 7 : 11));
         }
 
         private void AlignSettingsPage()
@@ -258,7 +374,9 @@ namespace YrtMusic
             int gutter = Math.Max(DesignPixels(16), (width - DesignPixels(840)) / 2);
             int scrollbar = SystemInformation.VerticalScrollBarWidth;
             settingsHeading.Padding = new Padding(gutter, 0, 0, 0);
-            settingsTabs.Padding = new Padding(gutter, 0, gutter, DesignPixels(8));
+            bool compact = settingsPage.ClientSize.Height < DesignPixels(405);
+            settingsTabs.Padding = new Padding(gutter, 0, gutter, DesignPixels(compact ? 4 : 8));
+            UpdateSettingsHeadingMetrics();
             settingsScroll.Padding = new Padding(gutter, 0, Math.Max(0, gutter - scrollbar), 0);
             if (settingsDocument == null) return;
             settingsDocument.SuspendLayout();
@@ -311,7 +429,6 @@ namespace YrtMusic
             try
             {
                 settingsHeading.Text = I18n.T("Settings");
-                UpdateSettingsHeadingMetrics();
                 foreach (LibraryTabButton tab in settingsTabs.Controls)
                 {
                     var section = (SettingsSection)tab.Tag;
@@ -319,8 +436,7 @@ namespace YrtMusic
                     tab.Text = tab.AccessibleName = I18n.T(key);
                     tab.Font = WorkspaceFont(Math.Max(10, readingPoints - 1));
                     tab.Margin = new Padding(0, 0, DesignPixels(8), 0);
-                    tab.Size = new Size(TextRenderer.MeasureText(tab.Text, tab.Font).Width + DesignPixels(22),
-                        Math.Max(DesignPixels(35), tab.Font.Height + DesignPixels(11)));
+                    tab.Width = TextRenderer.MeasureText(tab.Text, tab.Font).Width + DesignPixels(22);
                 }
                 AlignSettingsPage();
             }

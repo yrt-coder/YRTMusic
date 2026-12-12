@@ -127,7 +127,7 @@ export async function runLocalLayoutDesktop(sky, evidence) {
     await guard('initial Search');
     let state = await snapshot();
     if (!named(state, 'SearchSource')) await click(state, 'SidebarSearch');
-    state = await ready(s => named(s, 'SearchKeyword') && named(s, 'SearchPlayResults'), 'Search and the Play button');
+    state = await ready(s => named(s, 'SearchKeyword') && !named(s, 'SearchPlayResults'), 'Search without the standalone Play button');
     const source = namedValue(state, 'SearchSource');
     await click(state, 'SearchKeyword');
     await guard('type test query');
@@ -173,7 +173,7 @@ export async function runLocalLayoutDesktop(sky, evidence) {
     state = await screenshot('05-设置');
 
     await click(state, 'SidebarSearch');
-    state = await ready(s => named(s, 'SearchKeyword') && named(s, 'SearchPlayResults'), 'Search and Play after return');
+    state = await ready(s => named(s, 'SearchKeyword') && !named(s, 'SearchPlayResults'), 'Search after return');
     check(!named(state, 'LocalSongsTab') && namedValue(state, 'SearchKeyword') === 'Local-Layout-Review-QA' &&
       namedValue(state, 'SearchSource') === source, 'Search did not restore pending query and original source');
     report.checks.push('Search restores its Play control and original inputs, with no local tabs');

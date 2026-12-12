@@ -38,7 +38,7 @@ namespace YrtMusic
         private int rowArtworkLoading;
         private bool playerArtworkLoading, trackArtworkDisposed;
         private CancellationTokenSource playerArtworkCancellation;
-        private string currentArtworkIdentity, playerArtworkIdentity, activeArtworkMetadataIdentity;
+        private string currentArtworkIdentity, playerArtworkIdentity, playerArtworkCacheKey, activeArtworkMetadataIdentity;
         private int visibleArtworkMetadataLoading;
         private readonly Dictionary<string, CancellationTokenSource> artworkMetadataRequests =
             new Dictionary<string, CancellationTokenSource>(StringComparer.Ordinal);
@@ -111,7 +111,9 @@ namespace YrtMusic
             {
                 if (trackArtworkDisposed || libraryPage != "Search") return;
                 SetHoveredVideoRow(-1);
+                CancelSearchArtwork();
                 results.InvalidateColumn(results.Columns["Title"].Index);
+                QueueViewportArtwork();
             };
             service.TrackArtworkFound += OnTrackArtworkFound;
         }
@@ -237,16 +239,44 @@ namespace YrtMusic
             return BlendLyricsColor(background, palette.IsDark ? Color.White : Color.Black, palette.IsDark ? .13 : .08);
         }
 
-        private void OnTrackArtworkFound()
+        private void OnTrackArtworkFound(string identity)
         {
             Ui(delegate
             {
-                if (trackArtworkDisposed) return;
-                InvalidateTrackArtworkRows();
+                if (trackArtworkDisposed || closing) return;
+                InvalidateMatchingArtwork(identity);
+                if (ArtworkMatches(currentTrack, identity)) RefreshActiveArtwork();
                 QueueViewportArtwork();
-                if (nowPlayingArtworkTarget != null) UpdateNowPlayingArtwork(nowPlayingArtworkTarget, currentTrack);
-                RefreshLyricsDisplayCover(currentTrack);
             });
+        }
+
+        private void RefreshActiveArtwork()
+        {
+            if (nowPlayingArtworkTarget != null) UpdateNowPlayingArtwork(nowPlayingArtworkTarget, currentTrack);
+            RefreshLyricsDisplayCover(currentTrack);
+        }
+
+        private bool ArtworkMatches(MusicItem item, string key)
+        {
+            return item != null && key != null &&
+                (String.Equals(TrackArtworkSource.Identity(item), key, StringComparison.Ordinal) ||
+                 String.Equals(service.GetTrackArtwork(item), key, StringComparison.Ordinal));
+        }
+
+        private void InvalidateMatchingArtwork(string key)
+        {
+            InvalidateMatchingArtwork(results, results.Columns["Title"], DisplayedItems, key);
+            if (playbackQueueGrid != null && playbackQueueGrid.Columns.Count > 0)
+                InvalidateMatchingArtwork(playbackQueueGrid, playbackQueueGrid.Columns[0], sequentialQueue, key);
+        }
+
+        private void InvalidateMatchingArtwork(DataGridView grid, DataGridViewColumn column, IList<MusicItem> items, string key)
+        {
+            if (!grid.Visible || column == null || !column.Visible) return;
+            const DataGridViewElementStates displayed = DataGridViewElementStates.Displayed;
+            for (int row = grid.Rows.GetFirstRow(displayed); row >= 0 && row < items.Count;
+                row = grid.Rows.GetNextRow(row, displayed))
+                if (ArtworkMatches(items[row], key)) grid.InvalidateCell(column.Index, row);
         }
 
         private void InvalidateTrackArtworkRows()
@@ -548,7 +578,8 @@ namespace YrtMusic
             bool extended = !playerPriority && IsExtendedLoading(cachePrefetchMode);
             int availableSlots = visibleSearch ? VisibleSearchArtworkProcesses :
                 extended ? ExtendedArtworkProcesses : StandardArtworkRequests;
-            if (activeArtwork.Contains(cacheKey) || (playerPriority ? playerArtworkLoading : rowArtworkLoading >= availableSlots)) return null;
+            if (playerPriority ? playerArtworkLoading :
+                playerArtworkCacheKey == cacheKey || activeArtwork.Contains(cacheKey) || rowArtworkLoading >= availableSlots) return null;
             CancellationToken token = trackArtworkLifetime.Token;
             if (visibleSearch)
             {
@@ -567,7 +598,8 @@ namespace YrtMusic
             if (playerPriority)
             {
                 playerArtworkIdentity = identity;
-                playerArtworkCancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+                playerArtworkCacheKey = cacheKey;
+                playerArtworkCancellation = CancellationTokenSource.CreateLinkedTokenSource(trackArtworkLifetime.Token);
                 token = playerArtworkCancellation.Token;
             }
             LoadTrackArtworkAsync(item.SourcePage, address, host, cacheKey, identity ?? address,
@@ -644,11 +676,7 @@ namespace YrtMusic
                         activeArtworkRetry.Interval = activeArtworkAttempts <= 1 ? 1400 : 4000;
                         activeArtworkRetry.Start();
                     }
-                    else if (address != null)
-                    {
-                        if (nowPlayingArtworkTarget != null) UpdateNowPlayingArtwork(nowPlayingArtworkTarget, currentTrack);
-                        RefreshLyricsDisplayCover(currentTrack);
-                    }
+                    else if (address != null) RefreshActiveArtwork();
                 }
                 QueueViewportArtwork();
             }
@@ -657,9 +685,12 @@ namespace YrtMusic
         private async void LoadTrackArtworkAsync(string source, string address, string host, string cacheKey,
             string diskKey, bool playerPriority, bool workerProcess, bool hostWaiting, CancellationToken token)
         {
-            activeArtwork.Add(cacheKey);
             if (playerPriority) playerArtworkLoading = true;
-            else rowArtworkLoading++;
+            else
+            {
+                activeArtwork.Add(cacheKey);
+                rowArtworkLoading++;
+            }
             Bitmap image = null;
             try
             {
@@ -692,25 +723,40 @@ namespace YrtMusic
             catch (Exception) { /* Unavailable or invalid art is a normal placeholder case. */ }
             finally
             {
-                activeArtwork.Remove(cacheKey);
                 if (playerPriority)
                 {
                     playerArtworkLoading = false;
                     playerArtworkIdentity = null;
+                    playerArtworkCacheKey = null;
                     playerArtworkCancellation.Dispose();
                     playerArtworkCancellation = null;
                 }
-                else rowArtworkLoading--;
+                else
+                {
+                    activeArtwork.Remove(cacheKey);
+                    rowArtworkLoading--;
+                }
             }
+            ApplyTrackArtworkResult(cacheKey, image, playerPriority, token);
+        }
+
+        private void ApplyTrackArtworkResult(string cacheKey, Bitmap image, bool playerPriority, CancellationToken token)
+        {
             if (trackArtworkDisposed || closing || IsDisposed || Disposing)
             {
                 if (image != null) image.Dispose();
                 return;
             }
-            if (image != null || !token.IsCancellationRequested) RememberArtworkResult(cacheKey, image);
-            if (nowPlayingArtworkTarget != null) UpdateNowPlayingArtwork(nowPlayingArtworkTarget, currentTrack);
-            RefreshLyricsDisplayCover(currentTrack);
-            if (image != null) InvalidateTrackArtworkRows();
+            if (token.IsCancellationRequested)
+            {
+                if (image != null) image.Dispose();
+            }
+            else if (RememberArtworkResult(cacheKey, image))
+            {
+                InvalidateMatchingArtwork(cacheKey);
+                if (!playerPriority && ArtworkMatches(currentTrack, cacheKey)) RefreshActiveArtwork();
+            }
+            if (playerPriority) RefreshActiveArtwork();
             QueueViewportArtwork();
         }
 
@@ -721,21 +767,29 @@ namespace YrtMusic
                 artworkSourceWaitUntil[host] = waitUntil;
         }
 
-        private void RememberArtworkResult(string address, Bitmap image)
+        private bool RememberArtworkResult(string address, Bitmap image)
         {
             ArtworkEntry previous;
-            if (trackArtworkCache.TryGetValue(address, out previous) && previous.Image != null) previous.Image.Dispose();
+            if (trackArtworkCache.TryGetValue(address, out previous) && previous.Image != null)
+            {
+                if (image != null) image.Dispose();
+                return false;
+            }
             DateTime now = DateTime.UtcNow;
             trackArtworkCache[address] = new ArtworkEntry { Image = image, LastUsedUtc = now, RetryAfterUtc = now.AddMinutes(3) };
-            if (trackArtworkCache.Count <= 96) return;
-            string oldest = trackArtworkCache.Where(x => x.Key != address).OrderBy(x => x.Value.LastUsedUtc).First().Key;
-            Bitmap evicted = trackArtworkCache[oldest].Image;
-            trackArtworkCache.Remove(oldest);
-            if (evicted != null) evicted.Dispose();
+            if (trackArtworkCache.Count > 96)
+            {
+                string oldest = trackArtworkCache.Where(x => x.Key != address).OrderBy(x => x.Value.LastUsedUtc).First().Key;
+                Bitmap evicted = trackArtworkCache[oldest].Image;
+                trackArtworkCache.Remove(oldest);
+                if (evicted != null) evicted.Dispose();
+            }
+            return image != null;
         }
 
         private void CancelSearchArtwork()
         {
+            CancelExtendedArtwork();
             CancellationTokenSource pending = searchArtworkCancellation;
             searchArtworkCancellation = null;
             searchArtworkFirstRow = -1;
@@ -781,6 +835,7 @@ namespace YrtMusic
             cover.Image = nowPlayingArtworkImage = image;
             nowPlayingArtworkImageKey = key;
             if (previous != null) previous.Dispose();
+            RefreshTaskbarPreview();
         }
 
         private void PaintArtworkPlaceholder(Graphics graphics, Rectangle bounds)
@@ -816,7 +871,6 @@ namespace YrtMusic
             activeArtworkRetry.Dispose();
             videoToolTipDelay.Dispose();
             CancelSearchArtwork();
-            CancelExtendedArtwork();
             trackArtworkLifetime.Cancel();
             trackArtworkLifetime.Dispose();
             foreach (ArtworkEntry entry in trackArtworkCache.Values) if (entry.Image != null) entry.Image.Dispose();

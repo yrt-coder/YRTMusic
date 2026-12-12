@@ -61,6 +61,7 @@ namespace YrtMusic
 
                 string address = TrackArtworkSource.Address(item, Text(result, "artwork"));
                 if (address == null) return null;
+                token.ThrowIfCancellationRequested();
                 RememberTrackArtwork(item, address);
                 return address;
             }

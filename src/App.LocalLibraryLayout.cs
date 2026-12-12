@@ -63,6 +63,7 @@ namespace YrtMusic
             AddLocalMenuItem(localAddMenu, "LocalAddFolder", "Add folder...", async delegate { await ImportLibraryFilesAsync(true); });
             localBatchMenuItem = AddLocalMenuItem(localMoreMenu, "LocalBatchSelect", "Batch selection",
                 delegate { SetLocalBatchSelection(!localBatchSelection); });
+            AddLocalMenuItem(localMoreMenu, "LocalAudioDownloadHistory", "Audio download history", delegate { ShowHistory(); });
             AddLocalMenuItem(localMoreMenu, "LocalOpenDownloads", "Open download folder", delegate { OpenOutputDirectory(); });
             AddLocalMenuItem(localMoreMenu, "LocalRecycleBin", "Recycle bin", delegate { ShowLibraryPage("Recycle"); });
             localMoreMenu.Opening += delegate
@@ -151,7 +152,7 @@ namespace YrtMusic
             SetLocalTabCaption(localTab, "Local songs", total);
             SetLocalTabCaption(downloadedTab, "Downloaded songs", downloads);
             SetLocalTabCaption(downloadedVideoTab, "Downloaded videos", service.VideoDownloads.Read().Count);
-            SetLocalTabCaption(activeTab, "Active downloads", pendingDownloads.Count(x => x.State != "Completed"));
+            SetLocalTabCaption(activeTab, "Active downloads", pendingDownloads.Count);
             MeasureLocalTabsHeight();
         }
 
@@ -204,7 +205,7 @@ namespace YrtMusic
             DataGridViewColumn album = results.Columns["Album"], sizeColumn = results.Columns["Size"];
             album.FillWeight = 46;
             sizeColumn.MinimumWidth = Math.Max(DesignPixels(66), SongColumnTextWidth(sizeColumn, "999.9 MB"));
-            foreach (LibraryActionButton button in new[] { localPlayAll, localAdd, localMore, searchPlayResults })
+            foreach (LibraryActionButton button in new[] { localPlayAll, localAdd, localMore })
             {
                 int height = Math.Max(DesignPixels(32), button.Font.Height + DesignPixels(10));
                 int width = button == localMore ? height : TextRenderer.MeasureText(button.Text, button.Font).Width + DesignPixels(44);

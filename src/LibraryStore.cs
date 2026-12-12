@@ -186,8 +186,10 @@ namespace YrtMusic
             if (records == null) return 0;
             lock (sync)
             {
-                EnsureWritable(); LibraryDocument next = CopyDocument(); int count = 0; bool changed = false;
-                HashSet<string> imported = new HashSet<string>(next.ImportedHistoryIds, StringComparer.Ordinal);
+                EnsureWritable();
+                LibraryDocument next = null;
+                int count = 0;
+                var imported = new HashSet<string>(document.ImportedHistoryIds, StringComparer.Ordinal);
                 foreach (DownloadRecord record in records)
                 {
                     if (record == null || String.IsNullOrWhiteSpace(record.FilePath) || !(record.State == "Completed" || record.State == "已完成")) continue;
@@ -197,7 +199,8 @@ namespace YrtMusic
                     if (!IsAudioExtension(Path.GetExtension(fullPath)) || IsWithin(fullPath, recycleDirectory)) continue;
                     string id = HashText((record.Id ?? "") + "\n" + fullPath.ToUpperInvariant());
                     if (!imported.Add(id)) continue;
-                    next.ImportedHistoryIds.Add(id); changed = true;
+                    if (next == null) next = CopyDocument();
+                    next.ImportedHistoryIds.Add(id);
                     if (next.Files.Any(x => SamePath(x.FilePath, fullPath))) continue;
                     MusicItem item = new MusicItem { Title = record.Title, Artist = record.Artist, SourcePage = record.SourcePage,
                         FilePath = fullPath, State = "Completed" };
@@ -206,7 +209,8 @@ namespace YrtMusic
                     DateTimeOffset parsed; DateTime added = DateTimeOffset.TryParse(record.UpdatedAt, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out parsed) ? parsed.UtcDateTime : DateTime.UtcNow;
                     AddFile(next, item, true, false, added); count++;
                 }
-                if (changed) Commit(next); return count;
+                if (next != null) Commit(next);
+                return count;
             }
         }
 

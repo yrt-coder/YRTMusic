@@ -29,6 +29,15 @@ namespace YrtMusic
         public string Url { get; internal set; }
     }
 
+    internal sealed class ChromeNavigationException : InvalidOperationException
+    {
+        internal readonly string NetError;
+
+        internal ChromeNavigationException(string error, string url)
+            : base(I18n.T("Chrome could not open the page: {0}. URL: {1}", error, url))
+        { NetError = error; }
+    }
+
     public sealed class ChromeSession : IDisposable
     {
         private const int MaximumMessageBytes = 8 * 1024 * 1024;
@@ -97,7 +106,12 @@ namespace YrtMusic
             return StartAsync(profileDir, false, cancellationToken);
         }
 
-        public async Task StartAsync(string profileDir, bool background, CancellationToken cancellationToken)
+        public Task StartAsync(string profileDir, bool background, CancellationToken cancellationToken)
+        {
+            return StartAsync(profileDir, background, false, cancellationToken);
+        }
+
+        internal async Task StartAsync(string profileDir, bool background, bool http11, CancellationToken cancellationToken)
         {
             if (String.IsNullOrWhiteSpace(profileDir)) throw new ArgumentException(I18n.T("An independent Chrome profile folder is required for this app."), "profileDir");
             lock (sync)
@@ -136,7 +150,8 @@ namespace YrtMusic
                 }
                 var info = new ProcessStartInfo(chrome, QuoteArgument(fullProfile) + " " + (background ? "hidden" : "visible") + " " +
                     ownerId.ToString(System.Globalization.CultureInfo.InvariantCulture) + " " +
-                    ownerStarted.ToString(System.Globalization.CultureInfo.InvariantCulture) + " " + QuoteArgument(shutdownName));
+                    ownerStarted.ToString(System.Globalization.CultureInfo.InvariantCulture) + " " + QuoteArgument(shutdownName) +
+                    (http11 ? " http11" : ""));
                 info.UseShellExecute = false;
                 info.CreateNoWindow = background;
                 info.WorkingDirectory = BrowserComponentDirectory;
@@ -210,7 +225,14 @@ namespace YrtMusic
             lock (sync) pageUrl = url;
             var result = await CommandAsync("Page.navigate", Dict("url", url), pageSession, cancellationToken).ConfigureAwait(false);
             string error = Text(result, "errorText");
-            if (!String.IsNullOrEmpty(error)) throw new InvalidOperationException(I18n.T("Chrome could not open the page: {0}. URL: {1}", error, url));
+            if (!String.IsNullOrEmpty(error)) throw new ChromeNavigationException(error, url);
+        }
+
+        internal async Task DisablePageCacheAsync(CancellationToken token)
+        {
+            RequireRunning();
+            await CommandAsync("Network.enable", null, pageSession, token).ConfigureAwait(false);
+            await CommandAsync("Network.setCacheDisabled", Dict("cacheDisabled", true), pageSession, token).ConfigureAwait(false);
         }
 
         public Task<object> EvaluateAsync(string javascript, CancellationToken cancellationToken)
@@ -699,7 +721,15 @@ namespace YrtMusic
             try { if (socket != null) socket.Dispose(); } catch { }
             if (browserProcess != null)
             {
-                try { if (!browserProcess.HasExited && !browserProcess.WaitForExit(4000)) browserProcess.Kill(); } catch { }
+                try
+                {
+                    if (!browserProcess.HasExited && !browserProcess.WaitForExit(4000))
+                    {
+                        browserProcess.Kill();
+                        browserProcess.WaitForExit(2000);
+                    }
+                }
+                catch { }
                 browserProcess.Dispose();
             }
             if (browserShutdown != null) browserShutdown.Dispose();

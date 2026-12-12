@@ -58,6 +58,16 @@ internal static class AudioProxyFallbackAcceptance
         Require(!supportsYouTube("http://rr1.googlevideo.com/videoplayback", new[] { fake }), "YouTube media fallback requires HTTPS");
         Require(!supportsYouTube(youtubeMedia, new[] { publicAddress }), "YouTube public DNS uses normal Windows policy");
 
+        var proxyOnly = typeof(AudioSources).GetMethod("YouTubeProxyOnlyAnswers", Static);
+        Func<IPAddress[], IPAddress[]> selectProxyOnly = answers => (IPAddress[])proxyOnly.Invoke(null, new object[] { answers });
+        var teredo = IPAddress.Parse("2001::c73b:962c");
+        IPAddress[] selected = selectProxyOnly(new[] { teredo, fake });
+        Require(selected != null && selected.Length == 1 && selected[0].Equals(fake) && supportsYouTube(youtubeMedia, selected),
+            "Mixed Teredo and fake IPv4 can use the verified proxy with only the synthetic IPv4");
+        Require(selectProxyOnly(new[] { privateAddress, teredo, fake }) == null, "Real private DNS answers remain rejected");
+        Require(selectProxyOnly(new[] { teredo, publicAddress }) == null, "A Teredo response never enables direct access");
+        Require(selectProxyOnly(new[] { fake, IPAddress.IPv6Loopback }) == null, "The proxy-only rule excludes other IPv6 ranges");
+
         var read = type.GetMethod("ReadMixedPort", Static);
         Func<string[], int> port = lines => (int)read.Invoke(null, new object[] { lines });
         Require(port(new[] { "  mixed-port: 9000", "mixed-port: 17896 # local profile port" }) == 17896, "Configured non-default top-level port is used");

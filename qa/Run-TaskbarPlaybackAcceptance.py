@@ -22,6 +22,9 @@ def main():
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--expected-sha256", required=True)
     parser.add_argument("--explorer", action="store_true", help="Probe actual Explorer with a minimized, non-activating fixture.")
+    parser.add_argument("--capture-hover", action="store_true", help="Capture the taskbar flyout for the uniquely identified fixture.")
+    parser.add_argument("--capture-controls", action="store_true", help="Capture the full 175% flyout and click the taskbar pause and next buttons.")
+    parser.add_argument("--probe-dwm-recovery", action="store_true", help="Verify real DWM bitmaps when the playback toolbar is unavailable.")
     args = parser.parse_args()
 
     application = args.application.resolve(strict=True)
@@ -41,12 +44,14 @@ def main():
             f"/win32manifest:{manifest}", f"/r:{application}", f"/out:{harness}",
             "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll", "/r:System.Web.Extensions.dll",
             f"/r:{framework / 'WPF/UIAutomationClient.dll'}", f"/r:{framework / 'WPF/UIAutomationTypes.dll'}",
+            f"/r:{framework / 'WPF/WindowsBase.dll'}",
             str(source),
         ], check=True, cwd=application.parent)
         shutil.copy2(application.with_suffix(".exe.config"), config)
         launch = [str(harness), str(evidence)]
-        if args.explorer:
-            code = subprocess.run([*launch, "--explorer"], cwd=application.parent, timeout=25).returncode
+        if args.explorer or args.capture_hover or args.capture_controls or args.probe_dwm_recovery:
+            mode = "--probe-dwm-recovery" if args.probe_dwm_recovery else "--capture-controls" if args.capture_controls else "--capture-hover" if args.capture_hover else "--explorer"
+            code = subprocess.run([*launch, mode], cwd=application.parent, timeout=40).returncode
         else:
             spec = importlib.util.spec_from_file_location("desktop_acceptance", source.with_name("Run-NavigationAcceptance.py"))
             desktop = importlib.util.module_from_spec(spec)
@@ -62,6 +67,8 @@ def main():
     passed = code == 0 and result["passed"] and result["applicationSha256"] == result["applicationSha256After"] == expected
     print(json.dumps({"passed": passed, "checks": len(result["checks"]), "report": str(report),
                       "explorerMessages": result["explorerMessages"], "taskbarElementFound": result["taskbarElementFound"],
+                      "nativeHoverCaptured": result.get("nativeHoverCaptured"), "hoverError": result.get("hoverError"),
+                      "actualClicks": result.get("actualClicks"), "fullToolbarVisible": result.get("fullToolbarVisible"),
                       "error": result["error"]}, ensure_ascii=False))
     return 0 if passed else 1
 

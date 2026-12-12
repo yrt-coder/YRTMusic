@@ -144,6 +144,8 @@ namespace YrtMusic
             Add("Refresh results", "刷新搜索结果", "重新整理搜尋結果");
             Add("Refreshing the online preview source...", "正在刷新在线音源…", "正在更新線上音源…");
             Add("Cached result read on {0}. {1}", "缓存结果，读取日期：{0}。{1}", "快取結果，讀取日期：{0}。{1}");
+            Add("Online search failed. Showing {0} previously saved songs.", "联网搜索失败，已显示上次保存的 {0} 首歌曲。", "連線搜尋失敗，已顯示上次儲存的 {0} 首歌曲。");
+            Add("Showing results saved on {0}. Press Ctrl+R to retry the online search.", "显示 {0} 保存的结果。按 Ctrl+R 重试联网搜索。", "顯示 {0} 儲存的結果。按 Ctrl+R 重試連線搜尋。");
             Add("Earlier search", "之前的搜索", "先前的搜尋");
             Add("Listen", "试听", "試聽");
             Add("Play", "播放", "播放");
@@ -173,7 +175,9 @@ namespace YrtMusic
             Add("Collecting result pages: {0} songs, {1}/{2} pages.", "正在收集全部页面：{0}首，已访问{1}/{2}页。", "正在收集所有頁面：{0}首，已存取{1}/{2}頁。");
             Add("All pages collected: {0} songs from {1} pages.", "已收集全部结果：{0}首，共{1}页。", "已收集所有結果：{0}首，共{1}頁。");
             Add("Search cancelled: {0} songs from {1}/{2} pages are available.", "搜索已取消：保留{0}首，已访问{1}/{2}页，并非完整结果。", "搜尋已取消：保留{0}首，已存取{1}/{2}頁，並非完整結果。");
-            Add("Partial results: {0} songs from {1}/{2} pages. Search is incomplete.", "当前是部分结果：{0}首，已访问{1}/{2}页，搜索尚未完整。", "目前是部分結果：{0}首，已存取{1}/{2}頁，搜尋尚未完整。");
+            Add("Showing {0} songs. Search did not finish.", "已显示找到的 {0} 首歌曲，搜索未完成。", "已顯示找到的 {0} 首歌曲，搜尋未完成。");
+            Add("Retry search", "重试搜索", "重試搜尋");
+            Add("Search failed: {0}", "搜索失败：{0}", "搜尋失敗：{0}");
             Add("{0} · Notice", "{0} · 运行提示", "{0} · 執行提示");
             Add("Startup failed: {0}\r\nExtract the complete application folder to a writable location and try again.", "启动失败：{0}\r\n请将完整程序解压到可写位置后重试。", "啟動失敗：{0}\r\n請將完整程式解壓縮至可寫入的位置後重試。");
             Add("YRT Music", "YRT音乐", "YRT音樂");
@@ -281,6 +285,8 @@ namespace YrtMusic
             Add("{0} · {1}; you can retry", "{0} · {1}，可重试", "{0} · {1}，可重試");
             Add("Song {0}/{1} · ", "第 {0}/{1} 首 · ", "第 {0}/{1} 首 · ");
             Add("Downloaded {0}", "已下 {0}", "已下載 {0}");
+            Add("Total unknown", "总大小未知", "總大小未知");
+            Add("Downloading video · {0} / {1}", "正在下载视频 · {0} / {1}", "正在下載影片 · {0} / {1}");
             Add("Downloading...", "正在下载…", "正在下載…");
             Add("{0} song(s) · {1} selected", "共 {0} 首 · 已选 {1} 首", "共 {0} 首 · 已選 {1} 首");
             Add("Enter a full folder path, or click Change to choose a folder.", "请输入完整下载路径，或点击“更改…”选择文件夹。", "請輸入完整下載路徑，或按「變更…」選擇資料夾。");
@@ -293,6 +299,9 @@ namespace YrtMusic
             Add("Show", "显示", "顯示");
             Add("All", "全部", "全部");
             Add("Retry selected", "重试选中", "重試選取項目");
+            Add("Audio download history", "音频下载记录", "音訊下載記錄");
+            Add("Paste the original audio link again in Search to retry.", "请在搜索中重新粘贴原音频链接后重试。", "請在搜尋中重新貼上原音訊連結後重試。");
+            Add("{0} audio record(s)", "{0} 条音频记录", "{0} 筆音訊記錄");
             Add("Open file location", "打开所在文件夹", "開啟檔案位置");
             Add("Clear history", "清空记录", "清空記錄");
             Add("Time", "时间", "時間");

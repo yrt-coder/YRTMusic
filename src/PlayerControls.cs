@@ -11,7 +11,7 @@ namespace YrtMusic
     {
         Play, Pause, Previous, Next, Order, Shuffle, RepeatOne, RepeatList,
         Search, Heart, Recent, Folder, Recycle, Settings, Collapse, Expand, Queue, Playlist, Lyrics, Add, More,
-        Volume, VolumeMuted, Back, Forward, Home
+        Volume, VolumeMuted, Back, Forward, Home, HeartFilled
     }
 
     internal sealed class PlayerIconButton : Button
@@ -82,6 +82,7 @@ namespace YrtMusic
             Color ink = Enabled ? palette.Text : palette.Muted;
             if ((Glyph == PlayerGlyph.Back || Glyph == PlayerGlyph.Forward) && !SystemInformation.HighContrast)
                 ink = Enabled ? palette.Muted : Blend(palette.Muted, background, 0.57f);
+            if (Glyph == PlayerGlyph.HeartFilled && Enabled && !SystemInformation.HighContrast) ink = palette.Error;
             Color fill = Color.Empty;
             if (Primary)
             {
@@ -219,7 +220,12 @@ namespace YrtMusic
                                 new PointF(10, 15), new PointF(14, 15), new PointF(14, 20), new PointF(19, 20), new PointF(19, 9) });
                             break;
                         case PlayerGlyph.Heart:
-                            using (GraphicsPath heart = LibraryArtwork.Heart(new RectangleF(2, 3, 20, 18))) graphics.DrawPath(pen, heart);
+                        case PlayerGlyph.HeartFilled:
+                            using (GraphicsPath heart = LibraryArtwork.Heart(new RectangleF(2, 3, 20, 18)))
+                            {
+                                if (glyph == PlayerGlyph.HeartFilled) graphics.FillPath(brush, heart);
+                                else graphics.DrawPath(pen, heart);
+                            }
                             break;
                         case PlayerGlyph.Recent:
                             graphics.DrawEllipse(pen, 3, 3, 18, 18);

@@ -9,7 +9,7 @@ namespace YrtMusic
     public sealed partial class MainForm
     {
         private string selectedCacheDirectory;
-        private async Task<DownloadAudioSource> AcquireDownloadAudioAsync(MusicItem item, CancellationToken token)
+        private async Task<DownloadAudioSource> AcquireDownloadAudioAsync(MusicItem item, CancellationToken token, Action<long, long> progress)
         {
             string local = FindLibraryAudio(item);
             if (!String.IsNullOrWhiteSpace(local) && item.ProviderId == "local")
@@ -38,7 +38,7 @@ namespace YrtMusic
                     service.InvalidatePreviewUrl(item);
                     PreviewResolution source = await service.GetPreviewResolutionAsync(item, token).ConfigureAwait(false);
                     using (AudioResponse audio = await AudioSources.OpenResolvedAsync(source, token).ConfigureAwait(false))
-                        await StoreDownloadAudioAsync(runtime.Store, identity, item, audio.MimeType, audio.Length, audio.Stream, token).ConfigureAwait(false);
+                        await StoreDownloadAudioAsync(runtime.Store, identity, item, audio.MimeType, audio.Length, audio.Stream, token, progress).ConfigureAwait(false);
                     if (!runtime.Store.TryAcquire(identity, out hit)) throw new IOException(I18n.T("This audio could not be opened. Please retry."));
                     return new DownloadAudioSource(hit, () => runtime.Prefetch.ReleaseHold(identity));
                 }
@@ -51,10 +51,10 @@ namespace YrtMusic
                 FileStream pin = new FileStream(local, FileMode.Open, FileAccess.Read, FileShare.Read);
                 return new DownloadAudioSource(() => new FileStream(local, FileMode.Open, FileAccess.Read, FileShare.Read), pin.Length, LocalAudioMime(local), pin.Dispose);
             }
-            return await AcquireTemporaryDownloadAudioAsync(item, identity, token).ConfigureAwait(false);
+            return await AcquireTemporaryDownloadAudioAsync(item, identity, token, progress).ConfigureAwait(false);
         }
 
-        private async Task<DownloadAudioSource> AcquireTemporaryDownloadAudioAsync(MusicItem item, AudioCacheIdentity identity, CancellationToken token)
+        private async Task<DownloadAudioSource> AcquireTemporaryDownloadAudioAsync(MusicItem item, AudioCacheIdentity identity, CancellationToken token, Action<long, long> progress)
         {
             string parent = Path.GetFullPath(Path.Combine(dataDir, "temporary-audio"));
             string root = Path.GetFullPath(Path.Combine(parent, Guid.NewGuid().ToString("N")));
@@ -66,7 +66,7 @@ namespace YrtMusic
                 service.InvalidatePreviewUrl(item);
                 PreviewResolution source = await service.GetPreviewResolutionAsync(item, token).ConfigureAwait(false);
                 using (AudioResponse audio = await AudioSources.OpenResolvedAsync(source, token).ConfigureAwait(false))
-                    await StoreDownloadAudioAsync(temporary, identity, item, audio.MimeType, audio.Length, audio.Stream, token).ConfigureAwait(false);
+                    await StoreDownloadAudioAsync(temporary, identity, item, audio.MimeType, audio.Length, audio.Stream, token, progress).ConfigureAwait(false);
                 AudioCacheReadLease lease;
                 if (!temporary.TryAcquire(identity, out lease)) throw new IOException(I18n.T("This audio could not be opened. Please retry."));
                 AudioCacheStore owned = temporary; temporary = null;
@@ -75,9 +75,9 @@ namespace YrtMusic
             finally { if (temporary != null) { temporary.Dispose(); DeleteOwnedTemporaryAudio(root, parent); } }
         }
         private static Task<AudioCacheEntryInfo> StoreDownloadAudioAsync(AudioCacheStore store, AudioCacheIdentity identity,
-            MusicItem item, string mime, long? length, Stream body, CancellationToken token)
+            MusicItem item, string mime, long? length, Stream body, CancellationToken token, Action<long, long> progress = null)
         {
-            return store.StoreAsync(new CacheWriteMetadata(identity, item.Title, item.Artist, mime) { ExpectedLength = length }, body, token);
+            return store.StoreAsync(new CacheWriteMetadata(identity, item.Title, item.Artist, mime) { ExpectedLength = length }, body, token, progress);
         }
 
         private static void DeleteOwnedTemporaryAudio(string root, string parent)

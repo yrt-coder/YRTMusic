@@ -10,7 +10,7 @@ namespace YrtMusic
         {
             if (busy || closing || !IsYouTubeVideoResult(item)) return;
             string destination = outputDir;
-            await RunOperationAsync("Downloading video: {0}", async token =>
+            await RunWorkspaceOperationAsync("Search", "Downloading video: {0}", async token =>
             {
                 bool receiving = true;
                 try
@@ -24,7 +24,7 @@ namespace YrtMusic
                     if (!closing)
                     {
                         RefreshDownloadedVideoLibrary();
-                        SetStatus("Video saved. See Downloaded videos in Local & Downloads.", false);
+                        SetWorkspaceStatus("Search", "Video saved. See Downloaded videos in Local & Downloads.", false);
                     }
                 }
                 finally { receiving = false; }
@@ -33,15 +33,8 @@ namespace YrtMusic
 
         private void ShowVideoDownloadProgress(long received, long total)
         {
-            if (total > 0)
-            {
-                int percent = (int)Math.Max(0, Math.Min(99, Math.Floor(100.0 * received / total)));
-                if (transferProgress.Style != ProgressBarStyle.Continuous)
-                    transferProgress.Style = ProgressBarStyle.Continuous;
-                if (percent > transferProgress.Value) transferProgress.Value = percent;
-                SetTransfer("Downloading video · {0}%", transferProgress.Value);
-            }
-            else if (received > 0) SetTransfer("Downloading video · {0}", FormatBytes(received));
+            SetTransferBar(received, total);
+            SetTransfer("Downloading video · {0} / {1}", TransferReceivedSize(received, total), TransferTotalSize(received, total));
         }
     }
 }

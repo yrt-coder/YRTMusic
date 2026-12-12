@@ -88,6 +88,8 @@ internal static class LocalLayoutAcceptance
         Field<List<MusicItem>>("pendingDownloads").Add(transfer);
         var busy = typeof(MainForm).GetField("busy", Hidden);
         var cancellation = typeof(MainForm).GetField("cancellation", Hidden);
+        var downloading = typeof(MainForm).GetField("downloading", Hidden);
+        var transferPage = typeof(MainForm).GetField("transferPage", Hidden);
 
         ComboBox source = Find<ComboBox>("SearchSource");
         TextBox query = Find<TextBox>("SearchKeyword");
@@ -125,12 +127,14 @@ internal static class LocalLayoutAcceptance
         await Page("Active", 1);
         CheckLayout("Active", tabs, 3);
         Check("Active", "Current transfer retains readable progress, duration and size",
-            Visible("ProgressText") && Value("Pending fixture", "ProgressText").Contains("50") &&
+            Visible("ProgressText") && Value("Pending fixture", "ProgressText") == "8.0 KB / 16.0 KB" &&
             Value("Pending fixture", "Duration") == "0:11" && Value("Pending fixture", "Size") == "16.0 KB",
             new { Progress = Value("Pending fixture", "ProgressText"), Size = Value("Pending fixture", "Size") });
         using (var token = new System.Threading.CancellationTokenSource())
         {
             busy.SetValue(form, true);
+            downloading.SetValue(form, true);
+            transferPage.SetValue(form, "Search");
             cancellation.SetValue(form, token);
             try
             {
@@ -143,8 +147,10 @@ internal static class LocalLayoutAcceptance
             finally
             {
                 cancellation.SetValue(form, null);
+                transferPage.SetValue(form, null);
+                downloading.SetValue(form, false);
                 busy.SetValue(form, false);
-                typeof(MainForm).GetMethod("SetStatus", Hidden).Invoke(form, new object[] { "Ready", false, new object[0] });
+                typeof(MainForm).GetMethod("SetWorkspaceStatus", Hidden).Invoke(form, new object[] { "Search", "Ready", false, new object[0] });
                 Call("UpdateActions");
             }
         }
@@ -171,10 +177,9 @@ internal static class LocalLayoutAcceptance
             source.Visible && query.Visible && query.Text == "local-layout-test-search" && source.SelectedIndex == 1);
         Check("Search", "Local controls and album leave the results workspace",
             !tabs.Any(tab => tab.Visible) && !Visible("Album") && !Visible("Size") && Visible("Download") && Visible("Selected") &&
-            Find<Button>("SearchPlayResults").Visible && Find<ComboBox>("DownloadFormatSelector") == null);
+            Find<Button>("SearchPlayResults") == null && Find<ComboBox>("DownloadFormatSelector") == null);
 
-        MenuItems(form.MainMenuStrip.Items)
-            .First(menu => Equals(menu.Tag, "zh-CN")).PerformClick();
+        Call("ChangeLanguage", "zh-CN");
         Find<Button>("SidebarLocal").PerformClick();
         await Page("Local", 3);
         CheckLayout("Local (zh-CN)", tabs, 0);
@@ -323,13 +328,13 @@ internal static class LocalLayoutAcceptance
         more.PerformClick();
         batch.PerformClick();
         if (menu != null) menu.Close();
-        Check("Local", "Closing batch mode restores normal list layout", !Visible("Selected") && !Find<Button>("SearchPlayResults").Visible);
+        Check("Local", "Closing batch mode restores normal list layout", !Visible("Selected") && Find<Button>("SearchPlayResults") == null);
     }
 
     private static void CheckNoDownloadToolbar(string page)
     {
         bool rowDownload = grid.Visible && Visible("Download");
-        bool playSearch = Find<Button>("SearchPlayResults").Visible;
+        bool playSearch = Find<Button>("SearchPlayResults") != null;
         ComboBox formatSelector = Find<ComboBox>("DownloadFormatSelector");
         bool format = formatSelector != null && formatSelector.Visible;
         Check(page, "No Search Play, format selector or repeated row Download outside Search",
@@ -436,14 +441,6 @@ internal static class LocalLayoutAcceptance
     }
     private static ToolStripMenuItem Command(ContextMenuStrip menu, string name)
     { return menu == null ? null : menu.Items.Find(name, true).OfType<ToolStripMenuItem>().FirstOrDefault(); }
-    private static IEnumerable<ToolStripMenuItem> MenuItems(ToolStripItemCollection items)
-    {
-        foreach (ToolStripMenuItem item in items.OfType<ToolStripMenuItem>())
-        {
-            yield return item;
-            foreach (ToolStripMenuItem child in MenuItems(item.DropDownItems)) yield return child;
-        }
-    }
     private static T Find<T>(string name) where T : Control
     { return form.Controls.Find(name, true).OfType<T>().SingleOrDefault(); }
     private static T Field<T>(string name)

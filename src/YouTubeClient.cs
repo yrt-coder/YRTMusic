@@ -23,6 +23,7 @@ namespace YrtMusic
         public const int MaximumSearchResults = 1000;
         public const string AudioCacheVariant = "aac-m4a-source-v1";
         private const string AudioFormatSelector = "bestaudio[ext=m4a][protocol=https]/bestaudio[ext=m4a]";
+        private const string AudioMetadataFields = "%(.{id,title,track,artist,channel,uploader,duration,thumbnail,thumbnails,acodec,vcodec,ext,protocol,url,filesize,format_id,http_headers})j";
 #if YRT_X86 || YRT_ARM64
         // The non-x64 build embeds its reviewed exact manifest into the signed
         // application. The runtime file must match those build-time bytes.
@@ -46,6 +47,7 @@ namespace YrtMusic
         private readonly Dictionary<string, string> expectedTools = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, YouTubeAudioDescriptor> resolved = new Dictionary<string, YouTubeAudioDescriptor>(StringComparer.Ordinal);
         private readonly SemaphoreSlim worker = new SemaphoreSlim(1, 1);
+        private readonly SemaphoreSlim searchWorker = new SemaphoreSlim(1, 1);
         private readonly CancellationTokenSource lifetime = new CancellationTokenSource();
         private bool manifestLoaded, disposed;
 
@@ -111,12 +113,12 @@ namespace YrtMusic
             if (limit <= 0 || limit > MaximumSearchResults) throw new ArgumentOutOfRangeException("limit", "The YouTube search limit is outside the supported range.");
             string id; bool direct = TryVideoId(query, out id); Uri typed;
             if (!direct && Uri.TryCreate(query, UriKind.Absolute, out typed) && (typed.Scheme == "http" || typed.Scheme == "https")) throw new ArgumentException("Enter a public YouTube video link for this source.", "query");
+            if (!direct) return await SearchSongsAsync(query, limit, token, callback).ConfigureAwait(false);
+
             List<MusicItem> items = new List<MusicItem>(); HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
             Dictionary<string, object> exactMetadata = null;
             YouTubeSourceException lineParserFailure = null;
-            List<string> args = new List<string>();
-            if (direct) { args.AddRange(new[] { "--no-playlist", "--ignore-no-formats-error", "--dump-single-json", "-f", AudioFormatSelector, Canonical(id) }); }
-            else args.AddRange(new[] { "--flat-playlist", "--dump-json", "ytsearch" + limit.ToString(CultureInfo.InvariantCulture) + ":" + query });
+            string[] args = { "--no-playlist", "--ignore-no-formats-error", "--print", AudioMetadataFields, "-f", AudioFormatSelector, Canonical(id) };
             Action<string> readResult = delegate(string line)
             {
                 Dictionary<string, object> json;
@@ -127,64 +129,130 @@ namespace YrtMusic
                     throw;
                 }
                 string videoId = Text(json, "id");
-                if (!ValidId(videoId) || !seen.Add(videoId)) return;
-                if (items.Count >= limit) throw Failure("OutputLimit", "The YouTube search returned more results than requested.");
-                string title = CleanText(Text(json, "title"), 1000); if (String.IsNullOrWhiteSpace(title)) return;
-                MusicItem item = new MusicItem { ProviderId = "youtube", SourceId = videoId, SourcePage = Canonical(videoId), Title = title, Artist = CleanText(Text(json, "channel") ?? Text(json, "uploader"), 500), DurationSeconds = Number(json, "duration"), State = "Ready", Detail = "", ProgressText = "" };
-                item.ArtworkUrl = ReadTrackThumbnail(item, json);
-                items.Add(item);
-                if (direct)
-                {
-                    if (videoId == id) exactMetadata = json;
-                }
-                else if (callback != null) callback(item);
+                if (videoId == id) exactMetadata = json;
             };
             bool useLegacyLookup = false;
             try
             {
-                await InvokeAsync(args, direct, direct ? 60000 : 90000, 32 * 1024 * 1024, direct ? 8 * 1024 * 1024 : 512 * 1024, token, readResult).ConfigureAwait(false);
+                await InvokeAsync(args, true, 60000, 32 * 1024 * 1024, 8 * 1024 * 1024, token, readResult).ConfigureAwait(false);
             }
             catch (YouTubeSourceException error)
             {
                 // The worker and other failures can also use InvalidResponse. Only retry this parser's exception.
-                if (!direct || !Object.ReferenceEquals(error, lineParserFailure)) throw;
+                if (!Object.ReferenceEquals(error, lineParserFailure)) throw;
                 useLegacyLookup = true;
             }
             if (useLegacyLookup)
             {
                 token.ThrowIfCancellationRequested();
-                items.Clear();
-                seen.Clear();
                 exactMetadata = null;
-                await InvokeAsync(new[] { "--no-playlist", "--ignore-no-formats-error", "--dump-single-json", Canonical(id) },
+                await InvokeAsync(new[] { "--no-playlist", "--ignore-no-formats-error", "--print", AudioMetadataFields, Canonical(id) },
                     true, 60000, 32 * 1024 * 1024, 8 * 1024 * 1024, token, readResult).ConfigureAwait(false);
             }
-            if (direct)
-            {
-                token.ThrowIfCancellationRequested();
-                if (!useLegacyLookup && exactMetadata != null) RememberLookupAudio(id, exactMetadata);
-                if (callback != null)
-                    foreach (MusicItem item in items) callback(item);
-            }
+            token.ThrowIfCancellationRequested();
+            if (exactMetadata == null) return items;
+            MusicItem song = ReadSong(id, exactMetadata);
+            if (song.Title.Length == 0) return items;
+            string phrase = CleanText(song.Title + " " + song.Artist, 300);
+            List<MusicItem> catalog = await SearchSongsAsync(phrase, 20, token, null).ConfigureAwait(false);
+            MusicItem catalogMatch = catalog.FirstOrDefault(candidate => candidate.SourceId == id);
+            if (catalogMatch == null)
+                throw Failure("NotYouTubeMusicSong", "This link could not be confirmed as a song in YouTube Music.");
+            if (!String.IsNullOrWhiteSpace(catalogMatch.Artist)) song.Artist = catalogMatch.Artist;
+
+            if (!useLegacyLookup) RememberLookupAudio(id, exactMetadata);
+            items.Add(song);
+            if (callback != null) callback(song);
             return items;
+        }
+
+        private async Task<List<MusicItem>> SearchSongsAsync(string phrase, int limit, CancellationToken token, Action<MusicItem> callback)
+        {
+            var items = new List<MusicItem>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            var catalog = new Dictionary<string, MusicItem>(StringComparer.Ordinal);
+            bool readDump = false;
+            var address = new Uri("https://music.youtube.com/search?q=" + Uri.EscapeDataString(phrase) + "#songs");
+            var args = new List<string> { "--flat-playlist", "--dump-json", "--playlist-end", limit.ToString(CultureInfo.InvariantCulture), address.AbsoluteUri };
+            if (proxyOverride == null) args.InsertRange(0, new[] { "--dump-pages", "--no-quiet" });
+            await InvokeAsync(args, false, 90000, 32 * 1024 * 1024, proxyOverride == null ? 8 * 1024 * 1024 : 512 * 1024, token, delegate(string line)
+            {
+                if (line.Length == 0) return;
+                if (readDump)
+                {
+                    readDump = false;
+                    ReadMusicCatalogDump(line, catalog);
+                    return;
+                }
+                if (line[0] == '[') { readDump = IsMusicCatalogDump(line); return; }
+                if (proxyOverride == null && line[0] != '{') return;
+                Dictionary<string, object> json = Json(line);
+                string id = Text(json, "id");
+                if (!ValidId(id) || Text(json, "url") != MusicCanonical(id) || !seen.Add(id)) return;
+                if (items.Count >= limit) throw Failure("OutputLimit", "The YouTube search returned more results than requested.");
+                MusicItem song = ReadSong(id, json);
+                if (song.Title.Length == 0) return;
+                MusicItem official;
+                if (catalog.TryGetValue(id, out official))
+                {
+                    if (!String.IsNullOrWhiteSpace(official.Artist)) song.Artist = official.Artist;
+                    if (song.DurationSeconds <= 0) song.DurationSeconds = official.DurationSeconds;
+                }
+                items.Add(song);
+                if (callback != null) callback(song);
+            }, proxyTarget: address, searchCatalog: true).ConfigureAwait(false);
+            return items;
+        }
+
+        private static MusicItem ReadSong(string id, Dictionary<string, object> metadata)
+        {
+            var song = new MusicItem
+            {
+                ProviderId = "youtube", SourceId = id, SourcePage = MusicCanonical(id),
+                Title = CleanText(Text(metadata, "track") ?? Text(metadata, "title"), 1000),
+                Artist = ReadArtist(metadata), DurationSeconds = Number(metadata, "duration"),
+                State = "Ready", Detail = "", ProgressText = ""
+            };
+            song.ArtworkUrl = ReadTrackThumbnail(song, metadata);
+            return song;
+        }
+
+        private static string ReadArtist(Dictionary<string, object> metadata)
+        {
+            return CleanText(Text(metadata, "artist") ?? Text(metadata, "channel") ?? Text(metadata, "uploader"), 500);
         }
 
         public async Task<YouTubeAudioDescriptor> ResolveAsync(MusicItem item, CancellationToken token)
         {
             string id = ItemId(item); token.ThrowIfCancellationRequested();
-            lock (gate)
+            YouTubeAudioDescriptor result = null;
+            Func<bool> alreadyResolved = delegate
             {
-                ThrowIfDisposed(); PurgeDescriptors(); YouTubeAudioDescriptor hit;
-                if (resolved.TryGetValue(id, out hit)) return hit.Copy();
-            }
+                lock (gate)
+                {
+                    ThrowIfDisposed(); PurgeDescriptors(); YouTubeAudioDescriptor hit;
+                    if (!resolved.TryGetValue(id, out hit)) return false;
+                    result = hit.Copy();
+                    return true;
+                }
+            };
+            if (alreadyResolved()) return result;
             Dictionary<string, object> metadata = null;
-            await InvokeAsync(new[] { "--no-playlist", "--dump-single-json", "-f", AudioFormatSelector, Canonical(id) }, true, 60000, 8 * 1024 * 1024, 8 * 1024 * 1024, token,
-                delegate(string line) { if (metadata != null) throw Failure("InvalidResponse", "YouTube returned unexpected metadata."); metadata = Json(line); }).ConfigureAwait(false);
+            var address = new Uri(item.SourcePage == MusicCanonical(id) ? MusicCanonical(id) : Canonical(id));
+            string[] options = { "--no-playlist", "--print", AudioMetadataFields, "-f", AudioFormatSelector, address.AbsoluteUri };
+            await InvokeAsync(options, true, 60000, 8 * 1024 * 1024, 8 * 1024 * 1024, token,
+                delegate(string line) { if (metadata != null) throw Failure("InvalidResponse", "YouTube returned unexpected metadata."); metadata = Json(line); },
+                proxyTarget: address, skipWork: alreadyResolved, onSuccess: delegate
+                {
+                    // Publish before the next request acquires the worker.
+                    result = ReadAudioDescriptor(id, metadata);
+                    RememberAudioDescriptor(id, result);
+                }).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
-            YouTubeAudioDescriptor result = ReadAudioDescriptor(id, metadata);
+            if (metadata == null) return result;
+            if (String.IsNullOrWhiteSpace(item.Artist)) item.Artist = ReadArtist(metadata);
             string thumbnail = ReadTrackThumbnail(item, metadata);
             if (thumbnail != null) item.ArtworkUrl = thumbnail;
-            RememberAudioDescriptor(id, result);
             return result;
         }
 
@@ -233,17 +301,32 @@ namespace YrtMusic
         public void Invalidate(MusicItem item) { string id = ItemId(item); lock (gate) resolved.Remove(id); }
         private void PurgeDescriptors() { foreach (string id in resolved.Where(pair => pair.Value.ExpiresUtc <= DateTime.UtcNow).Select(pair => pair.Key).ToArray()) resolved.Remove(id); }
 
-        private async Task InvokeAsync(IEnumerable<string> options, bool needsRuntime, int timeout, int maxBytes, int maxLine, CancellationToken token, Action<string> receive, bool downloadVideo = false)
+        private async Task InvokeAsync(IEnumerable<string> options, bool needsRuntime, int timeout, int maxBytes,
+            int maxLine, CancellationToken token, Action<string> receive, bool downloadVideo = false, Uri proxyTarget = null,
+            Func<bool> skipWork = null, Action onSuccess = null, bool searchCatalog = false)
         {
             using (CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token))
             {
-                SemaphoreSlim slot = downloadVideo ? videoWorker : worker;
+                SemaphoreSlim slot = downloadVideo ? videoWorker : searchCatalog ? searchWorker : worker;
                 bool entered = false;
                 try
                 {
                     await slot.WaitAsync(linked.Token).ConfigureAwait(false); entered = true; linked.Token.ThrowIfCancellationRequested();
-                    string exe = ValidateExecutable("yt-dlp.exe"); string runtime = needsRuntime ? ValidateExecutable(ArchitectureConfig.JavaScriptExecutable) : null;
-                    Uri proxy = proxyOverride == null ? await SystemProxyAsync(linked.Token).ConfigureAwait(false) : proxyOverride(new Uri("https://www.youtube.com/"));
+                    if (skipWork != null && skipWork()) return;
+                    Uri target = proxyTarget ?? new Uri("https://www.youtube.com/");
+                    Task<Uri> proxyQuery = proxyOverride == null
+                        ? SystemProxyAsync(target, linked.Token)
+                        : Task.FromResult(proxyOverride(target));
+                    Tuple<string, string> components;
+                    try
+                    {
+                        components = await Task.Run(() => Tuple.Create(ValidateExecutable("yt-dlp.exe"),
+                            needsRuntime ? ValidateExecutable(ArchitectureConfig.JavaScriptExecutable) : null),
+                            linked.Token).ConfigureAwait(false);
+                    }
+                    catch { ObserveFault(proxyQuery); throw; }
+                    Uri proxy = await proxyQuery.ConfigureAwait(false);
+                    string exe = components.Item1, runtime = components.Item2;
                     List<string> args = new List<string> { "--ignore-config", "--no-update", "--no-cache-dir", "--no-plugin-dirs", "--no-colors", "--encoding", "utf-8", "--no-check-formats", "--socket-timeout", "12", "--retries", "0", "--extractor-retries", "0", "--sleep-requests", "0.75", "--proxy", proxy == null ? "" : proxy.AbsoluteUri };
                     if (!downloadVideo) args.Add("--skip-download");
                     if (runtime != null) args.AddRange(new[] { "--js-runtimes", ArchitectureConfig.JavaScriptRuntime + ":" + runtime }); else args.Add("--no-js-runtimes");
@@ -263,6 +346,7 @@ namespace YrtMusic
                         if (!exited) throw Failure("TimedOut", "YouTube did not respond in time. Try again later.");
                         if (process.ExitCode != 0) throw WorkerFailure(error.ToString(), downloadVideo);
                     }
+                    if (onSuccess != null) onSuccess();
                 }
                 catch (YouTubeSourceException) { linked.Token.ThrowIfCancellationRequested(); throw; }
                 catch { linked.Token.ThrowIfCancellationRequested(); throw Failure("InvalidResponse", "The YouTube component returned an invalid response."); }
@@ -308,11 +392,11 @@ namespace YrtMusic
             }
             return Failure("SourceFailed", "YouTube could not provide this audio. Check the connection or try another result.");
         }
-        private static async Task<Uri> SystemProxyAsync(CancellationToken token)
+        private static async Task<Uri> SystemProxyAsync(Uri target, CancellationToken token)
         {
             Task<Uri> selection = Task.Run(delegate
             {
-                Uri target = new Uri("https://www.youtube.com/"); IWebProxy settings = WebRequest.GetSystemWebProxy();
+                IWebProxy settings = WebRequest.GetSystemWebProxy();
                 Uri value = settings == null ? null : settings.GetProxy(target);
                 if (value == null || value == target)
                 {
@@ -342,6 +426,7 @@ namespace YrtMusic
         private static bool ValidId(string value) { return value != null && Regex.IsMatch(value, "^[A-Za-z0-9_-]{11}$"); }
         private static bool YouTubeHost(string host) { return new[] { "youtube.com", "www.youtube.com", "music.youtube.com", "m.youtube.com" }.Contains(host, StringComparer.OrdinalIgnoreCase); }
         private static string Canonical(string id) { return "https://www.youtube.com/watch?v=" + id; }
+        internal static string MusicCanonical(string id) { return "https://music.youtube.com/watch?v=" + id; }
         public static bool TryVideoId(string value, out string id)
         {
             id = null; Uri uri;

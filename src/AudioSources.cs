@@ -140,6 +140,8 @@ namespace YrtMusic
                     if (!allowLoopbackFixture && (IsLocalHostName(current.IdnHost) || isLiteral && !PublicAddress(literal))) throw new InvalidDataException(I18n.T("This audio address does not point to a public server."));
                     IPAddress[] addresses = isLiteral ? new[] { literal } : await AudioConnection.AwaitAsync(addressResolver == null ? Dns.GetHostAddressesAsync(current.IdnHost) : addressResolver(current.IdnHost, token), token, NetworkTimeoutMilliseconds, null).ConfigureAwait(false);
                     bool fakeMappingAllowed = !isLiteral && IsPublicDnsName(current.IdnHost);
+                    if (youtubeMedia && fakeMappingAllowed)
+                        addresses = YouTubeProxyOnlyAnswers(addresses) ?? addresses;
                     if (addresses == null || addresses.Length == 0 || addresses.Length > 64 || addresses.Any(address => !PublicAddress(address) && !(allowLoopbackFixture && IPAddress.IsLoopback(address)) && !(fakeMappingAllowed && FakeProxyAddress(address)))) throw new InvalidDataException(I18n.T("This audio address does not point to a public server."));
                     phase = "SelectSystemProxy";
                     Uri proxy = allowLoopbackFixture ? null : proxySelector != null ? ValidateProxy(proxySelector(current), current) : await SelectSystemProxyAsync(current, gequhaiPlayer, youtubeMedia, addresses, token).ConfigureAwait(false);
@@ -156,7 +158,11 @@ namespace YrtMusic
                         try
                         {
                             phase = proxy == null ? "ConnectSource" : "ConnectProxy";
-                            await candidate.ConnectAsync(address, proxy == null ? current.Port : proxy.Port, proxy == null ? current.Scheme == "https" ? current.IdnHost : null : proxy.Scheme == "https" ? proxy.IdnHost : null).ConfigureAwait(false);
+                            string tlsHost = proxy == null
+                                ? (current.Scheme == "https" ? current.IdnHost : null)
+                                : (proxy.Scheme == "https" ? proxy.IdnHost : null);
+                            await candidate.ConnectAsync(address, proxy == null ? current.Port : proxy.Port, tlsHost,
+                                proxy == null && youtubeMedia).ConfigureAwait(false);
                             if (proxy != null && current.Scheme == "https")
                             {
                                 phase = "ProxyTunnel";
@@ -167,7 +173,7 @@ namespace YrtMusic
                                 string bodyLength;
                                 if (tunnel.Values.ContainsKey("Transfer-Encoding") || tunnel.Values.TryGetValue("Content-Length", out bodyLength) && bodyLength != "0") throw new InvalidDataException("Unsupported proxy tunnel response.");
                                 phase = "NegotiateSourceTls";
-                                await candidate.UpgradeTlsAsync(current.IdnHost).ConfigureAwait(false);
+                                await candidate.UpgradeTlsAsync(current.IdnHost, youtubeMedia).ConfigureAwait(false);
                             }
                             connection = candidate; break;
                         }
@@ -296,6 +302,15 @@ namespace YrtMusic
             if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
             byte[] bytes = address.GetAddressBytes(); return bytes.Length == 4 && bytes[0] == 198 && (bytes[1] == 18 || bytes[1] == 19);
         }
+        internal static IPAddress[] YouTubeProxyOnlyAnswers(IPAddress[] addresses)
+        {
+            if (addresses == null || addresses.Length < 2 || addresses.Length > 64) return null;
+            IPAddress[] mapped = addresses.Where(FakeProxyAddress).ToArray();
+            // Keep only fake IPv4 so the existing guard requires a proxy and can never connect directly.
+            if (mapped.Length == 0 || mapped.Length == addresses.Length || addresses.Any(address =>
+                !FakeProxyAddress(address) && (address == null || !address.IsIPv6Teredo))) return null;
+            return mapped;
+        }
         private static Uri ValidateProxy(Uri proxy, Uri target)
         {
             if (proxy == null || proxy == target) return null;
@@ -342,16 +357,25 @@ namespace YrtMusic
     }
     internal sealed class AudioConnection : IDisposable
     {
+        private const SslProtocols Tls13 = (SslProtocols)12288;
+        private static readonly bool SupportsTls13 = Environment.OSVersion.Version.Build >= 22000;
         private readonly TcpClient client; private readonly CancellationToken token; private CancellationTokenRegistration cancellation; private Stream wire; private int disposed;
         internal AudioConnection(AddressFamily family, CancellationToken cancellationToken) { token = cancellationToken; client = new TcpClient(family); client.NoDelay = true; client.ReceiveTimeout = client.SendTimeout = AudioSources.NetworkTimeoutMilliseconds; cancellation = token.Register(delegate { try { client.Close(); } catch { } }); }
         private void Close() { try { client.Close(); } catch { } }
-        internal async Task ConnectAsync(IPAddress address, int port, string tlsHost)
+        internal async Task ConnectAsync(IPAddress address, int port, string tlsHost, bool offerTls13)
         {
             await AwaitAsync(client.ConnectAsync(address, port), token, 5000, Close).ConfigureAwait(false);
             wire = client.GetStream();
-            if (tlsHost != null) await UpgradeTlsAsync(tlsHost).ConfigureAwait(false);
+            if (tlsHost != null) await UpgradeTlsAsync(tlsHost, offerTls13).ConfigureAwait(false);
         }
-        internal async Task UpgradeTlsAsync(string tlsHost) { SslStream encrypted = new SslStream(wire, false); wire = encrypted; await AwaitAsync(encrypted.AuthenticateAsClientAsync(tlsHost, null, SslProtocols.Tls12, true), token, AudioSources.NetworkTimeoutMilliseconds, Close).ConfigureAwait(false); }
+        internal async Task UpgradeTlsAsync(string tlsHost, bool offerTls13)
+        {
+            var encrypted = new SslStream(wire, false);
+            wire = encrypted;
+            SslProtocols protocols = offerTls13 && SupportsTls13 ? SslProtocols.Tls12 | Tls13 : SslProtocols.Tls12;
+            await AwaitAsync(encrypted.AuthenticateAsClientAsync(tlsHost, null, protocols, true),
+                token, AudioSources.NetworkTimeoutMilliseconds, Close).ConfigureAwait(false);
+        }
         internal Task WriteAsync(byte[] bytes) { return AwaitAsync(wire.WriteAsync(bytes, 0, bytes.Length, token), token, AudioSources.NetworkTimeoutMilliseconds, Close); }
         internal Task<int> ReadAsync(byte[] bytes, int offset, int count, int milliseconds) { return AwaitAsync(wire.ReadAsync(bytes, offset, count, token), token, milliseconds, Close); }
         private static async Task<bool> AsResult(Task task) { await task.ConfigureAwait(false); return true; }

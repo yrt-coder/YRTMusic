@@ -292,6 +292,7 @@ namespace YrtMusic
             playbackOpeningCancellation = null;
             openingPreview = false;
             pending.Cancel();
+            player.DiscardPreparedBrowserAudio();
         }
 
         private async Task<string> RunPlaybackOpeningAsync(MusicItem item, Func<long, CancellationToken, Task> open)
@@ -319,14 +320,16 @@ namespace YrtMusic
             }
             catch (Exception error)
             {
-                if (pending.IsCancellationRequested || closing || !Object.ReferenceEquals(playbackOpeningCancellation, pending))
+                if (error is OperationCanceledException || pending.IsCancellationRequested || closing ||
+                    !Object.ReferenceEquals(playbackOpeningCancellation, pending))
                 {
                     FinishDiagnostic(DiagnosticArea.Playback, DiagnosticOutcome.Cancelled, diagnosticStart);
                     return null;
                 }
                 FinishDiagnostic(DiagnosticArea.Playback, DiagnosticOutcome.Failed, diagnosticStart, error);
-                if (!sequentialOpening) SetPlaybackStatus("Playback failed: {0}", true, error.Message);
-                return error.Message;
+                string message = PlaybackOpeningMessage(error);
+                if (!sequentialOpening) SetPlaybackStatus("Playback failed: {0}", true, message);
+                return message;
             }
             finally
             {
@@ -334,6 +337,7 @@ namespace YrtMusic
                 {
                     playbackOpeningCancellation = null;
                     openingPreview = false;
+                    player.DiscardPreparedBrowserAudio();
                     RefreshPlayback(player.Current);
                 }
                 pending.Dispose();
@@ -353,6 +357,7 @@ namespace YrtMusic
 
         private async Task OpenOnlinePlaybackAsync(MusicItem item, long request, CancellationToken token)
         {
+            if (AudioSources.IsYouTube(item)) player.PrepareBrowserAudio();
             AudioCacheRuntime runtime;
             lock (audioCacheSync) runtime = audioCacheDisposed ? null : audioCacheRuntime;
             AudioCacheIdentity identity = AudioSources.Identity(item);
@@ -376,7 +381,7 @@ namespace YrtMusic
                     token.ThrowIfCancellationRequested();
                     if (request != Interlocked.Read(ref cachedPlaybackRequest) || closing) throw new OperationCanceledException(token);
                     if (runtime != null) runtime.Prefetch.DeferFailedPlayback(identity);
-                    throw new IOException(I18n.T("Neither online nor audition audio could be played: {0}", error.Message), error);
+                    throw new AuditionPlaybackOpeningException(error);
                 }
             }
             finally { if (runtime != null) runtime.Prefetch.ReleaseHold(identity); }
@@ -426,9 +431,33 @@ namespace YrtMusic
             }
         }
 
-        private sealed class CachePlaybackOpeningException : IOException
+        private static string PlaybackOpeningMessage(Exception error)
+        {
+            Exception cause = error is CachePlaybackOpeningException ? error.InnerException : error;
+            var http = cause as AudioSourceHttpException;
+            if (http != null && http.StatusCode == 407)
+                return I18n.T("The system proxy requires authentication (HTTP 407). Configure its access in Windows.");
+            if (!(cause is AudioTransportException)) return error.Message;
+            switch (DiagnosticJournal.Classify(cause))
+            {
+                case DiagnosticReason.Dns: return I18n.T("Could not resolve the audio server. Check DNS or your connection.");
+                case DiagnosticReason.Proxy: return I18n.T("Could not connect through the system proxy. Check Windows proxy settings.");
+                case DiagnosticReason.Connection: return I18n.T("Could not connect to the audio server. Try again or check your connection.");
+                case DiagnosticReason.Tls: return I18n.T("Could not establish a secure connection to the audio server.");
+                case DiagnosticReason.Stream: return I18n.T("The connection stopped while receiving audio. Try again.");
+                default: return error.Message;
+            }
+        }
+
+        internal sealed class CachePlaybackOpeningException : IOException
         {
             internal CachePlaybackOpeningException(Exception cause) : base(cause.Message, cause) { }
+        }
+
+        internal sealed class AuditionPlaybackOpeningException : IOException
+        {
+            internal AuditionPlaybackOpeningException(Exception cause)
+                : base(I18n.T("Neither online nor audition audio could be played: {0}", PlaybackOpeningMessage(cause)), cause) { }
         }
 
         private static bool CanRetryOpening(Exception error, PreviewResolution source)

@@ -102,7 +102,14 @@ internal static partial class SettingsVisualAcceptance
     private static async Task CheckSettings(MainForm form, string scenario, bool narrow)
     {
         bool dark = scenario.EndsWith("-Dark", StringComparison.Ordinal);
-        await MeasureSettingsTransition(form, Named<Button>(form, "SidebarSettings"), scenario + "-Open", dark);
+        var pane = Named<Control>(form, "SettingsPage");
+        await MeasureSettingsTransition(form, Named<Button>(form, "SidebarSettings"), scenario + "-Open", dark, delegate
+        {
+            var ready = pane.Controls.Find("SettingsSectionGeneral", true).SingleOrDefault();
+            Check(scenario + " first opens the selected section before creating other section controls",
+                ready != null && ready.Visible && ready.Controls.Count > 0 &&
+                !pane.Controls.Find("SettingsSectionFiles", true).Any(control => control.Controls.Count > 0));
+        });
         var page = Named<Control>(form, "SettingsPage");
         var tabs = Named<FlowLayoutPanel>(form, "SettingsTabs");
         var viewport = Named<ScrollableControl>(form, "SettingsScroll");
@@ -145,7 +152,7 @@ internal static partial class SettingsVisualAcceptance
         Check(scenario + " retains updates and version controls in General",
             Named<CheckBox>(general, "SettingsAutoUpdate").Checked &&
             Named<Button>(general, "SettingsCheckRelease").Enabled &&
-            Named<Label>(general, "SettingsCurrentVersion").Text == "1.4.0");
+            Named<Label>(general, "SettingsCurrentVersion").Text == typeof(MainForm).Assembly.GetName().Version.ToString(3));
         const string releaseKey = "YRT_RELEASE_QA_DATE";
         string verifiedDate = Environment.GetEnvironmentVariable(releaseKey);
         if (!String.IsNullOrEmpty(verifiedDate))
@@ -161,6 +168,18 @@ internal static partial class SettingsVisualAcceptance
             Check(scenario + " displays the verified official date in About",
                 embeddedDate == verifiedDate && formalDate.Text == expectedDate && formalDate.FullyInside(viewport));
             Capture(form, scenario + "-About-Release-Date", narrow, dark);
+        }
+        else if (typeof(MainForm).Assembly.GetName().Version.ToString(3) == "1.4.1")
+        {
+            string embeddedDate = (string)typeof(MainForm).Assembly.GetType("YrtMusic.ReleaseHistory")
+                .GetProperty("CurrentFormalDate", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null, null);
+            string expected = scenario.StartsWith("en-", StringComparison.Ordinal) ? "Not yet formally published" :
+                scenario.StartsWith("zh-TW", StringComparison.Ordinal) ? "尚未正式發布" : "尚未正式发布";
+            Label formalDate = Named<Label>(general, "SettingsFormalRelease");
+            viewport.ScrollControlIntoView(formalDate);
+            Check(scenario + " displays unpublished status in About",
+                String.IsNullOrEmpty(embeddedDate) && formalDate.Text == expected && formalDate.FullyInside(viewport));
+            Capture(form, scenario + "-About-Pending", narrow, dark);
         }
         Check(scenario + " groups download actions, paths, encoding and recycle retention under Files",
             new[] { "SettingsDownloadFormat", "SettingsAudioFolder", "SettingsLyricsFolder", "SettingsDownloadActions",
@@ -214,6 +233,17 @@ internal static partial class SettingsVisualAcceptance
             SettingsHighlight(form) == "Files" && viewport.AutoScrollPosition.Y < 0);
         Check(scenario + " keeps the same live encoding control when switching anchors",
             ReferenceEquals(format, Named<ComboBox>(form, "SettingsDownloadFormat")));
+        Named<Button>(form, "SidebarSearch").PerformClick();
+        var trayVolume = typeof(MainForm).GetField("playbackVolume", Private).GetValue(form);
+        trayVolume.GetType().GetProperty("Value").SetValue(trayVolume, 24, null);
+        string savedBeforeOpen = File.ReadAllText(Path.Combine(evidence, scenario + "-Data", "settings.json"));
+        Named<Button>(form, "SidebarSettings").PerformClick();
+        Check(scenario + " restores the selected category and reuses controls after closing Settings",
+            SettingsHighlight(form) == "Files" && ReferenceEquals(format, Named<ComboBox>(form, "SettingsDownloadFormat")));
+        Check(scenario + " refreshes a setting altered outside Settings without saving",
+            Named<TrackBar>(form, "SettingsPlaybackVolume").Value == 24 &&
+            File.ReadAllText(Path.Combine(evidence, scenario + "-Data", "settings.json")) == savedBeforeOpen);
+        CheckSidebarScroll(form, scenario);
         var cacheAction = Named<Button>(files, "InlineCacheApply");
         viewport.ScrollControlIntoView(cacheAction);
         Check(scenario + " can scroll to the existing Apply action", cacheAction.FullyInside(viewport));

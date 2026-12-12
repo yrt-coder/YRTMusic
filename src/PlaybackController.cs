@@ -31,6 +31,7 @@ namespace YrtMusic
         private readonly object gate = new object();
         private readonly string dataDirectory;
         private IPlaybackEngine engine;
+        private Task<WebAudioEngine> preparedBrowserAudio;
         private PlaybackSnapshot current = new PlaybackSnapshot { State = "Idle", Title = "", Url = "", Volume = 35 };
         private long generation, sequence;
         private int volume = 35;
@@ -43,6 +44,39 @@ namespace YrtMusic
         public OnlinePlayer() : this(Path.Combine(Path.GetTempPath(), "YRTMusic-Audio-" + Guid.NewGuid().ToString("N"))) { }
         public OnlinePlayer(string dataDir) { dataDirectory = Path.GetFullPath(dataDir); }
         public PlaybackSnapshot Current { get { lock (gate) return Copy(current); } }
+
+        internal void PrepareBrowserAudio()
+        {
+            lock (gate)
+            {
+                if (disposed || preparedBrowserAudio != null) return;
+                preparedBrowserAudio = Task.Run(async delegate
+                {
+                    WebAudioEngine candidate = null;
+                    try
+                    {
+                        WebAudioDependencies.Initialize();
+                        candidate = new WebAudioEngine(Path.Combine(dataDirectory, "audio-profile"));
+                        await candidate.PrepareAsync().ConfigureAwait(false);
+                        return candidate;
+                    }
+                    catch
+                    {
+                        if (candidate != null) candidate.Dispose();
+                        return null;
+                    }
+                });
+            }
+        }
+
+        internal async void DiscardPreparedBrowserAudio()
+        {
+            Task<WebAudioEngine> pending;
+            lock (gate) { pending = preparedBrowserAudio; preparedBrowserAudio = null; }
+            if (pending == null) return;
+            WebAudioEngine unused = await pending.ConfigureAwait(false);
+            if (unused != null) await Task.Run((Action)unused.Dispose).ConfigureAwait(false);
+        }
 
         public Task PlayAsync(string url, string title, CancellationToken token) { return PlayCoreAsync(url, title, false, token); }
         public Task PlayBrowserAsync(string url, string title, CancellationToken token) { return PlayCoreAsync(url, title, true, token); }
@@ -64,18 +98,44 @@ namespace YrtMusic
 #if YRT_ARM64
                 mp4 = true;
 #endif
-                if (mp4) WebAudioDependencies.Initialize();
-                selected = mp4 ? (IPlaybackEngine)new WebAudioEngine(Path.Combine(dataDirectory, "audio-profile")) : new NativeOnlinePlayer();
+                selected = null;
+                if (mp4)
+                {
+                    Task<WebAudioEngine> pending;
+                    lock (gate)
+                    {
+                        if (disposed || epoch != generation) throw new OperationCanceledException(token);
+                        pending = preparedBrowserAudio;
+                        preparedBrowserAudio = null;
+                    }
+                    if (pending != null) selected = await pending.ConfigureAwait(false);
+                    if (selected == null)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        WebAudioDependencies.Initialize();
+                        selected = new WebAudioEngine(Path.Combine(dataDirectory, "audio-profile"));
+                    }
+                }
+                else selected = new NativeOnlinePlayer();
+                bool accepted;
                 lock (gate)
                 {
-                    if (disposed || epoch != generation) { selected.Dispose(); throw new OperationCanceledException(token); }
-                    engine = selected;
-                    var native = selected as NativeOnlinePlayer;
-                    if (native != null)
+                    accepted = !disposed && epoch == generation && !token.IsCancellationRequested;
+                    if (accepted)
                     {
-                        native.SetBufferingTargetMs(nativeBufferingTargetMs);
-                        native.SetBalance(nativeBalance);
+                        engine = selected;
+                        var native = selected as NativeOnlinePlayer;
+                        if (native != null)
+                        {
+                            native.SetBufferingTargetMs(nativeBufferingTargetMs);
+                            native.SetBalance(nativeBalance);
+                        }
                     }
+                }
+                if (!accepted)
+                {
+                    selected.Dispose();
+                    throw new OperationCanceledException(token);
                 }
                 selected.Changed += snapshot => Publish(snapshot, epoch);
                 selected.SetVolume(volume); selected.SetRepeatOne(repeatOne);
@@ -188,6 +248,7 @@ namespace YrtMusic
         {
             IPlaybackEngine selected;
             lock (gate) { if (disposed) return; disposed = true; generation++; selected = engine; engine = null; }
+            DiscardPreparedBrowserAudio();
             if (selected != null) selected.Dispose();
         }
     }

@@ -53,6 +53,15 @@ namespace YrtMusic
         }
         public PlaybackSnapshot Current { get { lock (sync) return Copy(current); } }
 
+        internal Task PrepareAsync()
+        {
+            return InvokeAsync(delegate
+            {
+                if (worker == null) worker = new Worker(owner, profileRoot);
+                return worker.InitializeAsync();
+            });
+        }
+
         public async Task PlayAsync(string mediaUrl, string mediaTitle, CancellationToken token)
         {
             Uri source = ValidateLocalSource(mediaUrl); ThrowIfDisposed(); token.ThrowIfCancellationRequested();
@@ -187,6 +196,9 @@ namespace YrtMusic
                 string state = Flag(observed, "paused") ? (desired == "Paused" ? "Paused" : (played ? "Paused" : "Opening")) : nativePlaying ? "Playing" : (played ? "Buffering" : "Opening");
                 if (nativePlaying)
                 {
+                    if (!played)
+                        WindowsAudioSessionBranding.ApplyDuringPlayback(() => GetOwnedAudioProcessIdsAsync(generation),
+                            () => IsCurrentAudioRequest(generation));
                     played = true; if (pendingPlay != null) { pendingPlay.TrySetResult(true); pendingPlay = null; }
                 }
                 else if (!played && DateTime.UtcNow > openingDeadline) { await FailAsync(new TimeoutException(I18n.T("The audio stream did not become ready. Try again."))); return; }
@@ -194,6 +206,23 @@ namespace YrtMusic
             }
             finally { polling = false; }
         }
+        private bool IsCurrentAudioRequest(long generation)
+        {
+            return Volatile.Read(ref disposed) == 0 && generation == Interlocked.Read(ref requestedGeneration);
+        }
+
+        private async Task<uint[]> GetOwnedAudioProcessIdsAsync(long generation)
+        {
+            uint[] processes = new uint[0];
+            await InvokeAsync(delegate
+            {
+                if (IsCurrentAudioRequest(generation) && worker != null)
+                    processes = worker.GetProcessIds();
+                return Task.FromResult(true);
+            }).ConfigureAwait(false);
+            return processes;
+        }
+
         private async Task StopCoreAsync()
         {
             long stoppedGeneration = activeGeneration, stoppedRequest = Interlocked.Read(ref requestedGeneration);
@@ -294,6 +323,20 @@ namespace YrtMusic
             internal Worker(Form owner, string profileRoot) { this.owner = owner; this.profileRoot = profileRoot; }
             internal Task Initialization { get { return initialization ?? Task.FromResult(true); } }
             internal Task InitializeAsync() { return initialization ?? (initialization = InitializeCoreAsync()); }
+
+            internal uint[] GetProcessIds()
+            {
+                var result = new List<uint>();
+                if (core != null && !closed)
+                {
+                    result.Add(core.BrowserProcessId);
+                    // This environment has a verified, unique user-data folder for the audio controller.
+                    foreach (var process in environment.GetProcessInfos())
+                        result.Add((uint)process.ProcessId);
+                }
+                return result.ToArray();
+            }
+
             private async Task InitializeCoreAsync()
             {
                 string component = Path.Combine(Path.GetDirectoryName(typeof(WebAudioEngine).Assembly.Location), "Components", "Browser");
@@ -303,8 +346,8 @@ namespace YrtMusic
                     if (!String.IsNullOrEmpty(Environment.GetEnvironmentVariable(variable))) throw new InvalidOperationException(I18n.T("External WebView2 overrides must be removed before private audio playback."));
                 string profile = Path.Combine(profileRoot, Guid.NewGuid().ToString("N"));
                 if (Directory.Exists(profile)) throw new IOException("The private audio profile already exists.");
-                // This environment accepts only app-owned loopback media and starts only
-                // after PlayAsync. The app's Play button supplies the user action.
+                // Preparation after a Play request creates an empty controller. The
+                // media ticket is assigned only after the source has been resolved.
                 var options = WebMediaAcceleration.CreateOptions("--disable-background-networking --disable-component-update --disable-sync --autoplay-policy=no-user-gesture-required");
                 environment = await CoreWebView2Environment.CreateAsync(runtime, profile, options);
                 if (!String.Equals(Path.GetFullPath(environment.UserDataFolder), profile, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("The private audio profile was overridden by an external policy.");

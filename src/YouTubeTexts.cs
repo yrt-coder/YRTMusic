@@ -81,7 +81,8 @@ namespace YrtMusic
             I18n.Add("This source needs encrypted buffering before playback. Enable the audio cache and try again.", "此音源需要先完成加密缓冲，请确认缓存可用后重试。", "此音源需要先完成加密緩衝，請確認快取可用後重試。");
             I18n.Add("The audio cache could not be opened.", "无法打开音频缓存。", "無法開啟音訊快取。");
             I18n.Add("Select YouTube to search or paste this video link.", "请选择 YouTube 来源，再搜索或粘贴该视频链接。", "請選擇 YouTube 來源，再搜尋或貼上此影片連結。");
-            I18n.Add("Enter an artist, song title, or YouTube link (up to 300 characters).", "请输入歌手、歌名或 YouTube 链接，最长 300 个字符。", "請輸入歌手、歌名或 YouTube 連結，最長 300 個字元。");
+            I18n.Add("Enter an artist, song title, or YouTube link (up to 300 characters).", "请输入歌手、歌名或歌曲链接，最长 300 个字符。", "請輸入歌手、歌名或歌曲連結，最長 300 個字元。");
+            I18n.Add("This link could not be confirmed as a song in YouTube Music.", "无法在 YouTube Music 的歌曲目录中确认此链接。请用歌名或歌手搜索。", "無法在 YouTube Music 的歌曲目錄中確認此連結。請用歌名或歌手搜尋。");
             I18n.Add("The source did not return complete M4A audio.", "来源未返回完整的 M4A 音频。", "來源未傳回完整的 M4A 音訊。");
             I18n.Add("MP3 conversion did not produce valid audio.", "MP3 转换未生成有效音频。", "MP3 轉換未產生有效音訊。");
             I18n.Add("The audio converter could not start.", "音频转换组件无法启动，请重新安装完整软件。", "音訊轉換元件無法啟動，請重新安裝完整軟體。");

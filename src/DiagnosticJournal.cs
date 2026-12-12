@@ -12,7 +12,7 @@ namespace YrtMusic
 {
     internal enum DiagnosticArea { Session, Search, Download, Playback, Application, Library, Cache, Browser }
     internal enum DiagnosticOutcome { Started, Completed, Cancelled, Failed, Partial }
-    internal enum DiagnosticReason { None, Timeout, Network, Access, InvalidData, File, Internal }
+    internal enum DiagnosticReason { None, Timeout, Network, Access, InvalidData, File, Internal, Dns, Proxy, Connection, Tls, Stream, NoSource, Decoder }
 
     internal sealed class DiagnosticJournal
     {
@@ -48,6 +48,10 @@ namespace YrtMusic
         internal void Record(DiagnosticArea area, DiagnosticOutcome outcome, long elapsedMs, Exception error)
         {
             if (!enabled) return;
+            while (error is MainForm.CachePlaybackOpeningException || error is MainForm.AuditionPlaybackOpeningException)
+                error = error.InnerException;
+            if (error is OperationCanceledException) outcome = DiagnosticOutcome.Cancelled;
+            if (outcome == DiagnosticOutcome.Cancelled) error = null;
             var http = error as AudioSourceHttpException;
             int status = http == null ? 0 : http.StatusCode;
             if (status < 100 || status > 599) status = 0;
@@ -66,13 +70,78 @@ namespace YrtMusic
             }
         }
 
-        private static DiagnosticReason Classify(Exception error)
+        internal static DiagnosticReason Classify(Exception error)
         {
-            if (error == null) return DiagnosticReason.None;
+            if (error == null || error is OperationCanceledException) return DiagnosticReason.None;
+            var transport = error as AudioTransportException;
+            if (transport != null)
+            {
+                switch (transport.Phase)
+                {
+                    case "SelectSystemProxy":
+                    case "ConnectProxy":
+                    case "ProxyTunnel":
+                        return DiagnosticReason.Proxy;
+                    case "ResolveAddress":
+                        return DiagnosticReason.Dns;
+                    case "NegotiateSourceTls":
+                        return DiagnosticReason.Tls;
+                    case "ConnectSource":
+                        return transport.Cause == "TlsAuthentication" ? DiagnosticReason.Tls : DiagnosticReason.Connection;
+                    case "SendAudioRequest":
+                    case "ReadAudioHeaders":
+                    case "ReadAudioPrefix":
+                        return DiagnosticReason.Stream;
+                    default:
+                        return DiagnosticReason.Network;
+                }
+            }
+            var http = error as AudioSourceHttpException;
+            if (http != null)
+            {
+                if (http.StatusCode == 407) return DiagnosticReason.Proxy;
+                if (http.StatusCode == 404 || http.StatusCode == 410) return DiagnosticReason.NoSource;
+                return DiagnosticReason.Network;
+            }
+            var youtube = error as YouTubeSourceException;
+            if (youtube != null)
+            {
+                switch (youtube.Code)
+                {
+                    case "ProxyConfiguration":
+                    case "ProxyAuthentication":
+                        return DiagnosticReason.Proxy;
+                    case "UnsupportedAudio":
+                    case "ExpiredAudio":
+                    case "Unavailable":
+                        return DiagnosticReason.NoSource;
+                    case "SignInRequired":
+                    case "RateLimited":
+                        return DiagnosticReason.Access;
+                    case "TimedOut":
+                        return DiagnosticReason.Timeout;
+                    case "ComponentMissing":
+                    case "ComponentIntegrity":
+                        return DiagnosticReason.File;
+                    case "InvalidResponse":
+                    case "AudioTooLarge":
+                    case "OutputLimit":
+                        return DiagnosticReason.InvalidData;
+                    case "VideoTransferInterrupted":
+                        return DiagnosticReason.Stream;
+                    case "SourceFailed":
+                        return DiagnosticReason.Network;
+                    default:
+                        return DiagnosticReason.Internal;
+                }
+            }
+            if (error is AudioSourceProxyRequiredException) return DiagnosticReason.Proxy;
+            if (error is GequhaiPlayerAudioUnavailableException) return DiagnosticReason.NoSource;
+            if (error is AudioDecoderOpeningException) return DiagnosticReason.Decoder;
             if (error is TimeoutException) return DiagnosticReason.Timeout;
             if (error is UnauthorizedAccessException || error is GequhaiSiteAttentionException) return DiagnosticReason.Access;
-            if (error is AudioSourceHttpException || error is System.Net.WebException || error is System.Net.Sockets.SocketException) return DiagnosticReason.Network;
-            if (error is InvalidDataException || error is FormatException || error is AudioDecoderOpeningException) return DiagnosticReason.InvalidData;
+            if (error is System.Net.WebException || error is System.Net.Sockets.SocketException) return DiagnosticReason.Network;
+            if (error is InvalidDataException || error is FormatException) return DiagnosticReason.InvalidData;
             if (error is IOException) return DiagnosticReason.File;
             return DiagnosticReason.Internal;
         }

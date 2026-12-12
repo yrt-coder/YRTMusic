@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -105,6 +106,8 @@ namespace YrtMusic
         internal void SetSnapshot(GequhaiHomeSnapshot snapshot)
         {
             homeSnapshot = snapshot;
+            latest.CustomTitle = null;
+            popular.CustomTitle = null;
             latest.SetEntries(snapshot.LatestSearches, tips);
             popular.SetEntries(snapshot.PopularSearches, tips);
             RestoreArtists();
@@ -113,6 +116,26 @@ namespace YrtMusic
             UpdateStatus(null);
             LayoutHome();
         }
+
+        internal void ShowSearchSuggestions()
+        {
+            latest.CustomTitle = "Home search suggestions";
+            popular.CustomTitle = "Suggested songs";
+            artists.CustomTitle = "Suggested artists";
+            latest.SetEntries(SearchEntries("华语流行", "粤语经典", "日语流行", "欧美流行", "电影原声", "钢琴", "爵士", "轻音乐"), tips);
+            popular.SetEntries(SearchEntries("光辉岁月", "海阔天空", "喜欢你", "稻香", "青花瓷", "千里之外",
+                "十年", "富士山下", "后来", "遇见", "泡沫", "唯一", "Lemon", "First Love", "Unstoppable",
+                "Rolling in the Deep", "A Thousand Years", "Viva La Vida"), tips);
+            artists.SetEntries(SearchEntries("Beyond", "周杰伦", "陈奕迅", "邓紫棋", "林俊杰", "孙燕姿", "王菲",
+                "张学友", "五月天", "梁静茹", "李宗盛", "米津玄師", "宇多田ヒカル", "YOASOBI", "Sia",
+                "Adele", "Taylor Swift", "Coldplay"), tips);
+            ApplyGroupsAppearance();
+            UpdateStatus("Search suggestions are ready. Loading online discovery…");
+            LayoutHome();
+        }
+
+        private static IEnumerable<GequhaiHomeEntry> SearchEntries(params string[] terms)
+        { return terms.Select(term => new GequhaiHomeEntry(term, term, null)); }
 
         private void RestoreArtists()
         {
@@ -497,7 +520,7 @@ namespace YrtMusic
                 BackColor = highContrast ? SystemColors.Window : Tint(palette.Surface, hue, palette.IsDark ? 0.075 : 0.095);
                 tabFill = highContrast ? SystemColors.Window : Tint(BackColor, hue, palette.IsDark ? 0.11 : 0.14);
                 accent = highContrast ? SystemColors.WindowText : Legible(hue, tabFill);
-                title.Text = CustomTitle ?? I18n.T(key);
+                title.Text = I18n.T(CustomTitle ?? key);
                 title.Font = section;
                 title.BackColor = BackColor;
                 title.ForeColor = highContrast ? SystemColors.WindowText : Legible(palette.Text, BackColor);

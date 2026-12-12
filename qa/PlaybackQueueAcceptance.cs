@@ -162,6 +162,9 @@ internal static class PlaybackQueueAcceptance
             await Until(() => new[] { "A", "B", "C" }.Any(IsPlaying), 8000));
 
         Mode("RepeatOne");
+        // Shuffle may already be playing B, in which case a click is a pause.
+        Call("StopPreview");
+        Call("ShowLibraryPage", "Search");
         MusicItem[] list = { a, b, c };
         Call("ClearSearchRows");
         Call("AppendSearchRows", new object[] { list });

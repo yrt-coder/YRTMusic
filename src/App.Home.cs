@@ -96,6 +96,7 @@ namespace YrtMusic
                                 Volatile.Write(ref homeSnapshot, cached);
                                 homeView.SetStatus("Showing last results. Refreshing…");
                             }
+                            else homeView.ShowSearchSuggestions();
                         }
                     }
                 }
@@ -162,6 +163,10 @@ namespace YrtMusic
         {
             I18n.Add("Home", "首页", "首頁");
             I18n.Add("Latest searches", "最新搜索", "最新搜尋");
+            I18n.Add("Home search suggestions", "快捷搜索", "快速搜尋");
+            I18n.Add("Suggested songs", "歌曲推荐", "歌曲推薦");
+            I18n.Add("Suggested artists", "歌手推荐", "歌手推薦");
+            I18n.Add("Search suggestions are ready. Loading online discovery…", "快捷搜索可用，正在加载在线推荐…", "快速搜尋可用，正在載入線上推薦…");
             I18n.Add("Popular searches", "大家都在搜", "大家都在搜");
             I18n.Add("Hot rankings", "热门排行榜", "熱門排行榜");
             I18n.Add("Hot artists", "热门歌手榜", "熱門歌手榜");

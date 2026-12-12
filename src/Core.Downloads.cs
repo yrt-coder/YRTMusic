@@ -26,7 +26,7 @@ namespace YrtMusic
     }
     public sealed partial class MusicService
     {
-        internal Func<MusicItem, CancellationToken, Task<DownloadAudioSource>> AcquireDownloadSourceAsync;
+        internal Func<MusicItem, CancellationToken, Action<long, long>, Task<DownloadAudioSource>> AcquireDownloadSourceAsync;
         public string DownloadFormat = "MP3";
         public Mp3EncodingOptions DownloadMp3Encoding = Mp3EncodingOptions.Default;
         public DownloadFileOptions DownloadFiles = DownloadFileOptions.Default;
@@ -41,14 +41,18 @@ namespace YrtMusic
                 FilePath = item.FilePath, ArtworkUrl = item.ArtworkUrl };
             item.FilePath = ""; // A failed new attempt must not report the previous format's file.
             AudioFormat format = AudioFormats.Parse(DownloadFormat);
-            Change(item, "Downloading", I18n.T("Downloading the selected audio."));
+            Change(item, "Preparing", I18n.T("Preparing download..."));
             AudioConversionService.Export export;
-            using (DownloadAudioSource source = await AcquireDownloadSourceAsync(inputItem, token).ConfigureAwait(false))
+            using (DownloadAudioSource source = await AcquireDownloadSourceAsync(inputItem, token, (received, total) =>
+            {
+                if (item.State != "Downloading") Change(item, "Downloading", I18n.T("Downloading the selected audio."));
+                OnDirectProgress(item, received, total, token);
+            }).ConfigureAwait(false))
             {
                 if (inputItem.DurationSeconds > 0) item.DurationSeconds = inputItem.DurationSeconds;
+                Change(item, "Processing", I18n.T("Processing"));
                 export = await AudioConversionService.SaveExportAsync(inputItem, output, format,
-                    source.OpenRead, source.Length, source.MimeType, youtube, token,
-                    delegate(long received, long total) { OnDirectProgress(item, total > 0 ? (long)Math.Min(source.Length, received * (double)source.Length / total) : 0, source.Length, token); },
+                    source.OpenRead, source.Length, source.MimeType, youtube, token, null,
                     mp3Encoding, files).ConfigureAwait(false);
                 item.FilePath = export.Path;
             }

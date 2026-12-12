@@ -12,12 +12,15 @@ namespace YrtMusic
         private TableLayoutPanel playerShell, sidebarBrand, playerIdentity, playerTransport, playerTimeline;
         private TableLayoutPanel workspaceTopBar;
         private Panel navigationSurface, workspaceHost;
+        private SettingsScrollPanel sidebarNavigationScroll;
         private Padding workspaceHostPadding;
         private ThemePalette lyricsPlayerPalette;
         private FlowLayoutPanel sidebarActions;
         private readonly PlayerIconButton sidebarToggle = new PlayerIconButton { Name = "SidebarToggle" };
         private readonly PlayerIconButton sidebarSettings = new PlayerIconButton { Name = "SidebarSettings", Glyph = PlayerGlyph.Settings };
         private readonly PlayerIconButton queueButton = new PlayerIconButton { Name = "OpenPlaybackQueue", Glyph = PlayerGlyph.Queue };
+        private readonly PlayerIconButton playerFavorite = new PlayerIconButton { Name = "NowPlayingFavorite", Glyph = PlayerGlyph.Heart, Enabled = false };
+        private MusicItem favoritePlaybackTrack;
         private readonly PlayerIconButton volumeButton = new PlayerIconButton { Name = "PreviewVolume", Glyph = PlayerGlyph.Volume };
         private bool sidebarCollapsed;
         private readonly Label workspaceHeading = new Label { Name = "WorkspaceHeading", AutoEllipsis = true, Dock = DockStyle.Fill };
@@ -73,8 +76,8 @@ namespace YrtMusic
             navigationSurface = new Panel { Name = "WorkspaceSidebar", Dock = DockStyle.Fill,
                 Tag = "card", Margin = Padding.Empty };
             RoundWorkspaceSurface(navigationSurface, 8);
-            Panel navigationScroll = new Panel { Name = "SidebarNavigationScroll", Dock = DockStyle.Fill,
-                AutoScroll = true, Tag = "card" };
+            sidebarNavigationScroll = new SettingsScrollPanel("SidebarNavigationScroll", false) { Tag = "card" };
+            sidebarNavigationScroll.Host.Tag = "card";
             sidebarActions = new FlowLayoutPanel { Name = "SidebarActions", Dock = DockStyle.Bottom, WrapContents = true,
                 AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Tag = "card", Margin = Padding.Empty };
             sidebarToggle.Click += delegate
@@ -110,8 +113,8 @@ namespace YrtMusic
             AddSidebarEntry(navigation, 5, "Recent", "Recently played", PlayerGlyph.Recent);
             AddSidebarEntry(navigation, 6, "Local", "Local and downloads", PlayerGlyph.Folder);
             AddSidebarEntry(navigation, 7, "Playlist", "Playlists", PlayerGlyph.Playlist);
-            navigationScroll.Controls.Add(navigation);
-            navigationSurface.Controls.Add(navigationScroll);
+            sidebarNavigationScroll.Controls.Add(navigation);
+            navigationSurface.Controls.Add(sidebarNavigationScroll.Host);
             navigationSurface.Controls.Add(sidebarActions);
 
             playerShell.Controls.Add(navigationSurface, 0, 0);
@@ -328,16 +331,21 @@ namespace YrtMusic
             }
         }
 
+        private bool CanRetryGequhaiSearch()
+        {
+            return libraryPage == "Search" && !SettingsPageVisible && searchSource.SelectedIndex == 0 &&
+                !collecting && !searchComplete && !searchCancelled && !String.IsNullOrWhiteSpace(gequhaiRetryQuery);
+        }
+
         private void RefreshWorkspaceCommands()
         {
             var commands = layout == null ? null : layout.Controls["WorkspaceCommands"];
-            if (commands == null || searchPlayResults.Parent == null) return;
-            bool actionsVisible = libraryPage == "Search" || busy || retryFailed.Visible ||
+            Control actions = commands == null ? null : commands.Controls["WorkspaceActions"];
+            if (actions == null) return;
+            bool transferVisible = RefreshWorkspaceFeedback();
+            bool actionsVisible = CanRetryGequhaiSearch() || (busy && transferVisible) ||
+                (libraryPage != "Search" && libraryPage != "Recycle" && DisplayedItems.Any(IsRetryable)) ||
                 IsSavedMediaPage && localBatchSelection;
-            Control actions = searchPlayResults.Parent;
-            searchPlayResults.SetAppearance(commands.BackColor,
-                searchPlayResults.Enabled ? palette.Accent : palette.Selection,
-                palette.AccentHover, searchPlayResults.Enabled ? palette.AccentText : palette.Muted);
             actions.Visible = actionsVisible;
             commands.PerformLayout();
         }
@@ -421,23 +429,28 @@ namespace YrtMusic
             playerTransport.Controls.Add(playerTimeline, 0, 1);
             playerHost.Controls.Add(playerTransport, 1, 0);
 
-            TableLayoutPanel playerAudio = PlayerTable("PlayerAudio", 3, 2);
+            TableLayoutPanel playerAudio = PlayerTable("PlayerAudio", 4, 2);
             playerAudio.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            playerAudio.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             playerAudio.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             playerAudio.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             playerAudio.RowStyles.Add(new RowStyle(SizeType.Percent, 62));
             playerAudio.RowStyles.Add(new RowStyle(SizeType.Percent, 38));
-            volumeButton.Anchor = AnchorStyles.Right;
-            playerAudio.Controls.Add(volumeButton, 0, 0);
+            playerFavorite.Anchor = AnchorStyles.Right;
+            playerFavorite.Click += delegate { if (currentTrack != null) ToggleLiked(currentTrack); };
+            playerAudio.Controls.Add(playerFavorite, 0, 0);
+            playerAudio.SetRowSpan(playerFavorite, 2);
+            volumeButton.Anchor = AnchorStyles.None;
+            playerAudio.Controls.Add(volumeButton, 1, 0);
             playerAudio.SetRowSpan(volumeButton, 2);
             BuildVolumePopup();
             queueButton.Anchor = AnchorStyles.None;
             queueButton.Click += delegate { TogglePlaybackQueue(); };
             lyricsDisplayButton = CreateLyricsDisplayButton();
             lyricsDisplayButton.Anchor = AnchorStyles.None;
-            playerAudio.Controls.Add(lyricsDisplayButton, 1, 0);
+            playerAudio.Controls.Add(lyricsDisplayButton, 2, 0);
             playerAudio.SetRowSpan(lyricsDisplayButton, 2);
-            playerAudio.Controls.Add(queueButton, 2, 0);
+            playerAudio.Controls.Add(queueButton, 3, 0);
             playerAudio.SetRowSpan(queueButton, 2);
             playerHost.Controls.Add(playerAudio, 2, 0);
 
@@ -532,6 +545,7 @@ namespace YrtMusic
             SetPlayerButtonName(sidebarSettings, I18n.T("Open settings"));
             RefreshWorkspaceHistoryAppearance();
             SetPlayerButtonName(queueButton, I18n.T("Playback queue"));
+            RefreshPlayerFavorite();
             playerCover.AccessibleName = I18n.T("Expand song details");
             tips.SetToolTip(playerCover, playerCover.AccessibleName);
             RefreshLyricsDisplayAppearance();
@@ -569,6 +583,7 @@ namespace YrtMusic
         {
             if (snapshot == null || playerTransport == null) return;
             MusicItem item = currentTrack;
+            if (!ReferenceEquals(item, favoritePlaybackTrack)) RefreshPlayerFavorite();
             playbackTitle.Text = item == null || String.IsNullOrWhiteSpace(item.Title)
                 ? (String.IsNullOrWhiteSpace(snapshot.Title) ? I18n.T("Nothing playing") : snapshot.Title) : item.Title;
             playerArtist.Text = item == null ? "" : item.Artist ?? "";
@@ -598,6 +613,15 @@ namespace YrtMusic
             playerModeButton.Enabled = !closing;
             RefreshPlayerModeButton();
             UpdateNowPlayingArtwork(playerCover, item);
+        }
+
+        private void RefreshPlayerFavorite()
+        {
+            favoritePlaybackTrack = currentTrack;
+            playerFavorite.Enabled = !closing && currentTrack != null && library != null;
+            bool liked = playerFavorite.Enabled && library.IsFavorite(currentTrack);
+            playerFavorite.Glyph = liked ? PlayerGlyph.HeartFilled : PlayerGlyph.Heart;
+            SetPlayerButtonName(playerFavorite, I18n.T(liked ? "Unlike" : "Like"));
         }
 
         private void RefreshV1352SeekTarget(double position, double duration)
@@ -700,8 +724,13 @@ namespace YrtMusic
             playerCover.Size = new Size(coverSide, coverSide);
             playerIdentity.ColumnStyles[0].Width = coverSide + DesignPixels(14);
             int buttonSide = DesignPixels(compact ? 31 : 35);
-            queueButton.Size = new Size(buttonSide, buttonSide);
-            lyricsDisplayButton.Size = queueButton.Size;
+            int audioGap = DesignPixels(1);
+            int audioSide = Math.Max(1, Math.Min(buttonSide, right / 4 - 2 * audioGap));
+            foreach (Control button in playerHost.Controls["PlayerAudio"].Controls)
+            {
+                button.Size = new Size(audioSide, audioSide);
+                button.Margin = new Padding(audioGap, 0, audioGap, 0);
+            }
             foreach (Control button in playerActions.Controls)
             {
                 button.Size = new Size(button == playPause ? buttonSide + DesignPixels(14) : buttonSide, buttonSide);
@@ -709,13 +738,13 @@ namespace YrtMusic
             }
             playerTimeline.Margin = new Padding(DesignPixels(compact ? 5 : 18), 0, DesignPixels(compact ? 5 : 18), 0);
             playbackSeek.Margin = new Padding(DesignPixels(5), 0, DesignPixels(5), 0);
-            volumeButton.Size = queueButton.Size;
             playbackTime.MinimumSize = playerDuration.MinimumSize = new Size(TextRenderer.MeasureText("00:00", playbackTime.Font).Width, 0);
         }
 
         private void ApplyV1352LayoutTheme()
         {
             if (playerShell == null) return;
+            sidebarNavigationScroll.ApplyPalette(palette);
             foreach (RoundedWorkspaceButtonColumn column in results.Columns.OfType<RoundedWorkspaceButtonColumn>())
                 column.Palette = palette;
             foreach (SidebarEntry entry in sidebarEntries) entry.Button.UsePalette(palette);
@@ -806,7 +835,7 @@ namespace YrtMusic
             playbackTitle.ForeColor = text;
             playerArtist.ForeColor = playbackTime.ForeColor = playerDuration.ForeColor = volumeLabel.ForeColor =
                 lyricsDisplayOpen && SystemInformation.HighContrast ? text : controls.Muted;
-            foreach (PlayerIconButton button in new[] { playerModeButton, previousTrack, playPause, nextTrack, lyricsDisplayButton, queueButton, volumeButton })
+            foreach (PlayerIconButton button in new[] { playerModeButton, previousTrack, playPause, nextTrack, lyricsDisplayButton, queueButton, volumeButton, playerFavorite })
                 button.UsePalette(controls);
             playbackSeek.UsePalette(controls);
             playbackSeek.SetTrackColors(lyricsDisplayOpen && !SystemInformation.HighContrast ? Color.FromArgb(102, 107, 111) :

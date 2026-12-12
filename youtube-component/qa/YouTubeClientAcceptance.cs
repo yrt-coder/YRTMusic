@@ -35,16 +35,49 @@ internal static class YouTubeClientAcceptance
     }
     static async Task Wait(Func<bool> condition,int timeout){Stopwatch c=Stopwatch.StartNew();while(!condition()){if(c.ElapsedMilliseconds>timeout)throw new TimeoutException("Owned fixture wait");await Task.Delay(15);}}
     static bool Gone(int id){try{using(Process p=Process.GetProcessById(id))return p.HasExited;}catch(ArgumentException){return true;}}
+    static void CheckCatalogArtist()
+    {
+        var parser = typeof(YouTubeClient).GetMethod("ReadCatalogSong", BindingFlags.NonPublic | BindingFlags.Static);
+        Func<string, string, object> credit = (name, type) => new { text = name, navigationEndpoint = new {
+            browseEndpoint = new { browseEndpointContextSupportedConfigs = new {
+                browseEndpointContextMusicConfig = new { pageType = type } } } } };
+        Func<string, object[], MusicItem> song = (id, byline) =>
+        {
+            Func<object[], object> column = runs => new { musicResponsiveListItemFlexColumnRenderer = new { text = new { runs } } };
+            var json = new JavaScriptSerializer();
+            var row = new { playlistItemData = new { videoId = id },
+                flexColumns = new[] { column(new object[] { new { text = "Real title" } }), column(byline) } };
+            return (MusicItem)parser.Invoke(null, new[] { json.DeserializeObject(json.Serialize(row)) });
+        };
+        var duet = song("AAAAAAAAAAA", new object[] { credit("First artist", "MUSIC_PAGE_TYPE_ARTIST"),
+            new { text = " & " }, credit("Second artist", "MUSIC_PAGE_TYPE_ARTIST"),
+            new { text = " • " }, credit("Album name", "MUSIC_PAGE_TYPE_ALBUM"), new { text = "3:05" } });
+        Check("Catalogue credits keep both artists, exclude album and use the provider duration",
+            duet.Artist == "First artist / Second artist" && duet.DurationSeconds == 185 && duet.SourceId == "AAAAAAAAAAA");
+        Check("An unlinked provider byline remains visible", song("AAAAAAAAAAA", new object[] { new { text = "Song" },
+            new { text = " • " }, new { text = "Unlinked artist" }, new { text = " • " }, new { text = "3:05" } }).Artist == "Unlinked artist");
+        Check("A duration cannot become an artist and a malformed song ID is rejected",
+            String.IsNullOrEmpty(song("AAAAAAAAAAA", new object[] { new { text = "3:05" } }).Artist) &&
+            song("invalid", new object[] { new { text = "Unlinked artist" } }) == null);
+    }
     static async Task Run()
     {
+        CheckCatalogArtist();
         using(Fixture f=new Fixture())
         {
-            int callbacks=0;var songs=await f.Client.SearchAsync("normal",3,CancellationToken.None,item=>callbacks++);
-            Check("Real hidden flat JSON worker streams callbacks and deduplicates IDs",songs.Count==2&&callbacks==2&&songs[0].SourceId=="AAAAAAAAAAA");
-            Check("Search keeps provider canonical identity and true duration",songs[0].ProviderId=="youtube"&&songs[0].SourcePage=="https://www.youtube.com/watch?v=AAAAAAAAAAA"&&songs[0].DurationSeconds==290);
-            Check("Unicode result titles survive UTF8 decoding",songs[1].Title=="第二首歌曲");
-            const string phrase="quote \"音乐\" tail\\";var quoted=await f.Client.SearchAsync(phrase,3,CancellationToken.None);Check("Windows argument quoting preserves quotes Unicode and final backslash",quoted[0].Title==phrase);
-            var direct=await f.Client.SearchAsync("https://youtu.be/AAAAAAAAAAA",30,CancellationToken.None);Check("A pasted YouTube URL queries one item instead of a search phrase",direct.Count==1&&direct[0].SourceId=="AAAAAAAAAAA");
+            var callbacks=new List<string>();
+            var songs=await f.Client.SearchAsync("normal",5,CancellationToken.None,item=>callbacks.Add(item.SourceId));
+            Check("Songs search rejects ordinary video links and mismatched IDs before displaying any results",
+                songs.Select(song=>song.SourceId).SequenceEqual(new[]{"AAAAAAAAAAA","IIIIIIIIIII"})&&callbacks.SequenceEqual(songs.Select(song=>song.SourceId)));
+            Check("Search keeps the verified Music URL, stable identity and duration",songs[0].ProviderId=="youtube"&&songs[0].SourcePage=="https://music.youtube.com/watch?v=AAAAAAAAAAA"&&songs[0].DurationSeconds==290);
+            Check("Unicode titles survive UTF8 decoding and absent flat metadata stays unknown",songs[1].Title=="第二首歌曲"&&songs[1].DurationSeconds<=0&&String.IsNullOrEmpty(songs[1].Artist));
+            const string phrase="quote \"音乐\" & # % tail\\";var quoted=await f.Client.SearchAsync(phrase,3,CancellationToken.None);Check("Songs query preserves literal quotes, URL delimiters, Unicode and final backslash",quoted[0].Title==phrase);
+            var direct=await f.Client.SearchAsync("https://youtu.be/AAAAAAAAAAA",30,CancellationToken.None);
+            Check("A pasted link yields only the positively matched Music song",direct.Count==1&&direct[0].SourceId=="AAAAAAAAAAA"&&direct[0].SourcePage=="https://music.youtube.com/watch?v=AAAAAAAAAAA"&&direct[0].DurationSeconds==290&&direct[0].Artist=="Fixture channel");
+            var directCallbacks=new List<string>();
+            await Error("A pasted ordinary video cannot be accepted as audio without a same-ID song", "NotYouTubeMusicSong", async()=>
+            {await f.Client.SearchAsync("https://www.youtube.com/watch?v=JJJJJJJJJJJ",30,CancellationToken.None,item=>directCallbacks.Add(item.SourceId));});
+            Check("An unverified direct link never sends a progress row",directCallbacks.Count==0);
             var descriptor=await f.Client.ResolveAsync(Item("AAAAAAAAAAA"),CancellationToken.None);
             Check("Resolve returns verified direct AAC M4A descriptor",descriptor.MimeType=="audio/mp4"&&descriptor.Extension=="m4a"&&descriptor.FormatId=="140"&&descriptor.Length==123456&&descriptor.DurationSeconds==290);
             Check("Resolve never forwards cookies or authorization",descriptor.Headers.Count==1&&descriptor.Headers["User-Agent"]=="Fixture");
@@ -63,10 +96,32 @@ internal static class YouTubeClientAcceptance
         using(Fixture f=new Fixture()){File.AppendAllText(System.IO.Path.Combine(f.Path,"component-manifest.json")," ");await Error("Changed manifest is rejected","ComponentIntegrity",async()=>{await f.Client.SearchAsync("normal",3,CancellationToken.None);});}
         using(Fixture f=new Fixture()){File.AppendAllText(System.IO.Path.Combine(f.Path,"yt-dlp.exe"),"changed");await Error("Changed unmanaged executable is rejected","ComponentIntegrity",async()=>{await f.Client.SearchAsync("normal",3,CancellationToken.None);});}
         using(Fixture f=new Fixture()){File.Delete(System.IO.Path.Combine(f.Path,"yt-dlp.exe"));await Error("Missing component gives a user-readable error","ComponentMissing",async()=>{await f.Client.SearchAsync("normal",3,CancellationToken.None);});}
+        using(Fixture f=new Fixture())
+        {
+            const string id="HHHHHHHHHHH";
+            string countFile=System.IO.Path.Combine(f.Path,"count-"+id+".txt");
+            var original=f.Client.ResolveAsync(Item(id),CancellationToken.None);
+            await Wait(()=>File.Exists(countFile),3000);
+            var queued=f.Client.ResolveAsync(Item(id),CancellationToken.None);
+            var descriptors=await Task.WhenAll(original,queued);
+            Check("Concurrent requests reuse the validated descriptor instead of launching a second worker",
+                File.ReadAllText(countFile)=="1"&&descriptors.All(value=>value.FormatId=="140")&&
+                !ReferenceEquals(descriptors[0].Headers,descriptors[1].Headers));
+        }
         using(Fixture f=new Fixture(1000)){Stopwatch clock=Stopwatch.StartNew();await Error("Timeout terminates its owned worker","TimedOut",async()=>{await f.Client.SearchAsync("stall",3,CancellationToken.None);});Check("Worker timeout finishes without an unbounded pipe wait",clock.ElapsedMilliseconds<5000);}
         using(Fixture f=new Fixture(10000))using(CancellationTokenSource token=new CancellationTokenSource())
         {
             Task pending=f.Client.SearchAsync("spawn-child",3,token.Token);string pidFile=System.IO.Path.Combine(f.Path,"child.pid");await Wait(()=>File.Exists(pidFile)&&File.ReadAllText(pidFile).Length>0,3000);int pid=Int32.Parse(File.ReadAllText(pidFile));token.Cancel();bool cancelled=false;try{await pending;}catch(OperationCanceledException){cancelled=true;}await Wait(()=>Gone(pid),3000);Check("Cancellation kills both owned worker and inherited descendant",cancelled&&Gone(pid));
+        }
+        using(Fixture f=new Fixture(10000))using(CancellationTokenSource token=new CancellationTokenSource())
+        {
+            Task search=f.Client.SearchAsync("spawn-child",3,token.Token);
+            await Wait(()=>File.Exists(System.IO.Path.Combine(f.Path,"child.pid")),3000);
+            var audio=f.Client.ResolveAsync(Item("AAAAAAAAAAA"),CancellationToken.None);
+            bool independent=await Task.WhenAny(audio,Task.Delay(3000))==audio && (await audio).FormatId=="140" && !search.IsCompleted;
+            token.Cancel();
+            try { await search; } catch (OperationCanceledException) { }
+            Check("A pending catalogue worker cannot hold up foreground audio resolution", independent);
         }
         using(Fixture f=new Fixture(10000))
         {

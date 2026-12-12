@@ -58,7 +58,8 @@ internal static class MusicVideoLiveAcceptance
         Directory.CreateDirectory(data);
         File.WriteAllText(Path.Combine(data, "settings.json"), Json.Serialize(new
         {
-            Language = language, MinimizeOnClose = false, Volume = 0, CacheDirectory = Path.Combine(evidence, "Cache")
+            Language = language, MinimizeOnClose = false, Volume = 0, CacheDirectory = Path.Combine(evidence, "Cache"),
+            Desktop = new { UseBuiltInYouTubePlayer = true, WarmHome = false }
         }));
         var track = new MusicItem { ProviderId = "youtube", SourceId = videoId,
             SourcePage = fromFavorite ? args[6] : "https://www.youtube.com/watch?v=" + videoId, Title = title,
@@ -83,6 +84,14 @@ internal static class MusicVideoLiveAcceptance
         using (var poll = new Timer { Interval = 100 })
         {
             form.ShowInTaskbar = false;
+            FieldInfo browserLauncher = typeof(MainForm).GetField("youTubeVideoBrowserLauncher", Instance);
+            if (browserLauncher != null)
+            {
+                browserLauncher.SetValue(form, (Action<ProcessStartInfo>)(request =>
+                {
+                    failure = "Built-in playback acceptance unexpectedly tried to launch the Windows browser.";
+                }));
+            }
             Stopwatch waited = new Stopwatch();
             Form dialog = null;
             bool checking = false, clicked = false;

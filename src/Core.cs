@@ -80,9 +80,11 @@ namespace YrtMusic
         private ChromeSession browser;
         private readonly HistoryStore history;
         private readonly MusicMemoryCache memoryCache = new MusicMemoryCache();
+        private readonly GequhaiSearchSnapshotCache searchSnapshots;
         private readonly TrackArtworkCatalog artworkCatalog = new TrackArtworkCatalog();
         private readonly GequhaiRequestPolicy gequhaiRequests = new GequhaiRequestPolicy();
-        private bool searchNavigationEstablished;
+        private bool gequhaiHttp11;
+        private bool refreshingGequhai;
         private volatile bool lastPreviewWasCached;
         public bool LastPreviewWasCached { get { return lastPreviewWasCached; } }
         private readonly object progressSync = new object();
@@ -102,7 +104,7 @@ namespace YrtMusic
         public TimeSpan GequhaiReportedCooldownRemaining { get { return gequhaiRequests.RemainingWait; } }
         public event Action<string> Log;
         public event Action<MusicItem> ItemChanged;
-        internal event Action TrackArtworkFound;
+        internal event Action<string> TrackArtworkFound;
 
         internal string GetTrackArtwork(MusicItem item)
         {
@@ -115,11 +117,12 @@ namespace YrtMusic
             if (valid == null) return;
             item.ArtworkUrl = valid;
             if (!artworkCatalog.Put(item, valid)) return;
-            Action changed = TrackArtworkFound;
+            Action<string> changed = TrackArtworkFound;
             if (changed == null) return;
-            foreach (Action observer in changed.GetInvocationList())
+            string identity = TrackArtworkSource.Identity(item);
+            foreach (Action<string> observer in changed.GetInvocationList())
             {
-                try { observer(); }
+                try { observer(identity); }
                 catch (Exception) { /* Optional artwork observers cannot interrupt playback. */ }
             }
         }
@@ -129,8 +132,10 @@ namespace YrtMusic
             dataDir = Path.GetFullPath(directory);
             Directory.CreateDirectory(dataDir);
             history = new HistoryStore(dataDir);
+            searchSnapshots = new GequhaiSearchSnapshotCache(dataDir);
         }
         private bool historyWarningShown;
+        internal string DownloadHistoryWarning { get { return history.LoadWarning; } }
         public List<DownloadRecord> GetDownloadHistory()
         {
             if (!historyWarningShown && !String.IsNullOrEmpty(history.LoadWarning)) { historyWarningShown = true; WriteLog(history.LoadWarning); }
@@ -153,8 +158,114 @@ namespace YrtMusic
             if (browser != null && browser.IsRunning) return;
             if (browser != null) browser.Dispose();
             browser = new ChromeSession();
-            await browser.StartAsync(Path.Combine(dataDir, "chrome-profile"), background, token).ConfigureAwait(false);
+            await browser.StartAsync(Path.Combine(dataDir, "chrome-profile"), background, gequhaiHttp11, token).ConfigureAwait(false);
+            if (refreshingGequhai) await browser.DisablePageCacheAsync(token).ConfigureAwait(false);
             WriteLog(background ? I18n.T("The background browser is ready.") : I18n.T("The verification browser is open."));
+        }
+
+        private Task NavigateGequhaiSearchAsync(string url, CancellationToken token)
+        {
+            return NavigateGequhaiWithRecoveryAsync(url, background, gequhaiHttp11,
+                async (http11, recoveredFrom, attemptToken) =>
+                {
+                    if (recoveredFrom != null)
+                    {
+                        await gequhaiRequests.WaitAsync(attemptToken).ConfigureAwait(false);
+                        WriteLog(I18n.T("Reconnecting to Gequhai after {0}.", recoveredFrom));
+                        if (http11 && !gequhaiHttp11)
+                        {
+                            WriteLog(I18n.T("Gequhai HTTP/2 failed. Retrying over HTTPS with HTTP/1.1."));
+                            browser.Dispose();
+                            browser = null;
+                            gequhaiHttp11 = true;
+                            await EnsureBrowserAsync(attemptToken).ConfigureAwait(false);
+                        }
+                    }
+                    await browser.NavigateAsync(url, attemptToken).ConfigureAwait(false);
+                }, token);
+        }
+
+        internal static async Task NavigateGequhaiWithRecoveryAsync(string url, bool background,
+            bool http11, Func<bool, string, CancellationToken, Task> attempt, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!background || !IsGequhaiHttpsSearchAddress(url))
+            {
+                await attempt(http11, null, token).ConfigureAwait(false);
+                return;
+            }
+            ChromeNavigationException last = null;
+            using (var deadline = CancellationTokenSource.CreateLinkedTokenSource(token))
+            {
+                deadline.CancelAfter(TimeSpan.FromSeconds(12));
+                try
+                {
+                    try
+                    {
+                        await attempt(http11, null, deadline.Token).ConfigureAwait(false);
+                        return;
+                    }
+                    catch (ChromeNavigationException error)
+                    {
+                        if (!IsGequhaiTransportInterruption(error.NetError)) throw;
+                        last = error;
+                    }
+                    // Retry only pre-response failures. After switching protocols, the second
+                    // HTTP/1.1 attempt uses the existing browser and lets Chromium reconnect.
+                    bool switchProtocol = CanRetryGequhaiOverHttp11(url, last.NetError, http11);
+                    int remaining = switchProtocol ? 2 : 1;
+                    http11 |= switchProtocol;
+                    for (int retry = 0; retry < remaining; retry++)
+                    {
+                        await Task.Delay(retry == 0 ? 200 : 600, deadline.Token).ConfigureAwait(false);
+                        try
+                        {
+                            await attempt(http11, last.NetError, deadline.Token).ConfigureAwait(false);
+                            return;
+                        }
+                        catch (ChromeNavigationException error)
+                        {
+                            if (!IsGequhaiTransportInterruption(error.NetError)) throw;
+                            last = error;
+                        }
+                    }
+                }
+                catch (OperationCanceledException error)
+                {
+                    token.ThrowIfCancellationRequested();
+                    if (!deadline.IsCancellationRequested) throw;
+                    throw new TimeoutException(I18n.T("Gequhai did not respond after reconnecting ({0}).",
+                        last == null ? "net::ERR_TIMED_OUT" : last.NetError), error);
+                }
+            }
+            token.ThrowIfCancellationRequested();
+            throw new InvalidOperationException(I18n.T("Gequhai did not respond after reconnecting ({0}).", last.NetError), last);
+        }
+
+        private void EndGequhaiSearch()
+        {
+            if (!gequhaiHttp11 && !refreshingGequhai) return;
+            gequhaiHttp11 = false;
+            refreshingGequhai = false;
+            if (browser != null) browser.Dispose();
+            browser = null;
+        }
+
+        internal static bool CanRetryGequhaiOverHttp11(string url, string netError, bool alreadyHttp11)
+        { return !alreadyHttp11 && netError == "net::ERR_HTTP2_PROTOCOL_ERROR" && IsGequhaiHttpsSearchAddress(url); }
+
+        private static bool IsGequhaiHttpsSearchAddress(string url)
+        {
+            Uri target;
+            return TrySiteUri(url, out target) && target.Scheme == Uri.UriSchemeHttps &&
+                (target.AbsolutePath == "/" || target.AbsolutePath.TrimEnd('/') == "/search");
+        }
+
+        private static bool IsGequhaiTransportInterruption(string netError)
+        {
+            return netError == "net::ERR_HTTP2_PROTOCOL_ERROR" || netError == "net::ERR_EMPTY_RESPONSE" ||
+                netError == "net::ERR_CONNECTION_CLOSED" || netError == "net::ERR_CONNECTION_RESET" ||
+                netError == "net::ERR_TIMED_OUT" || netError == "net::ERR_CONNECTION_TIMED_OUT";
         }
         public async Task SetBrowserVisibleAsync(bool visible, CancellationToken token)
         {
@@ -176,7 +287,10 @@ namespace YrtMusic
             }
             finally { operation.Release(); }
         }
-        public async Task<SearchResult> SearchAsync(string keyword, CancellationToken token)
+        public Task<SearchResult> SearchAsync(string keyword, CancellationToken token)
+        { return SearchAsync(keyword, null, false, token); }
+
+        internal async Task<SearchResult> SearchAsync(string keyword, bool? requestedBackground, bool refresh, CancellationToken token)
         {
             string query = CleanQuery(keyword);
             if (query.Length == 0) throw new ArgumentException(I18n.T("Enter a song title, artist, or part of a keyword."));
@@ -188,7 +302,7 @@ namespace YrtMusic
                 token.ThrowIfCancellationRequested();
                 if (disposed) throw new ObjectDisposedException("MusicService");
                 SearchResult cached;
-                if (memoryCache.TrySearch(query, out cached))
+                if (!refresh && memoryCache.TrySearch(query, out cached))
                 {
                     cached.Notice = I18n.T("Recent search results: {0} songs. Use Refresh results to check the website again.", cached.Items.Count);
                     SearchCollector.Publish(SearchProgressChanged, cached);
@@ -196,39 +310,28 @@ namespace YrtMusic
                 }
                 await operation.WaitAsync(token).ConfigureAwait(false);
                 entered = true;
-                if (memoryCache.TrySearch(query, out cached))
+                if (!refresh && memoryCache.TrySearch(query, out cached))
                 {
                     cached.Notice = I18n.T("Recent search results: {0} songs. Use Refresh results to check the website again.", cached.Items.Count);
                     SearchCollector.Publish(SearchProgressChanged, cached);
                     return cached;
                 }
+                if (refresh)
+                {
+                    // WebView2 may keep pooled connections to the old proxy route after Windows settings change.
+                    refreshingGequhai = true;
+                    memoryCache.InvalidateSearch(query);
+                }
+                if (refresh || requestedBackground.HasValue && background != requestedBackground.Value)
+                {
+                    if (browser != null) browser.Dispose();
+                    browser = null;
+                    if (requestedBackground.HasValue) background = requestedBackground.Value;
+                }
                 await gequhaiRequests.WaitAsync(token).ConfigureAwait(false);
                 SearchResult collected = await collector.CollectAsync(async ct =>
                 {
-                    return await ObserveSearchSourceAsync<SearchResult>(async sourceToken =>
-                    {
-                    await EnsureBrowserAsync(ct).ConfigureAwait(false);
-                    WriteLog(I18n.T("Searching: {0}", query));
-                    if (searchNavigationEstablished)
-                    {
-                        string target = Home + "search?s=" + Uri.EscapeDataString(query);
-                        await browser.NavigateAsync(target, ct).ConfigureAwait(false);
-                        var direct = await WaitPageAsync(s => ExpectedSearchPage(Text(s, "url"), target, query) && Flag(s, "hasResultTable") && String.Equals(CleanQuery(Text(s, "searchKey")), query, StringComparison.OrdinalIgnoreCase), 100, ct).ConfigureAwait(false);
-                        return ReadResults(direct, query);
-                    }
-                    if (!await CanReuseBrowserSearchHomeAsync(ct).ConfigureAwait(false))
-                    {
-                        await browser.NavigateAsync(Home, ct).ConfigureAwait(false);
-                        await WaitPageAsync(s => Text(s, "path") == "/" && Flag(s, "hasInput"), 60, ct).ConfigureAwait(false);
-                    }
-                    string script = "(()=>{const i=document.querySelector('#s-input,#s-input-line'),b=document.querySelector('#s-btn,#s-btn-line');if(!i||!b)return false;i.value=" + new JavaScriptSerializer().Serialize(query) + ";i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));b.click();return true;})()";
-                    object submitted = await browser.EvaluateAsync(script, ct).ConfigureAwait(false);
-                    if (!(submitted is bool) || !(bool)submitted) throw new InvalidOperationException(I18n.T("The website search controls have changed. Try again later."));
-                    var state = await WaitPageAsync(s => Text(s, "path").TrimEnd('/') == "/search" && String.Equals(CleanQuery(Text(s, "searchKey")), query, StringComparison.OrdinalIgnoreCase), 100, ct).ConfigureAwait(false);
-                    SearchResult result = ReadResults(state, query);
-                    searchNavigationEstablished = true;
-                    return result;
-                    }, ct).ConfigureAwait(false);
+                    return await ObserveSearchSourceAsync(sourceToken => ReadGequhaiFirstPageAsync(query, sourceToken), ct).ConfigureAwait(false);
                 }, async (url, ct) =>
                 {
                     return await ObserveSearchSourceAsync<SearchResult>(async sourceToken =>
@@ -238,11 +341,66 @@ namespace YrtMusic
                     }, ct).ConfigureAwait(false);
                 }, SearchProgressChanged, token).ConfigureAwait(false);
                 memoryCache.PutSearch(query, collected);
-                return collected;
+                searchSnapshots.Remember(query, collected);
+                return searchSnapshots.UseLastCompleteResult(query, collected);
             }
             catch (OperationCanceledException) { return collector.Partial(true, "", SearchProgressChanged); }
-            catch (Exception error) { gequhaiRequests.Observe(error); return collector.Partial(false, error.Message, SearchProgressChanged); }
-            finally { if (entered) operation.Release(); }
+            catch (Exception error)
+            {
+                gequhaiRequests.Observe(error);
+                SearchResult failure = collector.Partial(false, error.Message, SearchProgressChanged);
+                return entered ? searchSnapshots.UseLastCompleteResult(query, failure) : failure;
+            }
+            finally
+            {
+                if (entered)
+                {
+                    try { EndGequhaiSearch(); }
+                    finally { operation.Release(); }
+                }
+            }
+        }
+
+        private async Task<SearchResult> ReadGequhaiFirstPageAsync(string query, CancellationToken token)
+        {
+            await EnsureBrowserAsync(token).ConfigureAwait(false);
+            WriteLog(I18n.T("Searching: {0}", query));
+            string target = Home + "search?s=" + Uri.EscapeDataString(query);
+            if (background)
+            {
+                await NavigateGequhaiSearchAsync(target, token).ConfigureAwait(false);
+                try
+                {
+                    // A loaded document with the site's search form can still use that form if
+                    // the public results address has no readable table.
+                    var direct = await WaitPageAsync(s => GequhaiSearchPageReady(s, target, query), 8, token, true).ConfigureAwait(false);
+                    return ReadResults(direct, query);
+                }
+                catch (GequhaiSearchLayoutException) { }
+                await gequhaiRequests.WaitAsync(token).ConfigureAwait(false);
+            }
+            if (!await CanReuseBrowserSearchHomeAsync(token).ConfigureAwait(false))
+            {
+                await NavigateGequhaiSearchAsync(Home, token).ConfigureAwait(false);
+                await WaitPageAsync(s => IsGequhaiHttpsHome(Text(s, "url")) && Flag(s, "hasSearchForm"), 12, token).ConfigureAwait(false);
+            }
+            string script = "(()=>{const i=document.querySelector('#s-input,#s-input-line'),b=document.querySelector('#s-btn,#s-btn-line');if(!i||!b)return false;i.value=" + new JavaScriptSerializer().Serialize(query) + ";i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));b.click();return true;})()";
+            object submitted = await browser.EvaluateAsync(script, token).ConfigureAwait(false);
+            if (!(submitted is bool) || !(bool)submitted) throw new InvalidOperationException(I18n.T("The website search controls have changed. Try again later."));
+            var state = await WaitPageAsync(s => GequhaiSearchPageReady(s, target, query), 16, token).ConfigureAwait(false);
+            return ReadResults(state, query);
+        }
+
+        private static bool GequhaiSearchPageReady(Dictionary<string, object> state, string target, string query)
+        {
+            return ExpectedSearchPage(Text(state, "url"), target, query) && Flag(state, "hasResultTable") &&
+                String.Equals(CleanQuery(Text(state, "searchKey")), query, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool IsGequhaiHttpsHome(string url)
+        {
+            Uri address;
+            return TrySiteUri(url, out address) && address.Scheme == Uri.UriSchemeHttps && address.AbsolutePath == "/";
         }
         private async Task<T> ObserveSearchSourceAsync<T>(Func<CancellationToken, Task<T>> request, CancellationToken token)
         {
@@ -328,7 +486,7 @@ namespace YrtMusic
                 // A normally rendered page remains available if the site moves its table to JavaScript.
                 // HTTP restrictions and wrong-query redirects above never enter this fallback.
             }
-            await browser.NavigateAsync(url, token).ConfigureAwait(false);
+            await NavigateGequhaiSearchAsync(url, token).ConfigureAwait(false);
             return await WaitPageAsync(s => ExpectedSearchPage(Text(s, "url"), url, query) && String.Equals(CleanQuery(Text(s, "searchKey")), query, StringComparison.OrdinalIgnoreCase), 100, token).ConfigureAwait(false);
         }
         public async Task<SearchResult> LoadPageAsync(string url, CancellationToken token)
@@ -340,12 +498,16 @@ namespace YrtMusic
             {
                 await gequhaiRequests.WaitAsync(token).ConfigureAwait(false);
                 await EnsureBrowserAsync(token).ConfigureAwait(false);
-                await browser.NavigateAsync(url, token).ConfigureAwait(false);
+                await NavigateGequhaiSearchAsync(url, token).ConfigureAwait(false);
                 var state = await WaitPageAsync(s => SamePage(Text(s, "url"), url), 100, token).ConfigureAwait(false);
                 return ReadResults(state, Text(state, "searchKey"));
             }
             catch (Exception error) { gequhaiRequests.Observe(error); throw; }
-            finally { operation.Release(); }
+            finally
+            {
+                try { EndGequhaiSearch(); }
+                finally { operation.Release(); }
+            }
         }
         public async Task DownloadAsync(IList<MusicItem> items, string outputDirectory, CancellationToken token)
         {
@@ -501,26 +663,48 @@ namespace YrtMusic
                 }
             }
         }
-        private async Task<Dictionary<string, object>> WaitPageAsync(Func<Dictionary<string, object>, bool> ready, int seconds, CancellationToken token)
+        private sealed class GequhaiSearchLayoutException : Exception { }
+
+        private async Task<Dictionary<string, object>> WaitPageAsync(Func<Dictionary<string, object>, bool> ready, int seconds,
+            CancellationToken token, bool allowSearchFormFallback = false)
         {
-            DateTime deadline = DateTime.UtcNow.AddSeconds(seconds);
-            while (DateTime.UtcNow < deadline)
+            bool receivedSiteDocument = false;
+            using (var deadline = CancellationTokenSource.CreateLinkedTokenSource(token))
             {
-                token.ThrowIfCancellationRequested();
-                Dictionary<string, object> page = null;
-                try { page = AsDict(await browser.EvaluateAsync(PageSnapshot, token).ConfigureAwait(false)); }
-                catch (InvalidOperationException ex)
+                deadline.CancelAfter(TimeSpan.FromSeconds(seconds));
+                try
                 {
-                    if (!browser.IsRunning) throw new SiteAttentionException(I18n.T("The background browser has closed. Retry the search or download."));
-                    if (ex.Message.IndexOf("context", StringComparison.OrdinalIgnoreCase) < 0 && ex.Message.IndexOf("navigation", StringComparison.OrdinalIgnoreCase) < 0) throw;
+                    while (true)
+                    {
+                        deadline.Token.ThrowIfCancellationRequested();
+                        Dictionary<string, object> page = null;
+                        try { page = AsDict(await browser.EvaluateAsync(PageSnapshot, deadline.Token).ConfigureAwait(false)); }
+                        catch (InvalidOperationException ex)
+                        {
+                            if (!browser.IsRunning) throw new SiteAttentionException(I18n.T("The background browser has closed. Retry the search or download."));
+                            if (ex.Message.IndexOf("context", StringComparison.OrdinalIgnoreCase) < 0 && ex.Message.IndexOf("navigation", StringComparison.OrdinalIgnoreCase) < 0) throw;
+                        }
+                        if (page != null)
+                        {
+                            CheckPage(page);
+                            if (IsSearchDomReady(page))
+                            {
+                                if (ready(page)) return page;
+                                if (allowSearchFormFallback && IsSiteUrl(Text(page, "url")) && Flag(page, "hasSearchForm"))
+                                    receivedSiteDocument = true;
+                            }
+                        }
+                        await Task.Delay(150, deadline.Token).ConfigureAwait(false);
+                    }
                 }
-                if (page != null)
+                catch (OperationCanceledException)
                 {
-                    CheckPage(page);
-                    if ((Text(page, "ready") == "complete" || Flag(page, "domReady")) && ready(page)) return page;
+                    token.ThrowIfCancellationRequested();
+                    if (!deadline.IsCancellationRequested) throw;
                 }
-                await Task.Delay(150, token).ConfigureAwait(false);
             }
+            token.ThrowIfCancellationRequested();
+            if (receivedSiteDocument) throw new GequhaiSearchLayoutException();
             throw new SiteAttentionException(I18n.T("The website is not responding. Retry, or use Help > Open verification browser to check it before searching again."));
         }
         private async Task<string> WaitQualityAsync(CancellationToken token, string expectedSongId = null)
@@ -609,7 +793,7 @@ namespace YrtMusic
             item.State = state; item.Detail = detail;
             bool terminal = state == "Completed" || state == "Failed" || state == "Cancelled" || state == "Action required";
             if (state == "Completed") { item.ProgressPercent = 100; item.ProgressText = "100%"; }
-            else if (state != "Downloading") item.ProgressText = I18n.T(state);
+            else if (state != "Downloading") { item.ProgressPercent = null; item.ProgressText = I18n.T(state); }
             var handler = ItemChanged; if (handler != null) handler(item);
             EmitStage(item, state);
             if (terminal)
@@ -630,9 +814,12 @@ namespace YrtMusic
             MusicProgress update;
             lock (progressSync)
             {
-                if (token.IsCancellationRequested || !Object.ReferenceEquals(progressItem, item)) return;
+                if (token.IsCancellationRequested || !Object.ReferenceEquals(progressItem, item) || item.State != "Downloading") return;
+                received = Math.Max(0, received); total = Math.Max(0, total);
                 DateTime now = DateTime.UtcNow;
-                if ((now - progressSent).TotalMilliseconds < 120 && received != total) return;
+                if (received == 0) progressStarted = now;
+                if (received > 0 && item.ReceivedBytes > 0 && received != total &&
+                    (now - progressSent).TotalMilliseconds < 120) return;
                 progressSent = now;
                 item.ReceivedBytes = received; item.TotalBytes = total;
                 item.BytesPerSecond = received / Math.Max(0.001, (now - progressStarted).TotalSeconds);

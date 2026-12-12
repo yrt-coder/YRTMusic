@@ -1,0 +1,2686 @@
+{
+  "schemaVersion": 1,
+  "editor": "YRT-GPT",
+  "applicationVersion": "1.4.0",
+  "applicationSha256": "24E30E46EDDBF3FBD74CB6F2A4F2E3248691310044CB29569B9A07CA5DD7EC2F",
+  "currentProductionInputCount": 152,
+  "currentProductionInputs": [
+    {
+      "path": "assets/app.ico",
+      "length": 44345,
+      "sha256": "82BA1C0630E7CFC4FBE847B5CCE74584D47A6FA7F16D3C05C4C250F505C63ACD"
+    },
+    {
+      "path": "assets/ChangeLog.json",
+      "length": 11236,
+      "sha256": "3607EDBBDA3C24FF91237BC792D51E57A93ACB56F19210582AA1351D62A4EEF1"
+    },
+    {
+      "path": "assets/GenerateIcon.ps1",
+      "length": 3092,
+      "sha256": "86BB2CE0E361C6919E73270797F12F377970D78348720B11FFF7BF2C2F6141F9"
+    },
+    {
+      "path": "assets/logo-128.png",
+      "length": 7365,
+      "sha256": "9EA4A7B9E0D386686D701550FFA4545DAEFBEC0032785267B2375049A194476F"
+    },
+    {
+      "path": "assets/logo-16.png",
+      "length": 972,
+      "sha256": "C284B5D8DD54B392E98BACC34D2593FAC305688150E17DA822F961C6D03A5099"
+    },
+    {
+      "path": "assets/logo-20.png",
+      "length": 1265,
+      "sha256": "6CBCB639C2ADC75DBFF09E7F5F438B27F143BE477390D6098124456226699ED0"
+    },
+    {
+      "path": "assets/logo-24.png",
+      "length": 1527,
+      "sha256": "50715BCE1693000C94C8E87E6485E5380F0091F8549A84D8899FF13570FDF327"
+    },
+    {
+      "path": "assets/logo-256.png",
+      "length": 16156,
+      "sha256": "0F0A8BDE17F0AFCA0D652EA03407A16D585058BC79D27469231BB2E37F080F34"
+    },
+    {
+      "path": "assets/logo-32.png",
+      "length": 1982,
+      "sha256": "F7319BE85FF4064A94038AF5C23DCFC83226CBF8AF37CC51B4E819447ED3F396"
+    },
+    {
+      "path": "assets/logo-40.png",
+      "length": 2529,
+      "sha256": "22E39F4231BA05A815CC7233B045154F5FA04C9B8B0E6ED72F381EFDFA1926F9"
+    },
+    {
+      "path": "assets/logo-48.png",
+      "length": 2921,
+      "sha256": "C3725BEFA33580B44C162330DEAC12EF39967FCA06F5853AFD0416B0DA433A18"
+    },
+    {
+      "path": "assets/logo-64.png",
+      "length": 3811,
+      "sha256": "1A43A65BA569AF1CE992D16CA82C0DEF17676430C57B457C157805A1AA975774"
+    },
+    {
+      "path": "assets/logo-96.png",
+      "length": 5651,
+      "sha256": "DE906B5DBE765874573881A766026BFBDAF6379B1903EA0B5E3E69F921A7F9EF"
+    },
+    {
+      "path": "assets/logo.png",
+      "length": 16156,
+      "sha256": "0F0A8BDE17F0AFCA0D652EA03407A16D585058BC79D27469231BB2E37F080F34"
+    },
+    {
+      "path": "assets/logo.svg",
+      "length": 1017,
+      "sha256": "14C4368C61DCF90B02D1B7A460F14B22D87FC6FF3746352C241BC73349AE983E"
+    },
+    {
+      "path": "assets/OriginalDesign.txt",
+      "length": 464,
+      "sha256": "0DA80D1AA3EFF1A3E732C43A379704A7898238473A45AAB0DD3962AE0DF1A1F4"
+    },
+    {
+      "path": "assets/recycle.svg",
+      "length": 645,
+      "sha256": "0241BF584BC3D46777308E15967A5A56679A910884BC8D9C9639A4BD2FC99116"
+    },
+    {
+      "path": "assets/repeat-off.svg",
+      "length": 749,
+      "sha256": "CB6350818E3E4EC33585D388A7F12FCAEE6972A031912E45C09F3820E0058BAF"
+    },
+    {
+      "path": "assets/repeat-on.svg",
+      "length": 708,
+      "sha256": "204197A54CDC3585C0688C7169DB7C644F625D9F1EF38FBD428D00C14AC79F44"
+    },
+    {
+      "path": "build.ps1",
+      "length": 3544,
+      "sha256": "14112D2275EB68E88B8CDAEDB99329D8A0FB4220D1FC062545310370EFA725A1"
+    },
+    {
+      "path": "src/App.Artwork.cs",
+      "length": 44983,
+      "sha256": "928D1171E3818D381D0690ABDADA7F142139D5F161A6E05C670F23A2899BD95E"
+    },
+    {
+      "path": "src/App.ArtworkFallback.cs",
+      "length": 3656,
+      "sha256": "DC7BA979BB52051E40F5364E65F5512394CD0928F9194C37CA91F20A4DD07B21"
+    },
+    {
+      "path": "src/App.Cache.cs",
+      "length": 29889,
+      "sha256": "80D54251689987423FE110A30130A72DB99B706F7AB025B7E5397018236B65DE"
+    },
+    {
+      "path": "src/App.CacheSettings.cs",
+      "length": 7414,
+      "sha256": "8A3175B2FF8F59114745E3AB9E7ACD290411639CA23AF46BB779A553E088BAE4"
+    },
+    {
+      "path": "src/app.config",
+      "length": 329,
+      "sha256": "2EA4C99E3C0A2F7FA50D84DD67D47EE165FC3243A0E526B83724D9B29106442A"
+    },
+    {
+      "path": "src/App.cs",
+      "length": 118697,
+      "sha256": "8C888C7797698962AA6747EA10BB536F8DB770EDA70B6109F38465EE9DF752D5"
+    },
+    {
+      "path": "src/App.DesktopLyrics.cs",
+      "length": 14643,
+      "sha256": "E10F8AE8BEC807526AD0357DD9EDA3739DD6176A00FDE1AFEC3AEE6762852950"
+    },
+    {
+      "path": "src/App.DesktopSettings.cs",
+      "length": 8977,
+      "sha256": "E1E769B4C099A1CBEDEED7DB22D82B8765A085463C7A7300F629A805E8F7067F"
+    },
+    {
+      "path": "src/App.Diagnostics.cs",
+      "length": 9465,
+      "sha256": "0AADB32F55914464BA5B0DAAEC45953C64835E7E4E6437764C6F3A5790FDA503"
+    },
+    {
+      "path": "src/App.DownloadCache.cs",
+      "length": 6445,
+      "sha256": "966B306C78A18929B10471EBA9CE24726ECCDBDD4E755D8801751ECBEA07BA6C"
+    },
+    {
+      "path": "src/App.DownloadedVideo.Document.cs",
+      "length": 3538,
+      "sha256": "BCBB728D9F26F800DF5317D98FA2DF995F54D4F2DA59BB722FEDADF2649DA590"
+    },
+    {
+      "path": "src/App.DownloadExportSettings.cs",
+      "length": 2112,
+      "sha256": "A7389DE6CCBD928A1E77D76AA6333326E4226A71DDD3FB1B118C06877D84DB77"
+    },
+    {
+      "path": "src/App.DownloadFolder.cs",
+      "length": 4835,
+      "sha256": "8D511251918B691D746651CDC7020E92FB33FF9FC2DF09219027B816682B4AA3"
+    },
+    {
+      "path": "src/App.ExpandedSettings.cs",
+      "length": 17394,
+      "sha256": "65904643172B4F78DAD169F91A0F0321E77BAB4CAE4FC77B36E6571B1E6BFAB5"
+    },
+    {
+      "path": "src/App.ExperimentalLyrics.cs",
+      "length": 5789,
+      "sha256": "DCE10010DE87B29961FECEE3FB8AB62535E8E26F34226D1AE1038232583EEA5C"
+    },
+    {
+      "path": "src/App.ExtendedPreload.cs",
+      "length": 7962,
+      "sha256": "0DACD7ADDCDBF9E94B66B04730C01C7E90E2CDB58F8E9C32407E566BE25BAEB6"
+    },
+    {
+      "path": "src/App.GequhaiAudition.cs",
+      "length": 5441,
+      "sha256": "DFB59C29CD7B58FD48E14ACFA2377A88EAA1D73A8BC7E7F53987E0A160073321"
+    },
+    {
+      "path": "src/App.Home.cs",
+      "length": 7997,
+      "sha256": "6377A5C6542B7BB447FA344D8FC03BE1C41129AF0CE181C0697201D0CA50FA98"
+    },
+    {
+      "path": "src/App.Library.cs",
+      "length": 29976,
+      "sha256": "2B656F2DE11035988CC9A4F232C30F1CCBC8A005A589CD68C9C667D7D98838E8"
+    },
+    {
+      "path": "src/App.LocalLibraryLayout.cs",
+      "length": 21625,
+      "sha256": "530F962EB09213CAEEAF04391794633C6D8C4093254B50F0E554BFEA207631EB"
+    },
+    {
+      "path": "src/App.LocalMediaDetails.cs",
+      "length": 18201,
+      "sha256": "585D1DB2A407F25683FE9F6F7A5BDAA18F5E8534E3576D96CF43E283AED55B8B"
+    },
+    {
+      "path": "src/App.LyricsColorMotion.cs",
+      "length": 11458,
+      "sha256": "48F71FDE0F95065156D62ABD16ED635AF55F7EC0EE34809A8AC8D3D62F7F3F90"
+    },
+    {
+      "path": "src/App.LyricsCoverMotion.cs",
+      "length": 19507,
+      "sha256": "F58345414064A17BEEB6FC506EBCFAC68A7C8271BED0769E021014F14F61C457"
+    },
+    {
+      "path": "src/App.LyricsDisplay.cs",
+      "length": 74522,
+      "sha256": "11609D17BEF2027912867C64DB45CB2C686AC25BE69B09BD38E8C47AE02950D0"
+    },
+    {
+      "path": "src/App.LyricsDownload.cs",
+      "length": 5424,
+      "sha256": "C52FE4FC545B2DDE7EECE4BA62C7A0823DAEC836353FBA848853FC076BFF118E"
+    },
+    {
+      "path": "src/app.manifest",
+      "length": 556,
+      "sha256": "BE1A137E5DFDB1FCC210B92DB9CC7EF127174F8D79E63EEE174325704BD23C67"
+    },
+    {
+      "path": "src/App.Mp3Settings.cs",
+      "length": 5871,
+      "sha256": "379F80FAE0FBB174C081BC59A5F3A6270B04C747296B6C3676D5A993E30928A2"
+    },
+    {
+      "path": "src/App.PlayerLayout.cs",
+      "length": 47189,
+      "sha256": "9F8FD9906766585AAE733098471FD81810562DABE0C5B7028EACD0F2DB115DD8"
+    },
+    {
+      "path": "src/App.Playlists.cs",
+      "length": 24366,
+      "sha256": "CF9CA275D31F8E42C2EE4923E530DF5CB76ED85728F687E0EF11971ADCCA3C05"
+    },
+    {
+      "path": "src/App.PlayQueue.cs",
+      "length": 25239,
+      "sha256": "F2640EBCF0240925924ACF045C2DC52A46CCE3CC785B9F68C3E0867CF4300508"
+    },
+    {
+      "path": "src/App.Sequential.cs",
+      "length": 17493,
+      "sha256": "49D0852867CEB880CCFDD0BD9C04971173039DA1E78AE3674D64D1031AE946EC"
+    },
+    {
+      "path": "src/App.SettingsPage.cs",
+      "length": 40804,
+      "sha256": "1531CD4373307008E48BEBA050D89B36568BF013A34ADBEC3024E5A2648C4FA9"
+    },
+    {
+      "path": "src/App.ShortcutSettings.cs",
+      "length": 9342,
+      "sha256": "D8DFFF879123ECFE5494956C262C2DAEE371D5A638066402BC7793D35CDB8833"
+    },
+    {
+      "path": "src/App.TaskbarPlayback.cs",
+      "length": 12391,
+      "sha256": "B66D4E38894855D9F83D7B4DF3598082FC8AD4A5C59ED0596DADF2E9E43A9D9B"
+    },
+    {
+      "path": "src/App.Tray.cs",
+      "length": 10549,
+      "sha256": "98A807702144490525E7332BAB6D5AFF65AFCA4B2CD1CEF042203C4634E1DCF6"
+    },
+    {
+      "path": "src/App.Updates.cs",
+      "length": 10986,
+      "sha256": "9F1636E68BEA1F9AF2AF0986E6AB1E05DA576B9C6D8854EC2E9A07ED4F23A0DB"
+    },
+    {
+      "path": "src/App.VideoDownloads.cs",
+      "length": 1921,
+      "sha256": "7F85A714DADCF37047B792471D1853FA0C9F73693FAA9E690A3E1A2CF28A87E9"
+    },
+    {
+      "path": "src/App.VideoLibrary.cs",
+      "length": 15571,
+      "sha256": "3DFAA4D2B6FDDB8B6556CA8DDCF1E04B10AB33316646AC9C38EC20CAB4F7B465"
+    },
+    {
+      "path": "src/App.VideoPosters.cs",
+      "length": 5480,
+      "sha256": "6919D1ACF6A34C6F75381E2854107E0254E54064AEB3A2763B7301C539FF1D7B"
+    },
+    {
+      "path": "src/App.VolumePopup.cs",
+      "length": 5456,
+      "sha256": "7058EE177C755FAB2F08E3FE80F44C70DEFFB2E43732EF6FCC1064D54E136543"
+    },
+    {
+      "path": "src/App.WorkspaceHistory.cs",
+      "length": 6022,
+      "sha256": "0B19BDA9C9F50EE63E668FBE41D7FB3E6C27FA7710080CCAF453C8B72E380318"
+    },
+    {
+      "path": "src/App.YouTube.cs",
+      "length": 4973,
+      "sha256": "A1FE1A4D35A1F50E4BF9B2BA0453DE4AF2D7D911EB7ACB61F63F5AA2F376690F"
+    },
+    {
+      "path": "src/App.YouTubePlayback.cs",
+      "length": 10870,
+      "sha256": "B26AA1D8A5AA2DC0AA56E97F97F50CB0008F7BF0C6AE4763646109A07007E260"
+    },
+    {
+      "path": "src/App.YouTubeVideo.cs",
+      "length": 20276,
+      "sha256": "146CCD55E9EF7466B875AE732900F42FA33B64B8C14661675680AEEAC3E0F462"
+    },
+    {
+      "path": "src/App.YouTubeVideo.Document.cs",
+      "length": 4079,
+      "sha256": "1C756A02C0919E325A213427FC92EF6F0624AFC63ED66AFBA63324D8AE848112"
+    },
+    {
+      "path": "src/ArchitectureConfig.cs",
+      "length": 1359,
+      "sha256": "898584548CD6D4E401CBCA0574721508C367D08EF53B4A35396FF4B855F144C8"
+    },
+    {
+      "path": "src/ArtworkLoaderProcess.cs",
+      "length": 6432,
+      "sha256": "18A4430B5169227C12D42E04B1D8FDA01E7A17EF25EFA67886F7AAF0A67E5727"
+    },
+    {
+      "path": "src/AudioCacheIdentity.cs",
+      "length": 7216,
+      "sha256": "A4DAA32D1555506237EDE633EADD082EFE801A77AE48F02D7789484FAB0400AD"
+    },
+    {
+      "path": "src/AudioCacheStore.cs",
+      "length": 45888,
+      "sha256": "5CC75F896C887ABFEEDE9FA6C5AE6A13BF60760491E8876A3F8BDE34D04A31DC"
+    },
+    {
+      "path": "src/AudioConversionService.cs",
+      "length": 24056,
+      "sha256": "C4C458CD666F1C2AA1ABFDC94E126EC9B379361E6E10824FB2876ACA78C0C87C"
+    },
+    {
+      "path": "src/AudioFormat.cs",
+      "length": 3394,
+      "sha256": "A112DDD53BA035F8B89551E9DA4C57619BB9E0F0B816E1E3DDF23A39139578BB"
+    },
+    {
+      "path": "src/AudioIntegrityVerifier.cs",
+      "length": 20822,
+      "sha256": "EA28643E8F9BD1375D3BFBA2E8CC3E70ECFAA0370F2CE41AA786D56DFFA30D18"
+    },
+    {
+      "path": "src/AudioMetadata.cs",
+      "length": 20575,
+      "sha256": "76087DA3B45E71F8293F191ACDBE02B7EF289EAA3AB6F2528E935420D31CBE5E"
+    },
+    {
+      "path": "src/AudioMetadataMp4.cs",
+      "length": 10706,
+      "sha256": "D90A59702B71E91EB52F3F90FF2F2834BB711F857E187E10A26E3A3E0A8BA0D9"
+    },
+    {
+      "path": "src/AudioSources.cs",
+      "length": 43290,
+      "sha256": "D01C97E4C4156236DEC8BC7E7A8807F88F02ADC722EF8F235E5E8B8B7034DC7C"
+    },
+    {
+      "path": "src/CacheKeyVault.cs",
+      "length": 4553,
+      "sha256": "017F4686A665491D988A4157839FCF3FB548B09046FC8EA1DD0FEABDA7CABC61"
+    },
+    {
+      "path": "src/CachePlaybackServer.cs",
+      "length": 26820,
+      "sha256": "C2439C8C202E70BC1F6E307D2BD80B04CDB2D5BDDEC760D458C97D72EE076FCB"
+    },
+    {
+      "path": "src/CachePrefetchCoordinator.cs",
+      "length": 29531,
+      "sha256": "431AE46B254B5DF4DCA8EA7278D8732024083DC7E7EA2970820D96E822266775"
+    },
+    {
+      "path": "src/CacheRelocation.cs",
+      "length": 10575,
+      "sha256": "FD8DFFB6436FCECE3108FC1C59004ECE383B08869332161610F1DA82D3971724"
+    },
+    {
+      "path": "src/CacheSettingsForm.cs",
+      "length": 14857,
+      "sha256": "76A36A3A217A17239D11567425B14B462547E61081C225DBB161A2E5DF74E994"
+    },
+    {
+      "path": "src/ChromeSession.cs",
+      "length": 49589,
+      "sha256": "B1B1058ABB579A72BB55F445811751CB4BA3D5504C0DB103EAC97C2DA1A231C3"
+    },
+    {
+      "path": "src/Core.cs",
+      "length": 48726,
+      "sha256": "6B3C22B802C76A7CFFC974B72829499DFD2391586DF55544A0F70FC8B8CBFB8C"
+    },
+    {
+      "path": "src/Core.DownloadCompanions.cs",
+      "length": 2955,
+      "sha256": "56F2AC4F61C4B7017DFEDB56BF80F9A989029913591923173EA26484A886D7E0"
+    },
+    {
+      "path": "src/Core.Downloads.cs",
+      "length": 3920,
+      "sha256": "DF77894064BD5D8BED1FAE809F79241FB7A4C601298A32779E4296D100E6031B"
+    },
+    {
+      "path": "src/Core.GequhaiArtwork.cs",
+      "length": 6765,
+      "sha256": "ED26FF5F8D4C80EF933D733F4037278BE157122A568BA300ADD239E65474E288"
+    },
+    {
+      "path": "src/Core.GequhaiPlayer.cs",
+      "length": 10797,
+      "sha256": "1C7C3B6924B999ECA9A3600437E4046CE8600B2A440A08C01BA27D3117FCD5B9"
+    },
+    {
+      "path": "src/Core.YouTube.cs",
+      "length": 3790,
+      "sha256": "1EE309345A554241FD918CCD5514FC546FD1B9D0370D6F09DF25507680235D8B"
+    },
+    {
+      "path": "src/Core.YouTubeVideoDownloads.cs",
+      "length": 4639,
+      "sha256": "7287BB5849C13B40213C5537EF9384387FA5B3A877C4205CA3437DBEE9B22874"
+    },
+    {
+      "path": "src/CoreTexts.cs",
+      "length": 23938,
+      "sha256": "CE40A83BA800B280D01E20798D4673C56CD8D1048CE16200A9EB5D126644C6B6"
+    },
+    {
+      "path": "src/DiagnosticJournal.cs",
+      "length": 8588,
+      "sha256": "F66C6A7CB847BE45E78A29052FFAA9246E18C20715647AF7971272CED52D1A91"
+    },
+    {
+      "path": "src/DirectAudioDownload.cs",
+      "length": 9128,
+      "sha256": "9C148C1C447DD559EB1830B36FF6D55F1FE61FDEFC9F98E88592DEA8F72EC0E7"
+    },
+    {
+      "path": "src/DownloadedVideoStore.cs",
+      "length": 4339,
+      "sha256": "49A30AF5FA4070D7CF0D26B0D4D9EE4158E0C626CDDF63E54695EBBB711A3D3C"
+    },
+    {
+      "path": "src/DownloadFileOptions.cs",
+      "length": 4064,
+      "sha256": "1A87BB797C453EBE7CB3CA0FD378C84F01EE8A7D2FE5EB17E37C01114762006B"
+    },
+    {
+      "path": "src/EncryptedAudioFile.cs",
+      "length": 23110,
+      "sha256": "2274C337D651225719BB0A15EF385AF4F3C056774073B51A45ADEB21741999B5"
+    },
+    {
+      "path": "src/ExpandedSettingsTexts.cs",
+      "length": 13081,
+      "sha256": "112D0FCBE8DB8E2CA50955B49E1C78E709374E3E5EB86EC206173A0017C88AB7"
+    },
+    {
+      "path": "src/ExperimentalLyrics.cs",
+      "length": 16013,
+      "sha256": "B8C9A62DC26C41FA911F8AD6AA31244E563134B34F948BDC388F83063A1546D9"
+    },
+    {
+      "path": "src/ExperimentalLyrics.Gequhai.cs",
+      "length": 10395,
+      "sha256": "EA0541D69EF71B2714576024E7FA0B0CDBCF957F11E7F98D0BA4BFA0A514CE44"
+    },
+    {
+      "path": "src/ExperimentalLyricsCache.cs",
+      "length": 10152,
+      "sha256": "049EC52373C73DC717B4FB4EF19F588B0D44D2C96F11110AE5E20BD931CBBCEA"
+    },
+    {
+      "path": "src/GequhaiHome.cs",
+      "length": 16435,
+      "sha256": "23D0D8C63CC9DA618549B1A5D4ED45B36C26A868E8D3B6121AACB8CFDFB3EE13"
+    },
+    {
+      "path": "src/GequhaiPlayerScripts.cs",
+      "length": 6641,
+      "sha256": "8E8308A2F3DDB67CC690B61CE364ACB682F2BD77CB49690FBE0B71B68F669EAE"
+    },
+    {
+      "path": "src/GequhaiRequestPolicy.cs",
+      "length": 6966,
+      "sha256": "C660F8D24EF69A14BA92E73FBFA73119B58BA37DDCFC6E2C1DFC209A3697D02A"
+    },
+    {
+      "path": "src/HistoryForm.cs",
+      "length": 17467,
+      "sha256": "70B7CC9F06A1B3502B85A3BE78386F178871378D72759677F127F8657CE92CE8"
+    },
+    {
+      "path": "src/HistoryStore.cs",
+      "length": 6214,
+      "sha256": "6D9DF744CAFDA739197F3A5ABEA48F1225854368575716626D7A021A691E05B2"
+    },
+    {
+      "path": "src/HomeSnapshotCache.cs",
+      "length": 6063,
+      "sha256": "DDD1DAC333E90552B0963023AF53D88EE593EB8CE50B8976B1720FBAA8107432"
+    },
+    {
+      "path": "src/HomeWorkspaceView.cs",
+      "length": 32298,
+      "sha256": "58A7D8B9603AB5F9F3A81A58AA4DF7CA0DB7CFD3ABC8FD4F0D0278758A176DD5"
+    },
+    {
+      "path": "src/I18n.cs",
+      "length": 30760,
+      "sha256": "AB6A6ABA0E2152718FBAC60132FD813C39A7B6A8B01EAB22C759A531E9085873"
+    },
+    {
+      "path": "src/LibraryArtwork.cs",
+      "length": 8463,
+      "sha256": "1B99FD08991A42FCDBEF417D44F6BB649AD7DA6E29A1192061423D3841F41962"
+    },
+    {
+      "path": "src/LibraryModels.cs",
+      "length": 3485,
+      "sha256": "ABD38BD983254327904D2AA1350F8E4161BCD80167302225B5632443C1B575A0"
+    },
+    {
+      "path": "src/LibraryStore.cs",
+      "length": 36025,
+      "sha256": "773CDA63733A7A886A3EA6259DD9705E0E8D371FBDCB227E596BE6FFC4DCAE28"
+    },
+    {
+      "path": "src/LyricsFile.cs",
+      "length": 3922,
+      "sha256": "F415AD32FB85B726388A73586AB225FF2DF88D2FA1576E7E48A9A663BF2C13A4"
+    },
+    {
+      "path": "src/LyricsTimeline.cs",
+      "length": 9760,
+      "sha256": "C9B45F5AD7B31CBE2B1A4D0A2AB88BA75C63F116C7AC7171E5914A7DA0A7562E"
+    },
+    {
+      "path": "src/Mp3EncodingOptions.cs",
+      "length": 2939,
+      "sha256": "F03D938314587AEB7529BEE80F4D093CB7E6F014A50766C3EDB6B6BBDC583EC3"
+    },
+    {
+      "path": "src/MusicMemoryCache.cs",
+      "length": 4210,
+      "sha256": "1ABC5115FC2CAFE608FAFDF8EAF57CB03D5BD4C1B98085E79BAD4AB4158261DE"
+    },
+    {
+      "path": "src/OnlinePlayer.cs",
+      "length": 28716,
+      "sha256": "AFF041BCDCA40FDB02CA237F493E95478669110B6B44AA4758CE804B418525D5"
+    },
+    {
+      "path": "src/PlaybackController.cs",
+      "length": 10472,
+      "sha256": "581C8FBFD63E3E18F01D8CE695B1C7A7EB413BB23FC3968A4F03CC2E40EFB0A1"
+    },
+    {
+      "path": "src/PlaybackQueueStore.cs",
+      "length": 5478,
+      "sha256": "19069FB38C18B1803E9F137CDA0C281258D294B1E991F0063FBF911A5CE3CFBE"
+    },
+    {
+      "path": "src/PlayerControls.cs",
+      "length": 24040,
+      "sha256": "29C572653F7A19EFDB66F0C64CAE804BA57511D66CC58A37E4068B985A361777"
+    },
+    {
+      "path": "src/PlayerDetailCover.cs",
+      "length": 1975,
+      "sha256": "D742DC8846FCFE794A0F637896A7E2B6626CAF9D68DD92997BD5729BF5D4D30B"
+    },
+    {
+      "path": "src/PlaylistStore.cs",
+      "length": 11850,
+      "sha256": "52F05FB4CAB1A45B08866EDE4FFB7B8D7AE8C8F940E188BA7460F7EF85EC180A"
+    },
+    {
+      "path": "src/ProgressiveAudioSession.cs",
+      "length": 20533,
+      "sha256": "80239CF4F4142D0999E4C345FA8A02F5D2C0F6797F096D511F086B3DC1B12C7F"
+    },
+    {
+      "path": "src/QueueTexts.cs",
+      "length": 1694,
+      "sha256": "DAD923188CCF289112E4AB7DD4077EC954A2500E0FD4332BF6270053865E9ED3"
+    },
+    {
+      "path": "src/ReleaseHistory.cs",
+      "length": 5522,
+      "sha256": "ADFA7B481754BB7D7C1F8228C0BEFED4B7886C1CD3E4134964F8276052CADD23"
+    },
+    {
+      "path": "src/RepeatButton.cs",
+      "length": 6599,
+      "sha256": "435DB1D8D8CE0CC70DFE368A85341D9BEF9257A9252B4790D2477726A80B06EE"
+    },
+    {
+      "path": "src/RoundedInputs.cs",
+      "length": 17464,
+      "sha256": "43D3EE699EE9C148A67294CA73C21790E7FA4C879A2575D4980B7D58F265B18D"
+    },
+    {
+      "path": "src/SearchCollector.cs",
+      "length": 9857,
+      "sha256": "7EA7A1B7932227D1C7C4A8D040CA5A4967D6870815F05BD3278DAA47F29164D3"
+    },
+    {
+      "path": "src/SearchHtmlReader.cs",
+      "length": 2386,
+      "sha256": "0B60822EB3D180ED9AD31D4FFE71646FE12258D48818BCF5C85ED379834913FE"
+    },
+    {
+      "path": "src/SettingsScrollPanel.cs",
+      "length": 16008,
+      "sha256": "DD34B4D433BABFCB49AB9B4D913178760E6CE276BB4F474D416DA6539D5B6B98"
+    },
+    {
+      "path": "src/SmoothResultsGrid.cs",
+      "length": 8204,
+      "sha256": "72A76C0296744E914B71B44FD00377A29C2011E6F8F9A529EF1C6AD625F255A0"
+    },
+    {
+      "path": "src/SongTools.cs",
+      "length": 20578,
+      "sha256": "124AFBE08F9D286F525C90A2E23BD1B69025E62ABC6C930E427EE6497AD21D45"
+    },
+    {
+      "path": "src/Theme.cs",
+      "length": 26396,
+      "sha256": "24E2F6B315F86B7E9D6A051DBDE4490CEC2DBB1F94977B77944588F0AEBD35E8"
+    },
+    {
+      "path": "src/TrackArtworkImage.cs",
+      "length": 8877,
+      "sha256": "6227342F6E55F69DD5EFDEA9EE83F79812B05B01C25CBBD9F5A8B50B6BB04931"
+    },
+    {
+      "path": "src/TrackArtworkSource.cs",
+      "length": 5650,
+      "sha256": "D694CF4E80529BA41B1A6C16705BC0C2DDB30495FC358097D720AD3AD2E98047"
+    },
+    {
+      "path": "src/TrayPlaybackControls.cs",
+      "length": 15770,
+      "sha256": "0D3DC69DC35D2E52D8CB9E05954198ABF04DD2BDCE3EBB42E477AE04B9ADAA85"
+    },
+    {
+      "path": "src/UpdateClient.cs",
+      "length": 19150,
+      "sha256": "DA4ADACD2DC9D5464A30026AC8AE65EC7FF7A455B258C33C41FF5BFBB87B7FAD"
+    },
+    {
+      "path": "src/V134Texts.cs",
+      "length": 2881,
+      "sha256": "EFB7FBCDAC491556F80C2E54E1DFD44CA156CC0FA9B8383F6C568C95F2A0D171"
+    },
+    {
+      "path": "src/V1351Texts.cs",
+      "length": 4359,
+      "sha256": "AF36F17941940594A5F330BB1A0703F832CB5D9F3E7CBA96E9B35B8C86C47B57"
+    },
+    {
+      "path": "src/V1352Texts.cs",
+      "length": 1115,
+      "sha256": "14D80B71EFB1DE7ABB35005884203D2B95D8261829D150DEA81D3BB0F7E5248E"
+    },
+    {
+      "path": "src/V135Texts.cs",
+      "length": 3901,
+      "sha256": "05313A3D728A43F0BAAC25F3E1D1D6CE37D680A61F6ABC1F00D3501BB7D83285"
+    },
+    {
+      "path": "src/V140Texts.cs",
+      "length": 7700,
+      "sha256": "B4A7C7C8F09F640A047A9663310D471BAB277BCBEF989F523AABE584A065869C"
+    },
+    {
+      "path": "src/WebAudioDependencies.cs",
+      "length": 5158,
+      "sha256": "B1F72DC0652ADB04C1AADC1DD211D5C5A4790B9024D11F28BB844905B323B68C"
+    },
+    {
+      "path": "src/WebAudioEngine.cs",
+      "length": 26757,
+      "sha256": "D5A79F9FDBCEF8C1B668EA31F01BC7D6B006CAA47E69C260E1C4A5E76FE6605E"
+    },
+    {
+      "path": "src/WebMediaAcceleration.cs",
+      "length": 714,
+      "sha256": "AA13F96C4FCF7E01050D88D427940B00CE5580146F7D718BBE5ABD07D12BCB6D"
+    },
+    {
+      "path": "src/Win11VolumeSlider.cs",
+      "length": 19946,
+      "sha256": "6260CE6B6038591522A453C506B3A779E8E4C2932C206A7E0389E5DB6BC68359"
+    },
+    {
+      "path": "src/WindowsAudioOutput.cs",
+      "length": 5361,
+      "sha256": "A519C18B077D8236459E852382CD5A5FC0D57F1C93D6190B18B538C029AD6AF0"
+    },
+    {
+      "path": "src/WindowsAudioProxy.cs",
+      "length": 7431,
+      "sha256": "982C6FBE17254D9DB58784B525CCAB7F85400821EDA593626D4F0659A9AE6A46"
+    },
+    {
+      "path": "src/WorkspaceButtons.cs",
+      "length": 8055,
+      "sha256": "B11908366E131E91EF4447B9E88EEEBE3C015513619E07B215FC9A16035F95D8"
+    },
+    {
+      "path": "src/YouTubeClient.cs",
+      "length": 41682,
+      "sha256": "1112B3CD7C39289EFFE2923242855D2AEBA48A578505BB0B4FA1C5BBE0870ECA"
+    },
+    {
+      "path": "src/YouTubeClient.ExperimentalLyrics.cs",
+      "length": 1454,
+      "sha256": "0676554EAED56D983191462D93EA652983EE9EAE3F365CDCF4567C2E5511B031"
+    },
+    {
+      "path": "src/YouTubeClient.VideoDownload.cs",
+      "length": 7217,
+      "sha256": "62EE97D2FE4872B2EB31DF256C99D5E10D09D6D95CEF0DD8A51BD8F30DE6CA1B"
+    },
+    {
+      "path": "src/YouTubeDownload.cs",
+      "length": 8162,
+      "sha256": "695BAE8A503F17C42268A0B1F2F6CCD6CBE9B8AE367A731413111060DB44B150"
+    },
+    {
+      "path": "src/YouTubeModels.cs",
+      "length": 1247,
+      "sha256": "BFD5EE1F68FA7A514F36152DADC0C00369AE4ED662FBE744E27F3A2CB1546D35"
+    },
+    {
+      "path": "src/YouTubeTexts.cs",
+      "length": 14040,
+      "sha256": "9DB42A163CC527DF63F3FD8C5CC3E1B759B2DD819184A19585E042035C55AB1E"
+    }
+  ],
+  "files": [
+    {
+      "path": ".gitignore",
+      "length": 509,
+      "sha256": "EE1258D08C24E86FB1677CB0297BE8A437699E828E710FE7B61D1BA991C4341F",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "assets/app.ico",
+      "length": 44345,
+      "sha256": "82BA1C0630E7CFC4FBE847B5CCE74584D47A6FA7F16D3C05C4C250F505C63ACD",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/ChangeLog.json",
+      "length": 11236,
+      "sha256": "3607EDBBDA3C24FF91237BC792D51E57A93ACB56F19210582AA1351D62A4EEF1",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/GenerateIcon.ps1",
+      "length": 3092,
+      "sha256": "86BB2CE0E361C6919E73270797F12F377970D78348720B11FFF7BF2C2F6141F9",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/logo-128.png",
+      "length": 7365,
+      "sha256": "9EA4A7B9E0D386686D701550FFA4545DAEFBEC0032785267B2375049A194476F",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/logo-16.png",
+      "length": 972,
+      "sha256": "C284B5D8DD54B392E98BACC34D2593FAC305688150E17DA822F961C6D03A5099",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/logo-20.png",
+      "length": 1265,
+      "sha256": "6CBCB639C2ADC75DBFF09E7F5F438B27F143BE477390D6098124456226699ED0",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/logo-24.png",
+      "length": 1527,
+      "sha256": "50715BCE1693000C94C8E87E6485E5380F0091F8549A84D8899FF13570FDF327",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/logo-256.png",
+      "length": 16156,
+      "sha256": "0F0A8BDE17F0AFCA0D652EA03407A16D585058BC79D27469231BB2E37F080F34",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/logo-32.png",
+      "length": 1982,
+      "sha256": "F7319BE85FF4064A94038AF5C23DCFC83226CBF8AF37CC51B4E819447ED3F396",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/logo-40.png",
+      "length": 2529,
+      "sha256": "22E39F4231BA05A815CC7233B045154F5FA04C9B8B0E6ED72F381EFDFA1926F9",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/logo-48.png",
+      "length": 2921,
+      "sha256": "C3725BEFA33580B44C162330DEAC12EF39967FCA06F5853AFD0416B0DA433A18",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/logo-64.png",
+      "length": 3811,
+      "sha256": "1A43A65BA569AF1CE992D16CA82C0DEF17676430C57B457C157805A1AA975774",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/logo-96.png",
+      "length": 5651,
+      "sha256": "DE906B5DBE765874573881A766026BFBDAF6379B1903EA0B5E3E69F921A7F9EF",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/logo.png",
+      "length": 16156,
+      "sha256": "0F0A8BDE17F0AFCA0D652EA03407A16D585058BC79D27469231BB2E37F080F34",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/logo.svg",
+      "length": 1017,
+      "sha256": "14C4368C61DCF90B02D1B7A460F14B22D87FC6FF3746352C241BC73349AE983E",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/OriginalDesign.txt",
+      "length": 464,
+      "sha256": "0DA80D1AA3EFF1A3E732C43A379704A7898238473A45AAB0DD3962AE0DF1A1F4",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/recycle.svg",
+      "length": 645,
+      "sha256": "0241BF584BC3D46777308E15967A5A56679A910884BC8D9C9639A4BD2FC99116",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/repeat-off.svg",
+      "length": 749,
+      "sha256": "CB6350818E3E4EC33585D388A7F12FCAEE6972A031912E45C09F3820E0058BAF",
+      "role": "current-production-input"
+    },
+    {
+      "path": "assets/repeat-on.svg",
+      "length": 708,
+      "sha256": "204197A54CDC3585C0688C7169DB7C644F625D9F1EF38FBD428D00C14AC79F44",
+      "role": "current-production-input"
+    },
+    {
+      "path": "browser-component/audio-probe/DirectControllerAudioProbe.cs",
+      "length": 5485,
+      "sha256": "C49E752822A7F73575BDF5CD84EA738C16062F4441B34106998EF2D38135A77E",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/audio-probe/README.md",
+      "length": 3453,
+      "sha256": "361320621E000C4A669BB1BEE958827A63CF0975814A635038AA54F942AFDA1E",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/audio-probe/Run-WebAudioEngineAcceptance.ps1",
+      "length": 1754,
+      "sha256": "338C4F3F62CD5FFE6A60D63DF13D5CA0A72A745333A72183008F728AD5504DE0",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/audio-probe/WebAudioEngineAcceptance.cs",
+      "length": 12129,
+      "sha256": "C4D475C2FF9FE57B4FED07AD3FCB71EF8CE0F677AD1F1B928ED2D3D623D0E0DA",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/audio-probe/WebViewAudioProbe.cs",
+      "length": 11241,
+      "sha256": "A4EFAFE17F74EB091DF74B0A5A093F5C1BCDDEA32DBAE241CB70F144382D761E",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/BrowserComponent.lock.json",
+      "length": 1059,
+      "sha256": "4C91F39E276B391C4D64D4ADB0E0337CA6A3B9E17E435421B39EF4B0751C41E1",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/ComponentSourceRefs.json",
+      "length": 1180,
+      "sha256": "7C9BBA31EBD16E3FCFCFB1C5336BB1EB388164D0B3C8470BA50BD2305B30E11B",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/Finalize-ComponentManifest.py",
+      "length": 4688,
+      "sha256": "D193B82E238D702DFAD57845728F35CC8589A71A715DB93947860B38E6093939",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/host/BrowserComponentProbe.cs",
+      "length": 13364,
+      "sha256": "75FBE534E6C30D7C0C707EAE777CE612B63834ACC24A0061097BE3D6404DEE12",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/host/Build-Host.ps1",
+      "length": 1579,
+      "sha256": "69D908806EB438C8514BA4A59B33AE8D80AE8A4B8AC6DA086395AE1E76640285",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/host/YrtBrowserHost.cs",
+      "length": 11799,
+      "sha256": "25BD33E3924974B3B0CE75E769B45E7ABFF238F8F1A773953487D9931C1CAE15",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/notices/Runtime-Credits.original.html",
+      "length": 6420085,
+      "sha256": "4EEC7815DAA2F5450251607C5D43E6ACD66BDBE429275B2E5F5DB14F8C37C20F",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/notices/Runtime-EULA.html",
+      "length": 24823,
+      "sha256": "996DD7A1E83E348647405AC2DCC10E70ED7FD2CA9BE986A7C9E2A6DDB2AF831A",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/notices/Runtime-EULA.txt",
+      "length": 16280,
+      "sha256": "62AD01FF70BA28DD470A494681AC64ED023990D61F0905BD9D6CC88E1CEA9E8B",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/notices/SDK-LICENSE.txt",
+      "length": 1487,
+      "sha256": "0AF8F1B807512AAE39C2AC1AA4D0CAE65CABECB6FD554B8439A5162A0D6ECA55",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/notices/THIRD_PARTY_NOTICES.html",
+      "length": 6420170,
+      "sha256": "8C8D3C453CD32461FA1550557ADF1816F078D6203E3987C3A95535E64517B11B",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/Provision-Browser.py",
+      "length": 4793,
+      "sha256": "15C1D6B7988E46DA04CA43FB2CE8ECA5629E7B46C81F743168A48D0383F161C0",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/settings-note-qa/SettingsNoteAcceptance.cs",
+      "length": 3048,
+      "sha256": "D1361876924C078661D2F8744CD4FDD286303456CD154A59C50EF09044730EE8",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/SettingsNoteTexts.json",
+      "length": 614,
+      "sha256": "C0CEEF161B524C7621D55CAD5F94401B248EFE755BFEA411B52CA40B70D71C3F",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/UiTexts.json",
+      "length": 1129,
+      "sha256": "6796E133763588EBBBFA6B3D1C121B888FD577857D9BF5A75E8E8CC78E35C2BC",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/VendorFiles.lock.json",
+      "length": 60909,
+      "sha256": "CF71768AC657F622E2B172D652879CE78454A51B9F6E4B8048553E9243BD00FE",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "browser-component/WebAudioUiTexts.json",
+      "length": 531,
+      "sha256": "E5640686E7FFCD21E3FAD03BE51A5E1EE6072EF03DC84AC5C14C8FFB173D3F8C",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "build.ps1",
+      "length": 3544,
+      "sha256": "14112D2275EB68E88B8CDAEDB99329D8A0FB4220D1FC062545310370EFA725A1",
+      "role": "current-production-input"
+    },
+    {
+      "path": "installer/Build-Installer.ps1",
+      "length": 14556,
+      "sha256": "9BC20F34C925819BEAA207325C49929F293199C1B4D33EA1C6213FB3C0E6FC18",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "installer/Disclaimer.en.txt",
+      "length": 1287,
+      "sha256": "2CFEB310890D304948F80744C9D234207568442F996C42B27BB35E86C26DAEBC",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "installer/Disclaimer.zh-CN.txt",
+      "length": 1141,
+      "sha256": "F805576421160415CB57039652AE399DD82D724D113E6D09079B8D75CB6A9B5D",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "installer/Disclaimer.zh-TW.txt",
+      "length": 1178,
+      "sha256": "6BF75B679CE84822BF25A222489F16CDDDAFCC32B75632818F5DCDE3CF4BD577",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "installer/Download-Compiler.ps1",
+      "length": 2200,
+      "sha256": "8837D77D79DC42B487A81E470CBD7E52524188E7EC51A34390653EECE9664DF1",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "installer/Get-PeArchitecture.ps1",
+      "length": 2349,
+      "sha256": "F837E7A010009AD1F267C5E9A090B84CDB28C49FCDF3908826F8496324EBD8DE",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "installer/Inspect-InstalledSignature.ps1",
+      "length": 1112,
+      "sha256": "636FA0F8E9026B6CA9FBCB27B691BE6582C8B3C471D851D5A7C810D7D432DE2F",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "installer/InstallerAcceptance.py",
+      "length": 28445,
+      "sha256": "E331D6E7574618ABAF6A6CFF2A534CDAA649E9A060FEF982743A9EA0AB405508",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "installer/Languages/ChineseSimplified.isl",
+      "length": 21516,
+      "sha256": "E0B0B350E2245F3C5E65586DFE43D574F6E7F06F2261149ABA284954B3FC9A8D",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "installer/Languages/ChineseTraditional.isl",
+      "length": 21754,
+      "sha256": "031684FC769259291FD563338B5ABE20B7753C88AB5A2976B83A80788DEB8455",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "installer/Languages/InnoSetup-LICENSE.txt",
+      "length": 1521,
+      "sha256": "2E5346868C2A18434489824E11D65C3031620F792FEFC415D05F19CD441ABF5C",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "installer/Languages/Sources.json",
+      "length": 1022,
+      "sha256": "4BD14F1978CBAED9D03F6BFB1A5FB0650EF42992B59D830DDD1EAC923DCF4232",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "installer/YRTMusic.iss",
+      "length": 14674,
+      "sha256": "051AA26313E3B2D22EA133D5C47EB70C6966F0616584270E3027CE96AD843B6A",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "LICENSE",
+      "length": 1064,
+      "sha256": "5FEDD200F26793AD56C93955F85001C11A7C9F993C35ABA2433A9AC6E01529CE",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "qa/ArtworkFixture.cs",
+      "length": 8816,
+      "sha256": "53D7BB13CF83C0715396C798F726E974B745EF10E8D4786622F5CA7270558060",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/AudioProxyFallbackAcceptance.cs",
+      "length": 4693,
+      "sha256": "CD004A6CDB7D1EA6208691DEF847909AFAA35D3016D2E2B43C303C91B665CB60",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/AudioTransportAcceptance.cs",
+      "length": 11476,
+      "sha256": "DBC3644DCCAA90F2A10FB0E47CF1B205072F59A7205451F79EB0F64D1CFAB80D",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/CacheReplayAcceptance.cs",
+      "length": 8562,
+      "sha256": "E204FF5338A58AC0336CBD7820E079D2D60FFFB380836578BC39329015EA168F",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/DiagnosticAcceptance.cs",
+      "length": 20048,
+      "sha256": "4ADF5D33F47646B648D6E75A380912E19D7B4014E547F844F5B08C22CB7C2400",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/DownloadedVideoLibraryAcceptance.cs",
+      "length": 13935,
+      "sha256": "7F289AEB78D362CDE929F87748022A53ADB00D50580BC092B4CBF0018D7C8102",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Finalize-DesignReview.py",
+      "length": 2962,
+      "sha256": "BBD863A0E52B3D730E495BD5C50C39096D239E797995831EAF96F00F38313C3C",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/GequhaiAuditionAcceptance.cs",
+      "length": 9389,
+      "sha256": "D5A237E33A44D1F1713673F6F05E740FB556DD3859B4BC5511D4CF2EE025CF1F",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/GequhaiCircleProbe.cs",
+      "length": 11040,
+      "sha256": "9B2A37BB8EA5272121CAD44947D58A78B3B1D3A089364441865F9FA8B5C94E24",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/GequhaiHomeAcceptance.cs",
+      "length": 9073,
+      "sha256": "A74FA5D95F72727C0C6C3212986B7179E0B9B5DECA470F342EB74D9BE5AEDA70",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/GequhaiNativeClickAcceptance.cs",
+      "length": 17063,
+      "sha256": "B4734B1E23B0B323ACDCCB3FE51BC279C9E107EEFB5B7B68D9DE6A8434F17CD1",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/GequhaiPlayerScripts.fixture.js",
+      "length": 11843,
+      "sha256": "ADE85B8BA1325CE3E770755559EA9193E456928041BEDE3A00400EFA28D4F4D2",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/GequhaiResolverSmoke.cs",
+      "length": 8573,
+      "sha256": "415C8952B094C1FBE74DE728B627AC3EA437C3051EBCE281FB4A692996DDBF0A",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/GridExitAcceptance.cs",
+      "length": 6837,
+      "sha256": "64360E613CF245DE628B77F54B47FC8741A0A8EB05F8C66422E7BF09A70E3D02",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/HomeSnapshotCacheAcceptance.cs",
+      "length": 8699,
+      "sha256": "1855F71FAD2B210E91CE71C1FC8A7E5924CFADE00135F0196AC35E5C0E3949F8",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/HomeWorkspaceAcceptance.cs",
+      "length": 29050,
+      "sha256": "6717B2290AF52F31D3CC54B97E48F0EABFD733B37616EE5C108FD6FB4C2D7929",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Inspect-LyricsCenterPixels.py",
+      "length": 2329,
+      "sha256": "3855890561C3EE265FD8963D187615FEED27C21F477918108AA99CE84573923A",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/LivePlaybackAcceptance.cs",
+      "length": 29040,
+      "sha256": "D314FE10A07B18582CFB2B5B5073BD2DC976D73373BFF8751C56AB8A25D63280",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/LoadingModeAcceptance.cs",
+      "length": 36853,
+      "sha256": "F8BC14D410B504AEEEA16B7C544F2DD278F73D6305845B1D7D09B9F127CBBB9B",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/LocalLayoutAcceptance.cs",
+      "length": 26327,
+      "sha256": "3FE8E2B01E418574ECC36B346EF54C2553FA08B72002602D750D3A56B9C82A00",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/LocalLayoutDesktop.mjs",
+      "length": 9487,
+      "sha256": "483A430B33236D3B299AA46CDACF1C404E1DF4363E5BC40288162C838A9EAEBA",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/LocalMediaDetailsAcceptance.cs",
+      "length": 15473,
+      "sha256": "6C9259DF29F4EABAA3637BC351F54E08FBEB342B18BF9FC0BABC7C2E1CB74C5A",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/LyricsCoverMotionAcceptance.cs",
+      "length": 21353,
+      "sha256": "788EF87AEBF3505380D0E13CF6D59C9CFBE4A1791B19E7B0716C47294251779A",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/LyricsDisplayAcceptance.cs",
+      "length": 40487,
+      "sha256": "7F8991FA0818F94296D1CE41DEB8B8F3BF073A389DBFB84B8388700B014FB589",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/LyricsDownloadAcceptance.cs",
+      "length": 27192,
+      "sha256": "97B236A3DF08F6649BFE36321119C7AF2E6843D04085650A7B7CADAA70492540",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/LyricsNativeSurfaceAcceptance.cs",
+      "length": 16056,
+      "sha256": "752DF9432FED322DAC172BECCDB189FD43A9BF87049C1812CF4612335E442A8F",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/LyricsTransitionAcceptance.cs",
+      "length": 22098,
+      "sha256": "4361C0FB51E055ADF0F0D857EC7EB2AD46EC1BE8DE2EB976CDB0E787AF29DA5B",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Mp3EncodingAcceptance.cs",
+      "length": 14692,
+      "sha256": "EB5BD0D75A3A444BCC05F08CF4848810D37A71F948DC894B476988F4D5852ACA",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/MusicVideoAcceptance.cs",
+      "length": 19898,
+      "sha256": "B6720F8F4D1A1D7AA59A4E823F6BA13AB38502FFAC8295E6990282E475A99089",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/MusicVideoLiveAcceptance.cs",
+      "length": 28970,
+      "sha256": "F1A5D81C9AF282F3529FC9176ED2AA30572FDA74FEE93E3D3799A5DC8FDB955B",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/NavigationAcceptance.cs",
+      "length": 29178,
+      "sha256": "14332969FA1D8C8BA74F603344EC9F143C108DDCF8D413C35ACC6CDDFF2EF770",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/NavigationDesktop.mjs",
+      "length": 13478,
+      "sha256": "96E21DCD389EEFC731482CCD7EB4326BA32CD38477FD905D60F73CF994DE8B00",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/PlaybackQueueAcceptance.cs",
+      "length": 16984,
+      "sha256": "1EEB246DB292D6BFBEFF4A7AAEED4E6B8D22796B11A698DD293E837AEA8281AF",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/PlaylistStoreAcceptance.cs",
+      "length": 6558,
+      "sha256": "1038E96D8E5E9EA6F0B1F7E8BBF0DBA6D3048E874C4F46D3CFD954FE48D03CC8",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/PlaylistWorkspaceAcceptance.cs",
+      "length": 14456,
+      "sha256": "E28902BEDE62EFB4D7DEDC24F4E9E429E36AD744698FDF9BA3D7E7505B5280C8",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/ProgressivePlaybackAcceptance.cs",
+      "length": 30930,
+      "sha256": "C042F7EBBF78407E86D00203EF2F4F1499C07DA941737B2720A86541F2C1B81A",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/README.txt",
+      "length": 1172,
+      "sha256": "8AED7935126D102EE7EE80D613FE58D94A5E9C56628AB687F2178BE6034E9C33",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-ArtworkFixture.ps1",
+      "length": 1531,
+      "sha256": "516EA031C2B5547F906AFF6101A8714B5DF117E5D85DEE4368E50BB0BAEB0177",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-AudioTransportAcceptance.ps1",
+      "length": 2171,
+      "sha256": "11A735C72FD46C5EB392739BFBE21ED9E94E3642AAEC108A75A269748E3BF67D",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-CacheReplayAcceptance.ps1",
+      "length": 4148,
+      "sha256": "8F67A3F709E024F892BBC7FAA1A3D2FA6B98A5401C8ADBAAE673432223F9443E",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-DiagnosticAcceptance.ps1",
+      "length": 1942,
+      "sha256": "FA61FFE23FCC0E15FF592FEACCD5E82BE3416A800AE06A0E4C2484ACFA7286A6",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-DownloadedVideoLibraryAcceptance.py",
+      "length": 4086,
+      "sha256": "625F932BE18AA331AD0FCE1B136DF371EFF6779782559C927FC0EEEA81E6FCDD",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-GequhaiCircleProbe.ps1",
+      "length": 2009,
+      "sha256": "DE7BEBBA7CBEBE219B08D15F550BE887D472CC14730D9C82F9E6A08B5DA1CCBB",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-GequhaiNativeClickAcceptance.ps1",
+      "length": 2060,
+      "sha256": "B08FC217C2FC37733A4CFD81C9A3AFD66DD2A72474F9474D0F80C2FA6FFA946D",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-GequhaiResolverSmoke.ps1",
+      "length": 2026,
+      "sha256": "411503C99E9498A4ABD5437D049E3F45CC75C021A5F23113507519684B8D87C5",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-GridExitAcceptance.ps1",
+      "length": 1863,
+      "sha256": "F309313479C31A5B55FF42EB03E4E19103FA7316D691486A2259A5A73E3C6B90",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-HomeSnapshotCacheAcceptance.py",
+      "length": 2793,
+      "sha256": "119182A8B79495EEBC6E3A8668F5835C5F8DBAE020A49EE7B76A811C3654A22E",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-HomeWorkspaceAcceptance.py",
+      "length": 4022,
+      "sha256": "869333E5778475286A42DA79CA9A8861037EF84C0577E913F270328C1EDACBB9",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-LivePlaybackAcceptance.ps1",
+      "length": 2889,
+      "sha256": "4BC1E1285751155C29285C7C1025A75E183B02AACD852A69D2A5017DBB7323D2",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-LoadingModeAcceptance.ps1",
+      "length": 2485,
+      "sha256": "7915B4CE097C5C7637B9B00B3F6FD586BC5B8449B7C4AF3584E771ADD4E8FAEA",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-LocalMediaDetailsAcceptance.ps1",
+      "length": 1896,
+      "sha256": "1F25DA81352C55A90DBE882DF9541DE1BB2823CC76A1294630CBB165D4C1EB74",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-LyricsDisplayAcceptance.ps1",
+      "length": 1893,
+      "sha256": "C1909CAF3BC71DE144A89FBEBEFD20B87743F05C6185E2374757CF6A6F25A8C1",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-LyricsDisplayPrivate.py",
+      "length": 7856,
+      "sha256": "43F2C3B61A8CF75647B3BF82E7DDCE8A4EADC2A7DAE6ABB36024AA77E43BC5E1",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-LyricsDownloadAcceptance.ps1",
+      "length": 1616,
+      "sha256": "8C50C1DF428A6D600B67D5740DA8D8927A22C64DAF3A0D473B3B9DA8BFF898BD",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-Mp3EncodingAcceptance.ps1",
+      "length": 1503,
+      "sha256": "00C45796DCC4A69C2DC30EB6F763C2042042573DDE886ED9C3EB58AF0594B4E6",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-MusicVideoAcceptance.ps1",
+      "length": 2215,
+      "sha256": "62F5023FB94A9DE33CCA4E6581F2F022E1DD0CF0A5881F6108311AA17CE567E1",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-MusicVideoLiveAcceptance.py",
+      "length": 4477,
+      "sha256": "A5C5B766594077C156004FD9F49D4D22D7F0D6B31FE9F35B27F6F287296F27D1",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-NavigationAcceptance.py",
+      "length": 14737,
+      "sha256": "DA66F236FB82FB0D1D8889531DC477DFAFC3A081F7AA28FAEF24392F766AB85F",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-NavigationDesktop.py",
+      "length": 18223,
+      "sha256": "FC4A1C736D3184F4BA78B50D9D3B5F007970F46077FA6D33A988AC3118D4ACC6",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-PlaybackQueueAcceptance.ps1",
+      "length": 1888,
+      "sha256": "FA94F31C8C5DE8CB50FB35B7CDB9437243E2C2B3E62FDBB15FA2E8A5ACF9C501",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-PlaylistAcceptance.ps1",
+      "length": 3690,
+      "sha256": "FDC1DF7C0ADA1781C4142CFACB85A5341366FACA5C44D61996AC51E01BDB28BE",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-ProgressivePlaybackAcceptance.ps1",
+      "length": 2389,
+      "sha256": "275E0F17AD00C5F4572CBEFF736DB547860CE0C33E6D7B6F61006947CAF5347E",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-SearchWorkspaceAcceptance.py",
+      "length": 3367,
+      "sha256": "60DF9FCE1DB0372C3DF69C75DC354367BF641323CC5E765C37E3C6607083C396",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-SettingsVisualAcceptance.py",
+      "length": 2841,
+      "sha256": "C8BAEACE11C3C8000E62A92D71BF48DD9A3B7AC3B900B91E8BF39139D8633CDF",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-TaskbarPlaybackAcceptance.py",
+      "length": 3377,
+      "sha256": "C9AE225253B1A2EED4E25D0EC4971F8220DC6D41C1EDD8720FE35D183943ABA5",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-TrayMenuAcceptance.py",
+      "length": 3996,
+      "sha256": "682BA542B9B89B158338500755473630E392E615A70DC5C553911B7A6F597D15",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-TrayShellRegistration.py",
+      "length": 2481,
+      "sha256": "E985C62D863D5FDABCB946E471B8346FF8CFD5DEF0098D8DD3D01CCD61605B1E",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-WorkspaceAcceptance.ps1",
+      "length": 2614,
+      "sha256": "8329331257624595AFBF63EE2023EA7DDC9007E9CFE7276A1413AB7D2085054A",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-YouTubeLookupDiagnostic.ps1",
+      "length": 1550,
+      "sha256": "0742A370FC873A5F1FED99770D7FB3A7736A3E30475A10E47A0778DEBD6BCFBA",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-YouTubeLookupOptimization.ps1",
+      "length": 2658,
+      "sha256": "6027F9BB7E59B13D881EF629367F69BCD42D81705FCF9A14C2DCD2307C80B918",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Run-YouTubePlaybackSupplement.ps1",
+      "length": 2608,
+      "sha256": "5EB47FE5002D1CE06F802C37A3B8345801D413B0A394F87A9A64A4053082B3CC",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/SearchWorkspaceAcceptance.cs",
+      "length": 14671,
+      "sha256": "E7588BE2CAFA4A8B6658BC00BA29E8E7283D433221E149275F351EF3042F1350",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/SettingsVisualAcceptance.cs",
+      "length": 18761,
+      "sha256": "2AB4A319226F95F05EE5D8733BC78A2268279B9CE0FBE47C443C5635ED790577",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/SettingsVisualMotion.cs",
+      "length": 14886,
+      "sha256": "C4E23C0129D29569BEFB3D16231F9786842BF8D8AD7EFEDE3995C2BBA230AAFF",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Stage-LayoutReview.py",
+      "length": 6325,
+      "sha256": "C60A446F109C909CB9EF96AEAE3B51623C03D81A52D2682D3249E4324A6A170D",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/Stage-ReviewComponents.py",
+      "length": 1732,
+      "sha256": "39D566607953BF899BD9FBAAC2B640BB57AA77DE1DCB381EA81A02F609B01127",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/TaskbarPlaybackAcceptance.cs",
+      "length": 14388,
+      "sha256": "8B23329E378D85B38D19F61848334F4DACB2AEF48F21189EECE4B458510135BE",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/TrayMenuAcceptance.cs",
+      "length": 14840,
+      "sha256": "7F70CD7865BC48593CD6C3F3817BA0841F5D354429A613950FECBC182882F796",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/TrayShellRegistrationAcceptance.cs",
+      "length": 4738,
+      "sha256": "0A7EB27E07C53C30F7B48D59BBBC7DB62ABCB5EAE89790CAC1B5E5CC5E28064F",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/WorkspaceAcceptance.cs",
+      "length": 94089,
+      "sha256": "2AF24F443DDEC875CAA309C3B983E77C51E44D9AF1E6F2FD45FA5F98FA195F84",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/YouTubeLookupDiagnostic.cs",
+      "length": 10334,
+      "sha256": "28E7710FC668851E33C7D1AA6C416354E30F0E68BCD66D20423B31B683C336B9",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/YouTubeLookupOptimization.cs",
+      "length": 12849,
+      "sha256": "F503C7E8DE91D9223D99431D6AB40042BC8DA70F5516DA34E1EEFE406252BAC3",
+      "role": "qa-source"
+    },
+    {
+      "path": "qa/YouTubePlaybackSupplement.cs",
+      "length": 17182,
+      "sha256": "61BD5710AEEBC656E6960A9AF6900004A8E866476A3939022243F92A54668A1D",
+      "role": "qa-source"
+    },
+    {
+      "path": "README.txt",
+      "length": 5738,
+      "sha256": "34BC8B5402E820E3A5EDC37BA7910D26C469B8B064C231AB15F0A179232F3D6C",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/Audit-FinalFolder.py",
+      "length": 8239,
+      "sha256": "178F6B18235EA0A443062E5E31AF3EFB926BF9410214C38979B6DAA6D4145901",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/Build-ComponentsManifest.py",
+      "length": 3662,
+      "sha256": "FA1D22B240AD4AE19A204445B8EDE0FCD18DFE6A3F9051317CC33B6E74F0EDAA",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/gitignore.txt",
+      "length": 509,
+      "sha256": "EE1258D08C24E86FB1677CB0297BE8A437699E828E710FE7B61D1BA991C4341F",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/LICENSE",
+      "length": 1064,
+      "sha256": "5FEDD200F26793AD56C93955F85001C11A7C9F993C35ABA2433A9AC6E01529CE",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/Manual.en.txt",
+      "length": 5970,
+      "sha256": "A836029C960573FADBA1750232DFB507858D040E0A8E83C54D1A32D146747824",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/Manual.zh-CN.txt",
+      "length": 5186,
+      "sha256": "A27E7CD27E7DEF17C9F86108F73A4AC0DC56E5E8A83BAFE31A889916BE949FFC",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/Manual.zh-TW.txt",
+      "length": 5152,
+      "sha256": "CAA47FB903287012BA1F98FE1836972922E2B69D5249F56FA220D53F62F1EC68",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/Prepare-ReleaseFolder.ps1",
+      "length": 29504,
+      "sha256": "8B36571C70DC533F707DCB77A7D35A34099C0F6B6ED7649BBE06A2A07930D7F3",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/Prepare-X64Delivery.ps1",
+      "length": 4090,
+      "sha256": "D24274107D18B39E8C85EE3C972288F4B6F8742DBBC60DE67831C72AB1431E1C",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/QaSourceGuide.txt",
+      "length": 1172,
+      "sha256": "8AED7935126D102EE7EE80D613FE58D94A5E9C56628AB687F2178BE6034E9C33",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/README.txt",
+      "length": 7332,
+      "sha256": "DC1B8915B4BEDEAB1655F61CAB5493B4656E5B91F708FD64FC99526F52C36F4C",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/ReleasePreparation.txt",
+      "length": 4511,
+      "sha256": "FE6A1FA5D1FB43461FD980B489E97567EB539AF21EED52493CDA66BDB4ED561D",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/ReviewApproval.ps1",
+      "length": 1796,
+      "sha256": "A04BB8C0C3F420394411213BC271D779ED4F414D29A108857B65F36C6B62724F",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/Verify-SignedDelivery.ps1",
+      "length": 2055,
+      "sha256": "7AE260F59F0036606C92F9265E81B8BE17CA3214F92E3CB7850094FD04CD3064",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/Write-DeliveryIndex.py",
+      "length": 9595,
+      "sha256": "074B144D92D8BE036076EC6F725D3A82626DFA69AB0E9B8746BB7C1F5BCE695D",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/Write-Manuals.py",
+      "length": 16665,
+      "sha256": "EC95C03C6F295FE69AE187E85E2432A4033520C4143C1347689B42EA51916DB4",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "release-docs/Write-VerificationSummary.py",
+      "length": 8599,
+      "sha256": "1812D58A2D08EB8B7D978FEF778C8292F74F96783C821149A4C0157EC780A193",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "signing/AuthenticodeVerifier.cs",
+      "length": 16688,
+      "sha256": "C66E070E23AAD5C2E773F1E15D3FB41DE767C088467DE9E5959756E2804E9AAF",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "signing/Sign-InstallerFile.ps1",
+      "length": 4752,
+      "sha256": "0C0F6F30E68F7CEFF881B7AA0C4F911FA8E09CF36B63D17000BCAA0A821AE2BE",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "signing/Sign-Release.ps1",
+      "length": 17468,
+      "sha256": "087777FE61AAB60FC72C175FCBAC2F9538D39DCBB2392A6FAAAA45E12D48DAF2",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "signing/Test-OwnedSignature.ps1",
+      "length": 2075,
+      "sha256": "A61585FBF4F6E6E4935935979BC48A41B5E0FE6DFC36F9A87D2C35D3D13EE4D0",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "signing/TimestampVerifier.cs",
+      "length": 23971,
+      "sha256": "0BCE0FAAD4DFDBC0D9157E12CE1940CEE1748674D95433A74EF31EDCDC1B04A9",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "signing/Write-LocalizedSigning.ps1",
+      "length": 13532,
+      "sha256": "ACBB87B7C2E7CA27D2B5759C2E9559407E9ED514D310A14C1D292A7B0ED4E203",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "src/App.Artwork.cs",
+      "length": 44983,
+      "sha256": "928D1171E3818D381D0690ABDADA7F142139D5F161A6E05C670F23A2899BD95E",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.ArtworkFallback.cs",
+      "length": 3656,
+      "sha256": "DC7BA979BB52051E40F5364E65F5512394CD0928F9194C37CA91F20A4DD07B21",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.Cache.cs",
+      "length": 29889,
+      "sha256": "80D54251689987423FE110A30130A72DB99B706F7AB025B7E5397018236B65DE",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.CacheSettings.cs",
+      "length": 7414,
+      "sha256": "8A3175B2FF8F59114745E3AB9E7ACD290411639CA23AF46BB779A553E088BAE4",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/app.config",
+      "length": 329,
+      "sha256": "2EA4C99E3C0A2F7FA50D84DD67D47EE165FC3243A0E526B83724D9B29106442A",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.cs",
+      "length": 118697,
+      "sha256": "8C888C7797698962AA6747EA10BB536F8DB770EDA70B6109F38465EE9DF752D5",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.DesktopLyrics.cs",
+      "length": 14643,
+      "sha256": "E10F8AE8BEC807526AD0357DD9EDA3739DD6176A00FDE1AFEC3AEE6762852950",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.DesktopSettings.cs",
+      "length": 8977,
+      "sha256": "E1E769B4C099A1CBEDEED7DB22D82B8765A085463C7A7300F629A805E8F7067F",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.Diagnostics.cs",
+      "length": 9465,
+      "sha256": "0AADB32F55914464BA5B0DAAEC45953C64835E7E4E6437764C6F3A5790FDA503",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.DownloadCache.cs",
+      "length": 6445,
+      "sha256": "966B306C78A18929B10471EBA9CE24726ECCDBDD4E755D8801751ECBEA07BA6C",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.DownloadedVideo.Document.cs",
+      "length": 3538,
+      "sha256": "BCBB728D9F26F800DF5317D98FA2DF995F54D4F2DA59BB722FEDADF2649DA590",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.DownloadExportSettings.cs",
+      "length": 2112,
+      "sha256": "A7389DE6CCBD928A1E77D76AA6333326E4226A71DDD3FB1B118C06877D84DB77",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.DownloadFolder.cs",
+      "length": 4835,
+      "sha256": "8D511251918B691D746651CDC7020E92FB33FF9FC2DF09219027B816682B4AA3",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.ExpandedSettings.cs",
+      "length": 17394,
+      "sha256": "65904643172B4F78DAD169F91A0F0321E77BAB4CAE4FC77B36E6571B1E6BFAB5",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.ExperimentalLyrics.cs",
+      "length": 5789,
+      "sha256": "DCE10010DE87B29961FECEE3FB8AB62535E8E26F34226D1AE1038232583EEA5C",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.ExtendedPreload.cs",
+      "length": 7962,
+      "sha256": "0DACD7ADDCDBF9E94B66B04730C01C7E90E2CDB58F8E9C32407E566BE25BAEB6",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.GequhaiAudition.cs",
+      "length": 5441,
+      "sha256": "DFB59C29CD7B58FD48E14ACFA2377A88EAA1D73A8BC7E7F53987E0A160073321",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.Home.cs",
+      "length": 7997,
+      "sha256": "6377A5C6542B7BB447FA344D8FC03BE1C41129AF0CE181C0697201D0CA50FA98",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.Library.cs",
+      "length": 29976,
+      "sha256": "2B656F2DE11035988CC9A4F232C30F1CCBC8A005A589CD68C9C667D7D98838E8",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.LocalLibraryLayout.cs",
+      "length": 21625,
+      "sha256": "530F962EB09213CAEEAF04391794633C6D8C4093254B50F0E554BFEA207631EB",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.LocalMediaDetails.cs",
+      "length": 18201,
+      "sha256": "585D1DB2A407F25683FE9F6F7A5BDAA18F5E8534E3576D96CF43E283AED55B8B",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.LyricsColorMotion.cs",
+      "length": 11458,
+      "sha256": "48F71FDE0F95065156D62ABD16ED635AF55F7EC0EE34809A8AC8D3D62F7F3F90",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.LyricsCoverMotion.cs",
+      "length": 19507,
+      "sha256": "F58345414064A17BEEB6FC506EBCFAC68A7C8271BED0769E021014F14F61C457",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.LyricsDisplay.cs",
+      "length": 74522,
+      "sha256": "11609D17BEF2027912867C64DB45CB2C686AC25BE69B09BD38E8C47AE02950D0",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.LyricsDownload.cs",
+      "length": 5424,
+      "sha256": "C52FE4FC545B2DDE7EECE4BA62C7A0823DAEC836353FBA848853FC076BFF118E",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/app.manifest",
+      "length": 556,
+      "sha256": "BE1A137E5DFDB1FCC210B92DB9CC7EF127174F8D79E63EEE174325704BD23C67",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.Mp3Settings.cs",
+      "length": 5871,
+      "sha256": "379F80FAE0FBB174C081BC59A5F3A6270B04C747296B6C3676D5A993E30928A2",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.PlayerLayout.cs",
+      "length": 47189,
+      "sha256": "9F8FD9906766585AAE733098471FD81810562DABE0C5B7028EACD0F2DB115DD8",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.Playlists.cs",
+      "length": 24366,
+      "sha256": "CF9CA275D31F8E42C2EE4923E530DF5CB76ED85728F687E0EF11971ADCCA3C05",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.PlayQueue.cs",
+      "length": 25239,
+      "sha256": "F2640EBCF0240925924ACF045C2DC52A46CCE3CC785B9F68C3E0867CF4300508",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.Sequential.cs",
+      "length": 17493,
+      "sha256": "49D0852867CEB880CCFDD0BD9C04971173039DA1E78AE3674D64D1031AE946EC",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.SettingsPage.cs",
+      "length": 40804,
+      "sha256": "1531CD4373307008E48BEBA050D89B36568BF013A34ADBEC3024E5A2648C4FA9",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.ShortcutSettings.cs",
+      "length": 9342,
+      "sha256": "D8DFFF879123ECFE5494956C262C2DAEE371D5A638066402BC7793D35CDB8833",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.TaskbarPlayback.cs",
+      "length": 12391,
+      "sha256": "B66D4E38894855D9F83D7B4DF3598082FC8AD4A5C59ED0596DADF2E9E43A9D9B",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.Tray.cs",
+      "length": 10549,
+      "sha256": "98A807702144490525E7332BAB6D5AFF65AFCA4B2CD1CEF042203C4634E1DCF6",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.Updates.cs",
+      "length": 10986,
+      "sha256": "9F1636E68BEA1F9AF2AF0986E6AB1E05DA576B9C6D8854EC2E9A07ED4F23A0DB",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.VideoDownloads.cs",
+      "length": 1921,
+      "sha256": "7F85A714DADCF37047B792471D1853FA0C9F73693FAA9E690A3E1A2CF28A87E9",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.VideoLibrary.cs",
+      "length": 15571,
+      "sha256": "3DFAA4D2B6FDDB8B6556CA8DDCF1E04B10AB33316646AC9C38EC20CAB4F7B465",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.VideoPosters.cs",
+      "length": 5480,
+      "sha256": "6919D1ACF6A34C6F75381E2854107E0254E54064AEB3A2763B7301C539FF1D7B",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.VolumePopup.cs",
+      "length": 5456,
+      "sha256": "7058EE177C755FAB2F08E3FE80F44C70DEFFB2E43732EF6FCC1064D54E136543",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.WorkspaceHistory.cs",
+      "length": 6022,
+      "sha256": "0B19BDA9C9F50EE63E668FBE41D7FB3E6C27FA7710080CCAF453C8B72E380318",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.YouTube.cs",
+      "length": 4973,
+      "sha256": "A1FE1A4D35A1F50E4BF9B2BA0453DE4AF2D7D911EB7ACB61F63F5AA2F376690F",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.YouTubePlayback.cs",
+      "length": 10870,
+      "sha256": "B26AA1D8A5AA2DC0AA56E97F97F50CB0008F7BF0C6AE4763646109A07007E260",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.YouTubeVideo.cs",
+      "length": 20276,
+      "sha256": "146CCD55E9EF7466B875AE732900F42FA33B64B8C14661675680AEEAC3E0F462",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/App.YouTubeVideo.Document.cs",
+      "length": 4079,
+      "sha256": "1C756A02C0919E325A213427FC92EF6F0624AFC63ED66AFBA63324D8AE848112",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/ArchitectureConfig.cs",
+      "length": 1359,
+      "sha256": "898584548CD6D4E401CBCA0574721508C367D08EF53B4A35396FF4B855F144C8",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/ArtworkLoaderProcess.cs",
+      "length": 6432,
+      "sha256": "18A4430B5169227C12D42E04B1D8FDA01E7A17EF25EFA67886F7AAF0A67E5727",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/AudioCacheIdentity.cs",
+      "length": 7216,
+      "sha256": "A4DAA32D1555506237EDE633EADD082EFE801A77AE48F02D7789484FAB0400AD",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/AudioCacheStore.cs",
+      "length": 45888,
+      "sha256": "5CC75F896C887ABFEEDE9FA6C5AE6A13BF60760491E8876A3F8BDE34D04A31DC",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/AudioConversionService.cs",
+      "length": 24056,
+      "sha256": "C4C458CD666F1C2AA1ABFDC94E126EC9B379361E6E10824FB2876ACA78C0C87C",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/AudioFormat.cs",
+      "length": 3394,
+      "sha256": "A112DDD53BA035F8B89551E9DA4C57619BB9E0F0B816E1E3DDF23A39139578BB",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/AudioIntegrityVerifier.cs",
+      "length": 20822,
+      "sha256": "EA28643E8F9BD1375D3BFBA2E8CC3E70ECFAA0370F2CE41AA786D56DFFA30D18",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/AudioMetadata.cs",
+      "length": 20575,
+      "sha256": "76087DA3B45E71F8293F191ACDBE02B7EF289EAA3AB6F2528E935420D31CBE5E",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/AudioMetadataMp4.cs",
+      "length": 10706,
+      "sha256": "D90A59702B71E91EB52F3F90FF2F2834BB711F857E187E10A26E3A3E0A8BA0D9",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/AudioSources.cs",
+      "length": 43290,
+      "sha256": "D01C97E4C4156236DEC8BC7E7A8807F88F02ADC722EF8F235E5E8B8B7034DC7C",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/CacheKeyVault.cs",
+      "length": 4553,
+      "sha256": "017F4686A665491D988A4157839FCF3FB548B09046FC8EA1DD0FEABDA7CABC61",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/CachePlaybackServer.cs",
+      "length": 26820,
+      "sha256": "C2439C8C202E70BC1F6E307D2BD80B04CDB2D5BDDEC760D458C97D72EE076FCB",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/CachePrefetchCoordinator.cs",
+      "length": 29531,
+      "sha256": "431AE46B254B5DF4DCA8EA7278D8732024083DC7E7EA2970820D96E822266775",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/CacheRelocation.cs",
+      "length": 10575,
+      "sha256": "FD8DFFB6436FCECE3108FC1C59004ECE383B08869332161610F1DA82D3971724",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/CacheSettingsForm.cs",
+      "length": 14857,
+      "sha256": "76A36A3A217A17239D11567425B14B462547E61081C225DBB161A2E5DF74E994",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/ChromeSession.cs",
+      "length": 49589,
+      "sha256": "B1B1058ABB579A72BB55F445811751CB4BA3D5504C0DB103EAC97C2DA1A231C3",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/Core.cs",
+      "length": 48726,
+      "sha256": "6B3C22B802C76A7CFFC974B72829499DFD2391586DF55544A0F70FC8B8CBFB8C",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/Core.DownloadCompanions.cs",
+      "length": 2955,
+      "sha256": "56F2AC4F61C4B7017DFEDB56BF80F9A989029913591923173EA26484A886D7E0",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/Core.Downloads.cs",
+      "length": 3920,
+      "sha256": "DF77894064BD5D8BED1FAE809F79241FB7A4C601298A32779E4296D100E6031B",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/Core.GequhaiArtwork.cs",
+      "length": 6765,
+      "sha256": "ED26FF5F8D4C80EF933D733F4037278BE157122A568BA300ADD239E65474E288",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/Core.GequhaiPlayer.cs",
+      "length": 10797,
+      "sha256": "1C7C3B6924B999ECA9A3600437E4046CE8600B2A440A08C01BA27D3117FCD5B9",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/Core.YouTube.cs",
+      "length": 3790,
+      "sha256": "1EE309345A554241FD918CCD5514FC546FD1B9D0370D6F09DF25507680235D8B",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/Core.YouTubeVideoDownloads.cs",
+      "length": 4639,
+      "sha256": "7287BB5849C13B40213C5537EF9384387FA5B3A877C4205CA3437DBEE9B22874",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/CoreTexts.cs",
+      "length": 23938,
+      "sha256": "CE40A83BA800B280D01E20798D4673C56CD8D1048CE16200A9EB5D126644C6B6",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/DiagnosticJournal.cs",
+      "length": 8588,
+      "sha256": "F66C6A7CB847BE45E78A29052FFAA9246E18C20715647AF7971272CED52D1A91",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/DirectAudioDownload.cs",
+      "length": 9128,
+      "sha256": "9C148C1C447DD559EB1830B36FF6D55F1FE61FDEFC9F98E88592DEA8F72EC0E7",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/DownloadedVideoStore.cs",
+      "length": 4339,
+      "sha256": "49A30AF5FA4070D7CF0D26B0D4D9EE4158E0C626CDDF63E54695EBBB711A3D3C",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/DownloadFileOptions.cs",
+      "length": 4064,
+      "sha256": "1A87BB797C453EBE7CB3CA0FD378C84F01EE8A7D2FE5EB17E37C01114762006B",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/EncryptedAudioFile.cs",
+      "length": 23110,
+      "sha256": "2274C337D651225719BB0A15EF385AF4F3C056774073B51A45ADEB21741999B5",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/ExpandedSettingsTexts.cs",
+      "length": 13081,
+      "sha256": "112D0FCBE8DB8E2CA50955B49E1C78E709374E3E5EB86EC206173A0017C88AB7",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/ExperimentalLyrics.cs",
+      "length": 16013,
+      "sha256": "B8C9A62DC26C41FA911F8AD6AA31244E563134B34F948BDC388F83063A1546D9",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/ExperimentalLyrics.Gequhai.cs",
+      "length": 10395,
+      "sha256": "EA0541D69EF71B2714576024E7FA0B0CDBCF957F11E7F98D0BA4BFA0A514CE44",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/ExperimentalLyricsCache.cs",
+      "length": 10152,
+      "sha256": "049EC52373C73DC717B4FB4EF19F588B0D44D2C96F11110AE5E20BD931CBBCEA",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/GequhaiHome.cs",
+      "length": 16435,
+      "sha256": "23D0D8C63CC9DA618549B1A5D4ED45B36C26A868E8D3B6121AACB8CFDFB3EE13",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/GequhaiPlayerScripts.cs",
+      "length": 6641,
+      "sha256": "8E8308A2F3DDB67CC690B61CE364ACB682F2BD77CB49690FBE0B71B68F669EAE",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/GequhaiRequestPolicy.cs",
+      "length": 6966,
+      "sha256": "C660F8D24EF69A14BA92E73FBFA73119B58BA37DDCFC6E2C1DFC209A3697D02A",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/HistoryForm.cs",
+      "length": 17467,
+      "sha256": "70B7CC9F06A1B3502B85A3BE78386F178871378D72759677F127F8657CE92CE8",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/HistoryStore.cs",
+      "length": 6214,
+      "sha256": "6D9DF744CAFDA739197F3A5ABEA48F1225854368575716626D7A021A691E05B2",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/HomeSnapshotCache.cs",
+      "length": 6063,
+      "sha256": "DDD1DAC333E90552B0963023AF53D88EE593EB8CE50B8976B1720FBAA8107432",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/HomeWorkspaceView.cs",
+      "length": 32298,
+      "sha256": "58A7D8B9603AB5F9F3A81A58AA4DF7CA0DB7CFD3ABC8FD4F0D0278758A176DD5",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/I18n.cs",
+      "length": 30760,
+      "sha256": "AB6A6ABA0E2152718FBAC60132FD813C39A7B6A8B01EAB22C759A531E9085873",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/LibraryArtwork.cs",
+      "length": 8463,
+      "sha256": "1B99FD08991A42FCDBEF417D44F6BB649AD7DA6E29A1192061423D3841F41962",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/LibraryModels.cs",
+      "length": 3485,
+      "sha256": "ABD38BD983254327904D2AA1350F8E4161BCD80167302225B5632443C1B575A0",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/LibraryStore.cs",
+      "length": 36025,
+      "sha256": "773CDA63733A7A886A3EA6259DD9705E0E8D371FBDCB227E596BE6FFC4DCAE28",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/LyricsFile.cs",
+      "length": 3922,
+      "sha256": "F415AD32FB85B726388A73586AB225FF2DF88D2FA1576E7E48A9A663BF2C13A4",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/LyricsTimeline.cs",
+      "length": 9760,
+      "sha256": "C9B45F5AD7B31CBE2B1A4D0A2AB88BA75C63F116C7AC7171E5914A7DA0A7562E",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/Mp3EncodingOptions.cs",
+      "length": 2939,
+      "sha256": "F03D938314587AEB7529BEE80F4D093CB7E6F014A50766C3EDB6B6BBDC583EC3",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/MusicMemoryCache.cs",
+      "length": 4210,
+      "sha256": "1ABC5115FC2CAFE608FAFDF8EAF57CB03D5BD4C1B98085E79BAD4AB4158261DE",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/OnlinePlayer.cs",
+      "length": 28716,
+      "sha256": "AFF041BCDCA40FDB02CA237F493E95478669110B6B44AA4758CE804B418525D5",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/PlaybackController.cs",
+      "length": 10472,
+      "sha256": "581C8FBFD63E3E18F01D8CE695B1C7A7EB413BB23FC3968A4F03CC2E40EFB0A1",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/PlaybackQueueStore.cs",
+      "length": 5478,
+      "sha256": "19069FB38C18B1803E9F137CDA0C281258D294B1E991F0063FBF911A5CE3CFBE",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/PlayerControls.cs",
+      "length": 24040,
+      "sha256": "29C572653F7A19EFDB66F0C64CAE804BA57511D66CC58A37E4068B985A361777",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/PlayerDetailCover.cs",
+      "length": 1975,
+      "sha256": "D742DC8846FCFE794A0F637896A7E2B6626CAF9D68DD92997BD5729BF5D4D30B",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/PlaylistStore.cs",
+      "length": 11850,
+      "sha256": "52F05FB4CAB1A45B08866EDE4FFB7B8D7AE8C8F940E188BA7460F7EF85EC180A",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/ProgressiveAudioSession.cs",
+      "length": 20533,
+      "sha256": "80239CF4F4142D0999E4C345FA8A02F5D2C0F6797F096D511F086B3DC1B12C7F",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/QueueTexts.cs",
+      "length": 1694,
+      "sha256": "DAD923188CCF289112E4AB7DD4077EC954A2500E0FD4332BF6270053865E9ED3",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/ReleaseHistory.cs",
+      "length": 5522,
+      "sha256": "ADFA7B481754BB7D7C1F8228C0BEFED4B7886C1CD3E4134964F8276052CADD23",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/RepeatButton.cs",
+      "length": 6599,
+      "sha256": "435DB1D8D8CE0CC70DFE368A85341D9BEF9257A9252B4790D2477726A80B06EE",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/RoundedInputs.cs",
+      "length": 17464,
+      "sha256": "43D3EE699EE9C148A67294CA73C21790E7FA4C879A2575D4980B7D58F265B18D",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/SearchCollector.cs",
+      "length": 9857,
+      "sha256": "7EA7A1B7932227D1C7C4A8D040CA5A4967D6870815F05BD3278DAA47F29164D3",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/SearchHtmlReader.cs",
+      "length": 2386,
+      "sha256": "0B60822EB3D180ED9AD31D4FFE71646FE12258D48818BCF5C85ED379834913FE",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/SettingsScrollPanel.cs",
+      "length": 16008,
+      "sha256": "DD34B4D433BABFCB49AB9B4D913178760E6CE276BB4F474D416DA6539D5B6B98",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/SmoothResultsGrid.cs",
+      "length": 8204,
+      "sha256": "72A76C0296744E914B71B44FD00377A29C2011E6F8F9A529EF1C6AD625F255A0",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/SongTools.cs",
+      "length": 20578,
+      "sha256": "124AFBE08F9D286F525C90A2E23BD1B69025E62ABC6C930E427EE6497AD21D45",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/Theme.cs",
+      "length": 26396,
+      "sha256": "24E2F6B315F86B7E9D6A051DBDE4490CEC2DBB1F94977B77944588F0AEBD35E8",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/TrackArtworkImage.cs",
+      "length": 8877,
+      "sha256": "6227342F6E55F69DD5EFDEA9EE83F79812B05B01C25CBBD9F5A8B50B6BB04931",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/TrackArtworkSource.cs",
+      "length": 5650,
+      "sha256": "D694CF4E80529BA41B1A6C16705BC0C2DDB30495FC358097D720AD3AD2E98047",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/TrayPlaybackControls.cs",
+      "length": 15770,
+      "sha256": "0D3DC69DC35D2E52D8CB9E05954198ABF04DD2BDCE3EBB42E477AE04B9ADAA85",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/UpdateClient.cs",
+      "length": 19150,
+      "sha256": "DA4ADACD2DC9D5464A30026AC8AE65EC7FF7A455B258C33C41FF5BFBB87B7FAD",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/V134Texts.cs",
+      "length": 2881,
+      "sha256": "EFB7FBCDAC491556F80C2E54E1DFD44CA156CC0FA9B8383F6C568C95F2A0D171",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/V1351Texts.cs",
+      "length": 4359,
+      "sha256": "AF36F17941940594A5F330BB1A0703F832CB5D9F3E7CBA96E9B35B8C86C47B57",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/V1352Texts.cs",
+      "length": 1115,
+      "sha256": "14D80B71EFB1DE7ABB35005884203D2B95D8261829D150DEA81D3BB0F7E5248E",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/V135Texts.cs",
+      "length": 3901,
+      "sha256": "05313A3D728A43F0BAAC25F3E1D1D6CE37D680A61F6ABC1F00D3501BB7D83285",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/V140Texts.cs",
+      "length": 7700,
+      "sha256": "B4A7C7C8F09F640A047A9663310D471BAB277BCBEF989F523AABE584A065869C",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/WebAudioDependencies.cs",
+      "length": 5158,
+      "sha256": "B1F72DC0652ADB04C1AADC1DD211D5C5A4790B9024D11F28BB844905B323B68C",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/WebAudioEngine.cs",
+      "length": 26757,
+      "sha256": "D5A79F9FDBCEF8C1B668EA31F01BC7D6B006CAA47E69C260E1C4A5E76FE6605E",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/WebMediaAcceleration.cs",
+      "length": 714,
+      "sha256": "AA13F96C4FCF7E01050D88D427940B00CE5580146F7D718BBE5ABD07D12BCB6D",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/Win11VolumeSlider.cs",
+      "length": 19946,
+      "sha256": "6260CE6B6038591522A453C506B3A779E8E4C2932C206A7E0389E5DB6BC68359",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/WindowsAudioOutput.cs",
+      "length": 5361,
+      "sha256": "A519C18B077D8236459E852382CD5A5FC0D57F1C93D6190B18B538C029AD6AF0",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/WindowsAudioProxy.cs",
+      "length": 7431,
+      "sha256": "982C6FBE17254D9DB58784B525CCAB7F85400821EDA593626D4F0659A9AE6A46",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/WorkspaceButtons.cs",
+      "length": 8055,
+      "sha256": "B11908366E131E91EF4447B9E88EEEBE3C015513619E07B215FC9A16035F95D8",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/YouTubeClient.cs",
+      "length": 41682,
+      "sha256": "1112B3CD7C39289EFFE2923242855D2AEBA48A578505BB0B4FA1C5BBE0870ECA",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/YouTubeClient.ExperimentalLyrics.cs",
+      "length": 1454,
+      "sha256": "0676554EAED56D983191462D93EA652983EE9EAE3F365CDCF4567C2E5511B031",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/YouTubeClient.VideoDownload.cs",
+      "length": 7217,
+      "sha256": "62EE97D2FE4872B2EB31DF256C99D5E10D09D6D95CEF0DD8A51BD8F30DE6CA1B",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/YouTubeDownload.cs",
+      "length": 8162,
+      "sha256": "695BAE8A503F17C42268A0B1F2F6CCD6CBE9B8AE367A731413111060DB44B150",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/YouTubeModels.cs",
+      "length": 1247,
+      "sha256": "BFD5EE1F68FA7A514F36152DADC0C00369AE4ED662FBE744E27F3A2CB1546D35",
+      "role": "current-production-input"
+    },
+    {
+      "path": "src/YouTubeTexts.cs",
+      "length": 14040,
+      "sha256": "9DB42A163CC527DF63F3FD8C5CC3E1B759B2DD819184A19585E042035C55AB1E",
+      "role": "current-production-input"
+    },
+    {
+      "path": "tests/ComponentBundle.ps1",
+      "length": 11340,
+      "sha256": "10D05B83E71DFD85C8FE6A2138A2E3584F6081C31F60C9BAEE06FE53AF067705",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "tests/Components.Manifest.schema.json",
+      "length": 2446,
+      "sha256": "2B7F3999977C88B4CCF46F1E0D5F9A6D347F0AE6430AFEC0D4039776BD281A2E",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "tests/ReleaseAcceptance.schema.json",
+      "length": 3819,
+      "sha256": "362B78FA06CE942898F62E24746C810DDFE696E290F9AA6A130B6E51067E13B0",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "tests/Verify-Package.ps1",
+      "length": 3546,
+      "sha256": "730F11EE8D53CA24FB4DE81D185761405FE870C3977419D56CDAB4801C35B3CA",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/bootstrap/Build-SourceInventory.py",
+      "length": 9193,
+      "sha256": "2572D2CE953AB1880AE8D45BF7C75E37645319B85AB4C38BB18B87C62CACD13B",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/bootstrap/Check-SourceLocations.py",
+      "length": 4060,
+      "sha256": "638B2BBA25B8850CF580C6CC19E2B4C51DDED8C6AEF5F0E57F81240ACDA59AE2",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/bootstrap/downloads.lock.json",
+      "length": 2027,
+      "sha256": "15DD110EE300F514470430B0450B0526C82B4383FA7426B019993A206B377CDD",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/bootstrap/Finalize-SourceAccess.py",
+      "length": 15583,
+      "sha256": "CD0E589B5CD09545C8501F845F26727F758BE6C498CA9BC7DB04034F3037C4A1",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/bootstrap/Prepare-YouTubeComponent.ps1",
+      "length": 13974,
+      "sha256": "A7DC56C6C5AA765958DD7B1314BF0C6B34A764D61A571781F4EA628DB94AB12F",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/bootstrap/README.txt",
+      "length": 2292,
+      "sha256": "0385769FEB5978FB9919A6B960C336A8CBA08A977647D8B818FA69501742E820",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/bootstrap/Test-BootstrapSafety.ps1",
+      "length": 4589,
+      "sha256": "E542D0E73090539ACDA289EE583E037B95E47865FFC1AE10F3A1426AF3481B5E",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/component-manifest.json",
+      "length": 2132,
+      "sha256": "C5722736EF272FA33B14E7B512836426FAE3360D743E3123FBBFCBC440CFB29C",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/package-files.json",
+      "length": 7810,
+      "sha256": "9B0710ACA24FCAD513F3726F464241045C41900E6120067B786A920CC0CD4B57",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/qa/ActualClientMetadata.cs",
+      "length": 2190,
+      "sha256": "3B55FDB48C8DCBB35AAAA2A1E6CE58B4050270FF008C54367D4F985272C2FE05",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/qa/ActualSearchBenchmark.cs",
+      "length": 2030,
+      "sha256": "10734D5F82913E01E5B6631E46C810DB6E64FA3E7DF28DDD05D12308EA4FB758",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/qa/BundleInventory.py",
+      "length": 1413,
+      "sha256": "24104AF19C22E76BE287E96A1463532FEF947D1E49C077A58EC392D9AB567AC6",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/qa/FakeYouTubeWorker.cs",
+      "length": 3450,
+      "sha256": "D26EC28C50106C344227DD1CDBEA320163083FD8229FC30E071C1DB771A94073",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/qa/MusicItemStub.cs",
+      "length": 367,
+      "sha256": "AE7475A5CDB68CE166A8C64B1DE0272AF8B206D161E1AE8B9DAAD80A28CEF471",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/qa/PluginInventory.py",
+      "length": 1111,
+      "sha256": "F6CDC7C2A734C6CF165FFD0F796AEF50846C9051CD217FFA5B84BCC273A240D4",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/qa/ReadBundledMetadata.py",
+      "length": 2737,
+      "sha256": "8A17327BBC3079515E0A3C74ED690CFFADC6E1DCC53BB1783BE7CB2A368BC68F",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/qa/YouTubeClientAcceptance.cs",
+      "length": 10447,
+      "sha256": "26E8D02FBFA1F44D86C475591B3642933DE63EF9B6F16422C88A1EB076F6BA0B",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/src/YouTubeClient.cs",
+      "length": 36147,
+      "sha256": "59B1F57827F9C9862D7F4C16F7541DB5A4ADAEAB2C2C10F9122C04690758B90A",
+      "role": "support-source-or-instructions"
+    },
+    {
+      "path": "youtube-component/src/YouTubeModels.cs",
+      "length": 1247,
+      "sha256": "BFD5EE1F68FA7A514F36152DADC0C00369AE4ED662FBE744E27F3A2CB1546D35",
+      "role": "support-source-or-instructions"
+    }
+  ],
+  "use": "Local signed layout trial"
+}

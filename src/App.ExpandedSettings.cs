@@ -29,7 +29,11 @@ namespace YrtMusic
             var box = new CheckBox { Name = name, AutoSize = true, Checked = value,
                 Text = I18n.T(value ? "On" : "Off"), Margin = new Padding(0, DesignPixels(6), 0, DesignPixels(6)),
                 Anchor = AnchorStyles.Left };
-            box.CheckedChanged += delegate { box.Text = I18n.T(box.Checked ? "On" : "Off"); change(box.Checked); };
+            box.CheckedChanged += delegate
+            {
+                box.Text = I18n.T(box.Checked ? "On" : "Off");
+                if (!refreshingSettingsValues) change(box.Checked);
+            };
             return box;
         }
 
@@ -100,6 +104,16 @@ namespace YrtMusic
         private void AddPlaybackPreferences()
         {
             BeginSettingsGroup("Playback and notifications", "SettingsPlaybackGroup");
+            AddSettingsField("Open YouTube videos with", SettingsChoice("SettingsYouTubeVideoPlayer",
+                new[] { "Windows default", "Built-in player" }, desktop.UseBuiltInYouTubePlayer ? 1 : 0, index =>
+                {
+                    bool previous = desktop.UseBuiltInYouTubePlayer;
+                    desktop.UseBuiltInYouTubePlayer = index == 1;
+                    if (SaveSettings()) return;
+                    desktop.UseBuiltInYouTubePlayer = previous;
+                    RebuildSettingsPage();
+                    ShowSettingsSaveError();
+                }));
             AddSettingsToggle("Respond to multimedia keys", "SettingsMultimedia",
                 () => desktop.MultimediaKeys, value => desktop.MultimediaKeys = value);
             AddSettingsToggle("Show a tray notification when a track changes", "SettingsTrackNotification",

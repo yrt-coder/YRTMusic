@@ -1,5 +1,6 @@
 // YRT-GPT. Official YouTube video playback in an independent app-hosted window.
 using System;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -17,6 +18,7 @@ namespace YrtMusic
         // The HTTPS origin reflects the application name in app.manifest.
         private const string YouTubeVideoOrigin = "https://yrtmusic.app";
         private YouTubeVideoDialog youtubeVideoWindow;
+        private Action<ProcessStartInfo> youTubeVideoBrowserLauncher;
 
         private static bool CanOpenYouTubeVideo(MusicItem item)
         {
@@ -29,6 +31,22 @@ namespace YrtMusic
         private void OpenYouTubeVideo(MusicItem item)
         {
             if (SettingsPageVisible || !CanWatchYouTubeVideo(item)) return;
+
+            if (!desktop.UseBuiltInYouTubePlayer)
+            {
+                var startInfo = new ProcessStartInfo("https://www.youtube.com/watch?v=" + item.SourceId)
+                    { UseShellExecute = true };
+                try
+                {
+                    if (youTubeVideoBrowserLauncher != null) youTubeVideoBrowserLauncher(startInfo);
+                    else Process.Start(startInfo);
+                }
+                catch (Win32Exception)
+                {
+                    SetStatus("Could not open the YouTube video in the Windows default browser.", true);
+                }
+                return;
+            }
 
             var previous = youtubeVideoWindow;
             if (previous != null && previous.LocalPath == null && previous.VideoId == item.SourceId)

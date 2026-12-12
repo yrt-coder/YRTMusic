@@ -1,7 +1,7 @@
 # The changelog is the single source for the current release date in every package.
 function Read-YrtPublication($History) {
     $version = [string]$History.currentVersion
-    if($version -ne '1.4.0'){throw 'Unexpected release version.'}
+    if($version -notin @('1.4.0','1.4.1')){throw 'Unexpected release version.'}
     $records = @($History.entries | Where-Object version -eq $version)
     if($records.Count -ne 1){throw 'The changelog must contain exactly one current version.'}
     $entry = $records[0]

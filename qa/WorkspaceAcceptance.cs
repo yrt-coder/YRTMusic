@@ -817,7 +817,6 @@ internal static class WorkspaceAcceptance
                 if (verifyCaptions)
                 {
                     VerifySidebarCaptions(language, points);
-                    VerifyRoundedButtons(language + " " + points + "pt", new[] { "searchPlayResults" });
                 }
                 Check(language + " " + points + "pt icons retain localized accessible labels",
                     new[] { Field<Control>("playerModeButton"), Field<Control>("previousTrack"), PlayButton, Field<Control>("nextTrack"), seek }
@@ -938,10 +937,8 @@ internal static class WorkspaceAcceptance
             Math.Abs(2 * (field.Top - magnifier.Top) + field.Height - magnifier.Height) <= 2 && alignedEditor,
             new { controls = bounds.Select(rectangle => rectangle.ToString()).ToArray(),
                 editor = keyword.Bounds.ToString(), fieldHeight = keyword.Parent.ClientSize.Height });
-        Control play = Field<Control>("searchPlayResults");
-        CheckVisual(context + " Play fits fully in the Search toolbar",
-            play.Visible && Inside(play),
-            new { play = play.Bounds.ToString(), toolbar = play.Parent.ClientRectangle.ToString() });
+        CheckVisual(context + " Search has no standalone Play button",
+            form.Controls.Find("SearchPlayResults", true).Length == 0, null);
     }
 
     private static int TableToPlayerGap()
@@ -958,13 +955,12 @@ internal static class WorkspaceAcceptance
         CheckVisual("Main results reach the player with the destination and fixed status rows removed",
             form.Controls.Find("DownloadDirectory", true).Length == 0 && !status.Visible &&
             gap >= 0 && gap <= (int)Math.Ceiling(windowDpi / 96d * 9), gap);
-        Control toolbar = Field<Control>("searchPlayResults").Parent;
-        var commands = (TableLayoutPanel)toolbar.Parent;
+        var commands = (TableLayoutPanel)form.Controls.Find("WorkspaceCommands", true).Single();
+        Control toolbar = commands.Controls["WorkspaceActions"];
         int idleGridTop = grid.RectangleToScreen(grid.ClientRectangle).Top;
-        int toolbarGap = grid.RectangleToScreen(grid.ClientRectangle).Top - toolbar.RectangleToScreen(toolbar.ClientRectangle).Bottom;
-        CheckVisual("Idle result table starts directly below the action toolbar",
-            toolbarGap >= 0 && toolbarGap <= (int)Math.Ceiling(windowDpi / 96d * 14),
-            new { toolbarGap, commands = commands.Bounds.ToString(), rows = commands.GetRowHeights(),
+        CheckVisual("Idle search collapses the unused action row",
+            !toolbar.Visible && commands.GetRowHeights()[1] == 0,
+            new { commands = commands.Bounds.ToString(), rows = commands.GetRowHeights(),
                 children = new[] { notice, toolbar, status, progress }.Select(control =>
                     new { control.Name, control.Visible, bounds = control.Bounds.ToString() }).ToArray() });
         ToolStripMenuItem choose = Field<ToolStripMenuItem>("chooseDirectoryMenu");

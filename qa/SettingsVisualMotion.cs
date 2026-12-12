@@ -92,6 +92,20 @@ internal static partial class SettingsVisualAcceptance
         }
     }
 
+    private static void CheckSidebarScroll(Form form, string scenario)
+    {
+        var viewport = Named<ScrollableControl>(form, "SidebarNavigationScroll");
+        if (!viewport.VerticalScroll.Visible || SystemInformation.HighContrast) return;
+        var rail = form.Controls.Find("SidebarNavigationScrollRail", true).SingleOrDefault();
+        var bar = new NativeScrollBar { Size = Marshal.SizeOf(typeof(NativeScrollBar)) };
+        Rectangle nativeBounds;
+        Check(scenario + " sidebar paints a themed rail without intercepting native thumb input",
+            rail != null && rail.Visible && GetScrollBarInfo(viewport.Handle, -5, ref bar) &&
+            rail.RectangleToScreen(rail.ClientRectangle) == (nativeBounds = Rectangle.FromLTRB(bar.Left, bar.Top, bar.Right, bar.Bottom)) &&
+            SendMessage(rail.Handle, 0x0084, IntPtr.Zero, PackPoint(new Point(nativeBounds.Left + nativeBounds.Width / 2,
+                nativeBounds.Top + (bar.ThumbTop + bar.ThumbBottom) / 2))).ToInt64() == -1);
+    }
+
     private static void CheckSettingsRailPixels(Form form, Bitmap bitmap, string name, bool dark)
     {
         Control rail = form.Controls.Find("SettingsScrollRail", true).FirstOrDefault();
@@ -122,7 +136,7 @@ internal static partial class SettingsVisualAcceptance
         internal double Milliseconds;
     }
 
-    private static async Task MeasureSettingsTransition(Form form, Button button, string name, bool dark)
+    private static async Task MeasureSettingsTransition(Form form, Button button, string name, bool dark, Action afterClick = null)
     {
         var page = Named<Control>(form, "SettingsPage");
         var viewport = page.Controls.Find("SettingsScroll", true).FirstOrDefault();
@@ -137,6 +151,7 @@ internal static partial class SettingsVisualAcceptance
         if (sampleArea.Width <= 0 || sampleArea.Height <= 0)
         {
             button.PerformClick();
+            if (afterClick != null) afterClick();
             return;
         }
 
@@ -174,6 +189,7 @@ internal static partial class SettingsVisualAcceptance
         started.SetResult(origin);
         button.PerformClick();
         double handler = Since(origin);
+        if (afterClick != null) afterClick();
         var firstUiTurn = new TaskCompletionSource<double>();
         form.BeginInvoke((Action)delegate { firstUiTurn.SetResult(Since(origin)); });
         var rendered = await sampling;

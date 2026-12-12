@@ -14,6 +14,7 @@ namespace YrtMusic
     {
         public bool Selected { get; set; }
         public DownloadRecord Record { get; set; }
+        public string RetrySourcePage { get; set; }
         public string Title { get { return Record.Title; } }
         public string Artist { get { return Record.Artist; } }
         public string State { get { return Record.State; } }
@@ -31,12 +32,13 @@ namespace YrtMusic
     {
         private readonly Func<List<DownloadRecord>> load;
         private readonly Func<IList<DownloadRecord>, Task> retry;
-        private readonly Action clear;
+        private readonly Func<string> readWarning;
+        private static readonly string[] FilterStates = { "All", "Completed", "Failed", "Cancelled", "Action required" };
         private readonly BindingList<HistoryRow> rows = new BindingList<HistoryRow>();
         private readonly SmoothResultsGrid grid = new SmoothResultsGrid();
         private readonly ComboBox filter = new RoundedComboBox();
-        private readonly Button retryButton = new RoundedWorkspaceButton(), openButton = new RoundedWorkspaceButton(), clearButton = new RoundedWorkspaceButton();
-        private readonly Label count = new Label(), detail = new Label();
+        private readonly Button retryButton = new RoundedWorkspaceButton(), openButton = new RoundedWorkspaceButton();
+        private readonly Label count = new Label(), detail = new Label(), warning = new Label();
         private readonly ToolTip tips = new ToolTip();
         private readonly List<Button> buttons = new List<Button>();
         private readonly Dictionary<Control, string> controlTexts = new Dictionary<Control, string>();
@@ -46,13 +48,14 @@ namespace YrtMusic
         private ThemePalette palette;
         private bool operationBusy, loading;
 
-        public DownloadHistoryForm(Func<List<DownloadRecord>> loadRecords, Func<IList<DownloadRecord>, Task> retryRecords, Action clearRecords, Icon applicationIcon, int points, ThemePalette theme)
+        public DownloadHistoryForm(Func<List<DownloadRecord>> loadRecords, Func<IList<DownloadRecord>, Task> retryRecords,
+            Func<string> readWarning, Icon applicationIcon, int points, ThemePalette theme)
         {
             load = loadRecords;
             retry = retryRecords;
-            clear = clearRecords;
+            this.readWarning = readWarning;
             palette = theme;
-            Bind(this, "Download history");
+            Bind(this, "Audio download history");
             Name = "DownloadHistoryWindow";
             Icon = applicationIcon == null ? null : (Icon)applicationIcon.Clone();
             StartPosition = FormStartPosition.CenterParent;
@@ -68,10 +71,11 @@ namespace YrtMusic
 
         private void BuildUi()
         {
-            body = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Margin = Padding.Empty };
+            body = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, Margin = Padding.Empty };
             body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             body.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             body.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            body.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             body.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             body.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             Controls.Add(body);
@@ -80,7 +84,7 @@ namespace YrtMusic
             Bind(filterLabel, "Show");
             filter.Name = "HistoryFilter";
             filter.DropDownStyle = ComboBoxStyle.DropDownList;
-            filter.Items.AddRange(new object[] { I18n.T("All"), I18n.T("Completed"), I18n.T("Failed") });
+            filter.Items.AddRange(FilterStates.Select(key => I18n.T(key)).ToArray());
             filter.Margin = new Padding(0, 4, 12, 4);
             filter.SelectedIndex = 0;
             filter.SelectedIndexChanged += delegate { if (!loading) RefreshRecords(); };
@@ -88,9 +92,7 @@ namespace YrtMusic
             retryButton.Name = "HistoryRetrySelected";
             ConfigureButton(openButton, "Open file location", false, delegate { OpenSelectedLocation(); });
             openButton.Name = "HistoryOpenFileLocation";
-            ConfigureButton(clearButton, "Clear history", false, delegate { ClearRecords(); });
-            clearButton.Name = "HistoryClearRecords";
-            toolbar.Controls.AddRange(new Control[] { filterLabel, filter, retryButton, openButton, clearButton });
+            toolbar.Controls.AddRange(new Control[] { filterLabel, filter, retryButton, openButton });
             body.Controls.Add(toolbar, 0, 0);
 
             grid.Name = "DownloadHistoryGrid";
@@ -114,18 +116,19 @@ namespace YrtMusic
             grid.DataSource = rows;
             grid.CurrentCellDirtyStateChanged += delegate { if (grid.IsCurrentCellDirty) grid.CommitEdit(DataGridViewDataErrorContexts.Commit); };
             grid.CellValueChanged += delegate { UpdateButtons(); };
-            grid.SelectionChanged += delegate { UpdateButtons(); };
+            grid.CurrentCellChanged += delegate { UpdateButtons(); };
             grid.CellToolTipTextNeeded += delegate(object sender, DataGridViewCellToolTipTextNeededEventArgs e)
             {
                 if (e.RowIndex < 0 || e.RowIndex >= rows.Count) return;
                 DownloadRecord record = rows[e.RowIndex].Record;
-                e.ToolTipText = record.Detail + (String.IsNullOrWhiteSpace(record.FilePath) ? "" : Environment.NewLine + record.FilePath) + Environment.NewLine + record.UpdatedAt;
+                e.ToolTipText = RecordDetail(record) + (String.IsNullOrWhiteSpace(record.FilePath) ? "" : Environment.NewLine + record.FilePath) + Environment.NewLine + record.UpdatedAt;
             };
             grid.CellFormatting += delegate(object sender, DataGridViewCellFormattingEventArgs e)
             {
-                if (e.RowIndex < 0 || e.RowIndex >= rows.Count || grid.Columns[e.ColumnIndex].Name != "State") return;
+                if (e.RowIndex < 0 || e.RowIndex >= rows.Count || e.ColumnIndex < 0 || grid.Columns[e.ColumnIndex].Name != "State") return;
                 DownloadRecord record = rows[e.RowIndex].Record;
-                e.CellStyle.ForeColor = Failed(record) ? palette.Error : record.State == "Completed" ? palette.Success : palette.Text;
+                e.CellStyle.ForeColor = record.State == "Failed" || record.State == "Action required"
+                    ? palette.Error : record.State == "Completed" ? palette.Success : palette.Text;
                 e.Value = I18n.T(record.State);
                 e.FormattingApplied = true;
             };
@@ -147,7 +150,16 @@ namespace YrtMusic
             detail.UseMnemonic = false;
             detail.Margin = new Padding(0, 7, 0, 0);
             body.Controls.Add(detail, 0, 3);
-            body.SizeChanged += delegate { detail.MaximumSize = new Size(Math.Max(200, body.ClientSize.Width - 8), 0); };
+            warning.Name = "HistoryWarning";
+            warning.Tag = "muted";
+            warning.AutoSize = true;
+            warning.Dock = DockStyle.Top;
+            warning.UseMnemonic = false;
+            warning.Visible = false;
+            warning.Margin = new Padding(0, 7, 0, 0);
+            warning.TextChanged += delegate { warning.Visible = !String.IsNullOrWhiteSpace(warning.Text); };
+            body.Controls.Add(warning, 0, 4);
+            body.SizeChanged += delegate { warning.MaximumSize = detail.MaximumSize = new Size(Math.Max(200, body.ClientSize.Width - 8), 0); };
         }
 
         private void AddColumn(string name, string label, int weight, int minimum)
@@ -164,37 +176,71 @@ namespace YrtMusic
             {
                 List<DownloadRecord> records = load() ?? new List<DownloadRecord>();
                 IEnumerable<DownloadRecord> shown = records;
-                if (filter.SelectedIndex == 1) shown = shown.Where(x => x.State == "Completed");
-                if (filter.SelectedIndex == 2) shown = shown.Where(Failed);
+                if (filter.SelectedIndex > 0)
+                    shown = shown.Where(record => record.State == FilterStates[filter.SelectedIndex]);
                 loading = true;
                 rows.RaiseListChangedEvents = false;
                 rows.Clear();
-                foreach (DownloadRecord record in shown) rows.Add(new HistoryRow { Record = record, Selected = selected.Contains(Key(record)) });
+                foreach (DownloadRecord record in shown)
+                {
+                    string source = RetrySource(record);
+                    rows.Add(new HistoryRow { Record = record, RetrySourcePage = source,
+                        Selected = source != null && selected.Contains(Key(record)) });
+                }
                 rows.RaiseListChangedEvents = true;
                 rows.ResetBindings();
-                loading = false;
+                UpdateRetryCells();
                 if (focused != null)
-                    for (int i = 0; i < rows.Count; i++) if (Key(rows[i].Record) == focused) { grid.CurrentCell = grid.Rows[i].Cells["Title"]; break; }
-                count.Text = I18n.T("{0} record(s) · {1} failed", rows.Count, rows.Count(x => Failed(x.Record)));
+                    for (int i = 0; i < rows.Count; i++)
+                        if (Key(rows[i].Record) == focused) { grid.CurrentCell = grid.Rows[i].Cells["Title"]; break; }
+                warning.Text = readWarning() ?? "";
+                count.Text = I18n.T("{0} audio record(s)", rows.Count);
+            }
+            catch (Exception ex) { warning.Text = I18n.T("Could not read history: {0}", ex.Message); }
+            finally
+            {
+                rows.RaiseListChangedEvents = true;
+                loading = false;
                 UpdateButtons();
             }
-            catch (Exception ex) { detail.Text = I18n.T("Could not read history: {0}", ex.Message); }
         }
 
         private static string Key(DownloadRecord record)
         { return String.IsNullOrEmpty(record.Id) ? record.SourcePage ?? record.Title ?? "" : record.Id; }
-        private static bool Failed(DownloadRecord record)
-        { return record != null && (record.State == "Failed" || record.State == "Action required"); }
+        private static bool CanRetryState(DownloadRecord record)
+        { return record != null && (record.State == "Failed" || record.State == "Cancelled"); }
+
+        internal static string RetrySource(DownloadRecord record)
+        {
+            if (!CanRetryState(record)) return null;
+            string id, canonical;
+            if (AudioSources.TryYouTubeId(record.SourcePage, out id))
+                return "https://www.youtube.com/watch?v=" + id;
+            return SearchCollector.TrySongUrl(record.SourcePage, out id, out canonical) ? canonical : null;
+        }
+
+        private static string RecordDetail(DownloadRecord record)
+        {
+            if (CanRetryState(record) && RetrySource(record) == null)
+            {
+                Uri source;
+                if (Uri.TryCreate(record.SourcePage, UriKind.Absolute, out source) &&
+                    (source.Scheme == Uri.UriSchemeHttps || source.Scheme == Uri.UriSchemeHttp))
+                    return I18n.T("Paste the original audio link again in Search to retry.");
+                return I18n.T("This song has no valid source page. Search again.");
+            }
+            return record.Detail ?? "";
+        }
 
         private async Task RetrySelectedAsync()
         {
             if (operationBusy) return;
             grid.EndEdit();
-            List<DownloadRecord> chosen = rows.Where(x => x.Selected && Failed(x.Record)).Select(x => x.Record).ToList();
+            var chosen = rows.Where(x => x.Selected && x.RetrySourcePage != null).ToList();
             if (chosen.Count == 0) return;
-            try { await retry(chosen); }
-            catch (Exception ex) { if (!IsDisposed) detail.Text = I18n.T("Could not retry: {0}", ex.Message); }
-            finally { if (!IsDisposed) RefreshRecords(); }
+            foreach (HistoryRow row in chosen) row.Selected = false;
+            try { await retry(chosen.Select(row => row.Record).ToList()); }
+            catch (Exception ex) { if (!IsDisposed) warning.Text = I18n.T("Could not retry: {0}", ex.Message); }
         }
 
         private void OpenSelectedLocation()
@@ -208,31 +254,29 @@ namespace YrtMusic
         private DownloadRecord CurrentRecord()
         { return grid.CurrentRow != null && grid.CurrentRow.Index >= 0 && grid.CurrentRow.Index < rows.Count ? rows[grid.CurrentRow.Index].Record : null; }
 
-        private void ClearRecords()
-        {
-            if (operationBusy) return;
-            if (MessageBox.Show(this, I18n.T("Clear all download history?\r\nMusic files will be kept."), I18n.T("Clear history"), MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
-            try { clear(); RefreshRecords(); detail.Text = I18n.T("Download history was cleared. Music files are kept."); }
-            catch (Exception ex) { detail.Text = I18n.T("Could not clear history: {0}", ex.Message); }
-        }
-
         public void SetOperationBusy(bool busy)
         {
+            if (IsDisposed || operationBusy == busy) return;
             operationBusy = busy;
-            if (!IsDisposed) UpdateButtons();
+            UpdateRetryCells();
+            UpdateButtons();
+        }
+
+        private void UpdateRetryCells()
+        {
+            for (int i = 0; i < rows.Count; i++)
+                grid.Rows[i].Cells["Selected"].ReadOnly = operationBusy || rows[i].RetrySourcePage == null;
         }
 
         private void UpdateButtons()
         {
             if (loading || IsDisposed) return;
-            retryButton.Enabled = !operationBusy && rows.Any(x => x.Selected && Failed(x.Record));
-            clearButton.Enabled = !operationBusy && rows.Count > 0;
+            retryButton.Enabled = !operationBusy && rows.Any(x => x.Selected && x.RetrySourcePage != null);
             DownloadRecord current = CurrentRecord();
             openButton.Enabled = current != null && !String.IsNullOrWhiteSpace(current.FilePath) && File.Exists(current.FilePath);
-            grid.Columns["Selected"].ReadOnly = operationBusy;
             if (current != null)
             {
-                string full = current.Detail ?? "";
+                string full = RecordDetail(current);
                 detail.Text = full.Length > 240 ? full.Substring(0, 237) + "…" : full;
                 tips.SetToolTip(detail, full);
             }
@@ -260,10 +304,10 @@ namespace YrtMusic
                 button.Size = new Size(text.Width + 32, text.Height + 20);
                 button.MinimumSize = button.MaximumSize = button.Size;
             }
-            filter.Width = TextRenderer.MeasureText(I18n.T("Completed") + "   ", Font).Width + 36;
+            filter.Width = FilterStates.Max(key => TextRenderer.MeasureText(I18n.T(key), Font).Width) + 36;
             grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             grid.ColumnHeadersHeight = Font.Height + 20;
-            grid.Columns["Selected"].Width = TextRenderer.MeasureText("Select", Font).Width + 40;
+            grid.Columns["Selected"].Width = TextRenderer.MeasureText(I18n.T("Select"), Font).Width + 40;
             grid.RowTemplate.Height = Font.Height * 2 + 16;
             foreach (DataGridViewRow row in grid.Rows) row.Height = grid.RowTemplate.Height;
             Rectangle area = Screen.FromControl(this).WorkingArea;
@@ -309,7 +353,7 @@ namespace YrtMusic
             int selected = filter.SelectedIndex;
             loading = true;
             filter.Items.Clear();
-            filter.Items.AddRange(new object[] { I18n.T("All"), I18n.T("Completed"), I18n.T("Failed") });
+            filter.Items.AddRange(FilterStates.Select(key => I18n.T(key)).ToArray());
             filter.SelectedIndex = Math.Max(0, selected);
             loading = false;
             RefreshRecords();

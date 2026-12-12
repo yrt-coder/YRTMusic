@@ -425,6 +425,12 @@ namespace YrtMusic
             if (nativeState == 3 || nativeState == 4 || nativeState == 5)
             {
                 if (desired == "Paused") { Method(controls, "pause"); return; }
+                if (!played)
+                {
+                    long generation = activeGeneration;
+                    WindowsAudioSessionBranding.ApplyToHost(() => Volatile.Read(ref disposed) == 0 &&
+                        generation == Interlocked.Read(ref requestedGeneration));
+                }
                 state = "Playing"; played = true;
             }
             else if (nativeState == 2) state = "Paused";

@@ -5,6 +5,9 @@ namespace YrtMusic
     {
         internal static void Register()
         {
+            I18n.Add("YRT Music is already using this data folder. Open the running window from the taskbar or system tray.",
+                "YRT 音乐已在使用此资料目录。请从任务栏或系统托盘打开已运行的窗口。",
+                "YRT 音樂已在使用此資料目錄。請從工作列或系統匣開啟已執行的視窗。");
             I18n.Add("Could not save the cache settings.", "无法保存缓存设置。", "無法儲存快取設定。");
             I18n.Add("Wait for the current audio task before changing its cache folder.", "请等待当前音频任务结束后再更换缓存目录。", "請等待目前音訊工作結束後再更換快取目錄。");
             I18n.Add("The download service is not ready. Please retry.", "下载服务尚未就绪，请重试。", "下載服務尚未就緒，請重試。");
@@ -23,6 +26,12 @@ namespace YrtMusic
             I18n.Add("The audio hostname resolved to an address that requires a proxy, but Windows selected a direct connection. Check system proxy and DNS settings.",
                 "音频域名解析到了需要代理的地址，Windows 当前选择直连。请检查系统代理与 DNS 设置。",
                 "音訊網域解析到了需要代理的位址，Windows 目前選擇直接連線。請檢查系統 Proxy 與 DNS 設定。");
+            I18n.Add("The system proxy requires authentication (HTTP 407). Configure its access in Windows.", "系统代理需要身份验证（HTTP 407）。请检查 Windows 代理的访问设置。", "系統 Proxy 需要驗證（HTTP 407）。請檢查 Windows Proxy 的存取設定。");
+            I18n.Add("Could not resolve the audio server. Check DNS or your connection.", "无法解析音频服务器。请检查 DNS 或网络连接。", "無法解析音訊伺服器。請檢查 DNS 或網路連線。");
+            I18n.Add("Could not connect through the system proxy. Check Windows proxy settings.", "无法通过系统代理连接。请检查 Windows 代理设置。", "無法透過系統 Proxy 連線。請檢查 Windows Proxy 設定。");
+            I18n.Add("Could not connect to the audio server. Try again or check your connection.", "无法连接音频服务器。请重试或检查网络连接。", "無法連線到音訊伺服器。請重試或檢查網路連線。");
+            I18n.Add("Could not establish a secure connection to the audio server.", "无法与音频服务器建立安全连接。", "無法與音訊伺服器建立安全連線。");
+            I18n.Add("The connection stopped while receiving audio. Try again.", "接收音频时连接中断。请重试。", "接收音訊時連線中斷。請重試。");
             I18n.Add("Downloading", "下载中", "下載中");
             I18n.Add("Verifying", "校验中", "校驗中");
             I18n.Add("Completed", "已完成", "已完成");
@@ -98,6 +107,9 @@ namespace YrtMusic
             I18n.Add("The save path is too long. Choose a shorter music folder path.", "保存目录过长，请选择较短的音乐文件夹路径。", "儲存路徑過長，請選擇較短的音樂資料夾路徑。");
             I18n.Add("Too many files have this name. The download cannot be saved safely.", "同名文件过多，无法安全保存下载文件。", "同名檔案過多，無法安全儲存下載檔案。");
             I18n.Add("Chrome could not open the page: {0}. URL: {1}", "Chrome 无法打开网页：{0}；地址：{1}", "Chrome 無法開啟網頁：{0}；位址：{1}");
+            I18n.Add("Gequhai HTTP/2 failed. Retrying over HTTPS with HTTP/1.1.", "歌曲海 HTTP/2 连接中断，正在通过 HTTPS 改用 HTTP/1.1 重试。", "歌曲海 HTTP/2 連線中斷，正在透過 HTTPS 改用 HTTP/1.1 重試。");
+            I18n.Add("Reconnecting to Gequhai after {0}.", "歌曲海连接中断（{0}），正在重新建立连接。", "歌曲海連線中斷（{0}），正在重新建立連線。");
+            I18n.Add("Gequhai did not respond after reconnecting ({0}).", "重新连接后，歌曲海仍未返回有效响应（{0}）。", "重新連線後，歌曲海仍未返回有效回應（{0}）。");
             I18n.Add("The page operation failed: {0}", "网页执行失败：{0}", "網頁執行失敗：{0}");
             I18n.Add("Chrome could not access the download link: {0}", "Chrome 下载链接访问失败：{0}", "Chrome 無法存取下載連結：{0}");
             I18n.Add("The link did not open a downloadable page. Check it in the verification browser. {0}", "链接未进入可下载网页。请在验证浏览器中确认链接能正常打开。{0}", "連結未開啟可下載的網頁。請在驗證瀏覽器中確認連結能正常開啟。{0}");

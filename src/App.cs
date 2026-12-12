@@ -18,8 +18,8 @@ using Microsoft.Win32;
 [assembly: AssemblyDescription("Search, preview, and download music from supported sources.")]
 [assembly: AssemblyCompany("YRT Music")]
 [assembly: AssemblyProduct("YRT Music")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.4.1.0")]
+[assembly: AssemblyFileVersion("1.4.1.0")]
 #if YRT_ARM64
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8.1", FrameworkDisplayName = ".NET Framework 4.8.1")]
 #else
@@ -41,6 +41,21 @@ namespace YrtMusic
                 string data = Argument(args, "--data-dir=", Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data"));
                 string output = Argument(args, "--output-dir=", null);
                 Directory.CreateDirectory(data);
+                FileStream profileOwner;
+                try
+                {
+                    profileOwner = new FileStream(Path.Combine(data, ".yrt-music-profile.lock"),
+                        FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                }
+                catch (IOException error)
+                {
+                    int reason = error.HResult & 0xffff;
+                    if (reason != 32 && reason != 33) throw;
+                    MessageBox.Show(I18n.T("YRT Music is already using this data folder. Open the running window from the taskbar or system tray."),
+                        I18n.T("YRT Music"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+                using (profileOwner)
                 using (MainForm form = new MainForm(data, output))
                 {
                     form.SetDiagnosticsEdition(String.Equals(Argument(args, "--diagnostics-beta=", "off"), "on", StringComparison.OrdinalIgnoreCase));
@@ -114,7 +129,7 @@ namespace YrtMusic
         private readonly Label notice = new Label(), status = new Label(), selection = new Label(), brandTitle = new Label(), brandHint = new Label(), transferText = new Label();
         private readonly PictureBox brandIcon = new PictureBox();
         private readonly PlayerIconButton search = new PlayerIconButton { Name = "SubmitMusicSearch", Glyph = PlayerGlyph.Search };
-        private readonly LibraryActionButton searchPlayResults = new LibraryActionButton(PlayerGlyph.Play) { Name = "SearchPlayResults" };
+        private readonly Button retryGequhaiSearch = new RoundedWorkspaceButton { Name = "RetryGequhaiSearch" };
         private readonly Button cancel = new RoundedWorkspaceButton();
         private readonly Button retryFailed = new RoundedWorkspaceButton();
         private readonly ProgressBar transferProgress = new RoundedProgressBar();
@@ -159,12 +174,17 @@ namespace YrtMusic
         private DownloadHistoryForm historyWindow;
         private MusicItem contextItem;
         private string themeMode = "System", customBackground = "#F1F5F2", customAccent = "#126B4C";
-        private bool downloading;
+        private bool downloading, downloadHadFailures;
         private MusicProgress lastProgress;
-        private string completedProgressTitle;
-        private int completedProgressIndex = -1;
-        private string statusKey = "Ready", transferKey = "Preparing download...";
-        private object[] statusValues = new object[0], transferValues = new object[0];
+        private sealed class WorkspaceStatus
+        {
+            internal string Key;
+            internal bool Error;
+            internal object[] Values;
+        }
+        private readonly Dictionary<string, WorkspaceStatus> workspaceStatuses = new Dictionary<string, WorkspaceStatus>();
+        private string statusKey = "Ready", transferKey = "Preparing download...", transferPage;
+        private object[] transferValues = new object[0];
         private bool hasSearchResult;
         private bool collecting, appending, openingPreview, seeking, updatingPlayback;
         private int searchGeneration, pagesVisited, pagesDiscovered;
@@ -172,6 +192,7 @@ namespace YrtMusic
         private bool searchCached;
         private string searchUpdatedUtc;
         private string searchError;
+        private string gequhaiRetryQuery;
         private MusicItem currentTrack;
         private PlaybackSnapshot playback;
         private long playbackGeneration = -1, playbackSequence = -1, seekingGeneration;
@@ -306,7 +327,7 @@ namespace YrtMusic
             notice.Tag = "muted";
             notice.Text = "";
             notice.Visible = false;
-            notice.TextChanged += delegate { notice.Visible = !String.IsNullOrWhiteSpace(notice.Text); };
+            notice.TextChanged += delegate { notice.Visible = libraryPage == "Search" && !SettingsPageVisible && !String.IsNullOrWhiteSpace(notice.Text); };
             notice.Margin = new Padding(0, 9, 0, 10);
             ConfigureResults();
             InitializeTrackArtwork();
@@ -314,14 +335,16 @@ namespace YrtMusic
 
             BuildPlayerBar();
 
-            FlowLayoutPanel actions = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true,
+            FlowLayoutPanel actions = new FlowLayoutPanel { Name = "WorkspaceActions", Dock = DockStyle.Top, AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true,
                 Margin = new Padding(0, 12, 0, 0), Padding = Padding.Empty };
-            ConfigureButton(searchPlayResults, "Play", false, async delegate
+            ConfigureButton(retryGequhaiSearch, "Retry search", false, delegate
             {
-                MusicItem first = DisplayedItems.FirstOrDefault(item => item.Selected) ?? DisplayedItems.FirstOrDefault();
-                if (libraryPage == "Search" && first != null) await PlayItemAsync(first);
+                if (busy || closing || String.IsNullOrWhiteSpace(gequhaiRetryQuery)) return;
+                keyword.Text = gequhaiRetryQuery;
+                refreshSearchMenu.PerformClick();
             });
+            retryGequhaiSearch.Visible = false;
             ConfigureButton(retryFailed, "Retry failed", false, async delegate { await RetryFailedAsync(); });
             retryFailed.Name = "RetryFailedDownloads";
             retryFailed.Visible = false;
@@ -332,7 +355,7 @@ namespace YrtMusic
             selection.ForeColor = Muted;
             selection.Tag = "muted";
             selection.Margin = new Padding(4, 12, 0, 6);
-            actions.Controls.AddRange(new Control[] { searchPlayResults, retryFailed, cancel, selection });
+            actions.Controls.AddRange(new Control[] { retryGequhaiSearch, retryFailed, cancel, selection });
             results.UserScrolledDown += QueueNextYouTubeBatch;
 
             progressHost.Name = "TransferProgressArea";
@@ -415,8 +438,7 @@ namespace YrtMusic
             {
                 if (busy || closing) return;
                 if (SettingsPageVisible) ShowLibraryPage("Search");
-                service.InvalidateSearch(keyword.Text);
-                await SearchKeywordAsync();
+                await SearchWorkspaceAsync(true);
             };
 
             ToolStripMenuItem sizes = new ToolStripMenuItem("Font size");
@@ -719,8 +741,8 @@ namespace YrtMusic
                 if (column == "Download") { e.Value = I18n.T(libraryPage == "Recycle" ? "Restore" : IsRetryable(item) ? "Retry" : "Download"); e.FormattingApplied = true; }
                 if (column == "ProgressText")
                 {
-                    bool validPercent = item.ProgressPercent.HasValue && !Double.IsNaN(item.ProgressPercent.Value) && !Double.IsInfinity(item.ProgressPercent.Value);
-                    e.Value = item.State == "Completed" ? "100%" : validPercent ? Math.Min(99, Math.Max(0, Math.Floor(item.ProgressPercent.Value))).ToString("0") + "%" : item.ReceivedBytes > 0 ? FormatBytes(item.ReceivedBytes) : String.IsNullOrWhiteSpace(item.ProgressText) ? "—" : I18n.T(item.ProgressText.Contains("100%") ? "Processing" : item.ProgressText);
+                    e.Value = item.State == "Downloading" ? I18n.T("{0} / {1}", TransferReceivedSize(item.ReceivedBytes, item.TotalBytes), TransferTotalSize(item.ReceivedBytes, item.TotalBytes))
+                        : String.IsNullOrWhiteSpace(item.ProgressText) ? "—" : I18n.T(item.ProgressText);
                     e.FormattingApplied = true;
                 }
             };
@@ -977,13 +999,16 @@ namespace YrtMusic
             return time.TotalHours >= 1 ? ((int)time.TotalHours).ToString() + ":" + time.Minutes.ToString("00") + ":" + time.Seconds.ToString("00") : ((int)time.TotalMinutes).ToString() + ":" + time.Seconds.ToString("00");
         }
 
-        private async Task SearchKeywordAsync()
+        private Task SearchKeywordAsync()
+        { return SearchWorkspaceAsync(false); }
+
+        private async Task SearchWorkspaceAsync(bool refresh)
         {
             if (busy || closing) return;
             string query = keyword.Text.Trim();
             if (query.Length == 0)
             {
-                SetStatus(searchSource.SelectedIndex == 2 ? "Paste a public audio URL." : "Enter an artist, song title, or part of a title.", false);
+                SetWorkspaceStatus("Search", searchSource.SelectedIndex == 2 ? "Paste a public audio URL." : "Enter an artist, song title, or part of a title.", false);
                 keyword.Focus(); return;
             }
             if (SettingsPageVisible || libraryPage != "Search")
@@ -991,6 +1016,7 @@ namespace YrtMusic
                 ShowLibraryPage("Search");
                 if (SettingsPageVisible || libraryPage != "Search") return;
             }
+            if (transferPage == "Search") transferPage = null;
             PauseAudioPrefetch();
             if (searchSource.SelectedIndex == 1)
             {
@@ -1009,6 +1035,7 @@ namespace YrtMusic
                     MusicItem item = AudioSources.CreateDirectItem(query, title, "");
                     AppendSearchRows(new[] { item });
                     hasSearchResult = true; searchComplete = true; searchCancelled = false;
+                    gequhaiRetryQuery = null;
                     searchError = null; searchCached = false; pagesVisited = pagesDiscovered = 1;
                     notice.Text = "";
                     SetStatus("Ready", false);
@@ -1036,8 +1063,7 @@ namespace YrtMusic
                 await RunOperationAsync("Searching all result pages for \"{0}\"...", async delegate(CancellationToken token)
                 {
                     browserUsed = true;
-                    if (service.IsBackground != background) await service.SetBrowserVisibleAsync(!background, token);
-                    SearchResult found = await service.SearchAsync(query, token);
+                    SearchResult found = await service.SearchAsync(query, background, refresh, token);
                     if (generation == searchGeneration) ApplySearchResult(found);
                 }, false, query);
             }
@@ -1163,10 +1189,12 @@ namespace YrtMusic
 
         private void ClearSearchRows()
         {
+            CancelSearchArtwork();
             appending = true;
             try { items.Clear(); itemIndices.Clear(); }
             finally { appending = false; }
             hasSearchResult = false;
+            gequhaiRetryQuery = null;
             UpdateSelection();
         }
 
@@ -1209,7 +1237,7 @@ namespace YrtMusic
             searchCached = progress.IsCached; searchUpdatedUtc = progress.LastUpdatedUtc;
             AppendSearchRows(progress.Items);
             UpdateSearchNotice();
-            SetStatus(searchComplete ? "All pages collected: {0} songs from {1} pages." : "Collecting result pages: {0} songs, {1}/{2} pages.", false, items.Count, pagesVisited, pagesDiscovered);
+            SetWorkspaceStatus("Search", searchComplete ? "All pages collected: {0} songs from {1} pages." : "Collecting result pages: {0} songs, {1}/{2} pages.", false, items.Count, pagesVisited, pagesDiscovered);
         }
 
         private void ApplySearchResult(SearchResult result)
@@ -1222,32 +1250,38 @@ namespace YrtMusic
             searchComplete = result.IsComplete;
             searchCancelled = result.Cancelled;
             searchError = result.Error;
+            gequhaiRetryQuery = searchComplete || searchCancelled ? null : result.QueryUsed;
             searchCached = result.IsCached; searchUpdatedUtc = result.LastUpdatedUtc;
             AppendSearchRows(result.Items);
             UpdateSearchNotice();
-            if (searchComplete) SetStatus("All pages collected: {0} songs from {1} pages.", false, items.Count, pagesVisited);
-            else SetStatus(searchCancelled ? "Search cancelled: {0} songs from {1}/{2} pages are available." : "Partial results: {0} songs from {1}/{2} pages. Search is incomplete.", !searchCancelled, items.Count, pagesVisited, pagesDiscovered);
+            if (searchComplete) SetWorkspaceStatus("Search", "All pages collected: {0} songs from {1} pages.", false, items.Count, pagesVisited);
+            else if (searchCancelled) SetWorkspaceStatus("Search", "Search cancelled: {0} songs from {1}/{2} pages are available.", false, items.Count, pagesVisited, pagesDiscovered);
+            else if (result.IsCached) SetWorkspaceStatus("Search", "Online search failed. Showing {0} previously saved songs.", false, items.Count);
+            else if (items.Count > 0) SetWorkspaceStatus("Search", "Ready", false);
+            else SetWorkspaceStatus("Search", "Search failed: {0}", true, String.IsNullOrWhiteSpace(searchError)
+                ? I18n.T("The website returned no readable search results. Try again later.") : searchError);
             SaveSettings();
-            QueueAudioPrefetch();
+            if (!result.IsCached || result.IsComplete) QueueAudioPrefetch();
         }
 
         private void UpdateSearchNotice()
         {
             if (searchSource.SelectedIndex == 1)
             { UpdateYouTubeSearchNotice(); return; }
-            if (searchSource.SelectedIndex == 2 || !hasSearchResult || collecting ||
-                searchComplete && items.Count > 0 || searchCancelled)
+            if (searchSource.SelectedIndex == 2 || !hasSearchResult || collecting || searchCancelled ||
+                (searchComplete ? items.Count > 0 : items.Count == 0 || gequhaiRetryQuery == null))
             { notice.Text = ""; tips.SetToolTip(notice, ""); return; }
-            notice.Tag = searchComplete ? "muted" : "statusError";
-            notice.ForeColor = searchComplete ? palette.Muted : palette.Error;
+            notice.Tag = "muted";
+            notice.ForeColor = palette.Muted;
             notice.Text = searchComplete
                 ? I18n.T("No songs found. Try an artist or a shorter part of the title.")
-                : I18n.T("Partial results: {0} songs from {1}/{2} pages. Search is incomplete.", items.Count, pagesVisited, pagesDiscovered);
+                : I18n.T("Showing {0} songs. Search did not finish.", items.Count);
             if (searchCached)
             {
                 DateTimeOffset observed;
                 string date = DateTimeOffset.TryParse(searchUpdatedUtc, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out observed) ? ReleaseHistory.FormatDate(observed.ToLocalTime().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)) : I18n.T("Earlier search");
-                notice.Text = I18n.T("Cached result read on {0}. {1}", date, notice.Text);
+                notice.Text = searchComplete ? I18n.T("Cached result read on {0}. {1}", date, notice.Text) :
+                    I18n.T("Showing results saved on {0}. Press Ctrl+R to retry the online search.", date);
             }
             tips.SetToolTip(notice, notice.Text + (String.IsNullOrWhiteSpace(searchError) ? "" : Environment.NewLine + searchError));
         }
@@ -1266,6 +1300,7 @@ namespace YrtMusic
             if (busy || closing || chosen == null || chosen.Count == 0) return;
             pendingDownloads.Clear(); pendingDownloads.AddRange(chosen);
             if (libraryPage == "Active") ReloadLibraryRows();
+            else RefreshLocalLibraryTabCaptions();
             string destination = outputDir;
             await RunOperationAsync("Downloading {0} song(s)...", async delegate(CancellationToken token)
             {
@@ -1276,8 +1311,12 @@ namespace YrtMusic
                 }
                 await service.DownloadAsync(chosen, destination, token);
                 token.ThrowIfCancellationRequested();
+                // The final UI progress callback may still be queued when the batch finishes.
+                MusicItem final = chosen[chosen.Count - 1];
+                RefreshProgress(new MusicProgress { Title = final.Title, Index = chosen.Count, Count = chosen.Count, Stage = final.State });
                 int complete = chosen.Count(x => x.State == "Completed");
-                SetStatus("Download finished: {0}/{1} saved. See each song's status.", false, complete, chosen.Count);
+                downloadHadFailures = complete != chosen.Count;
+                SetWorkspaceStatus("Search", "Download finished: {0}/{1} saved. See each song's status.", false, complete, chosen.Count);
             }, true, chosen.Count);
         }
 
@@ -1292,15 +1331,28 @@ namespace YrtMusic
         private async Task RetryHistoryAsync(IList<DownloadRecord> chosen)
         {
             if (busy || closing || chosen == null || chosen.Count == 0) return;
-            List<MusicItem> retried = chosen.Select(record => new MusicItem { Title = record.Title, Artist = record.Artist, SourcePage = record.SourcePage, State = record.State, Detail = record.Detail, FilePath = record.FilePath }).ToList();
+            var retried = new List<MusicItem>();
+            var sources = new HashSet<string>(StringComparer.Ordinal);
+            foreach (DownloadRecord record in chosen)
+            {
+                string source = DownloadHistoryForm.RetrySource(record);
+                if (source == null || !sources.Add(source)) continue;
+                retried.Add(new MusicItem { Title = record.Title, Artist = record.Artist, SourcePage = source });
+            }
             await DownloadItemsAsync(retried);
-            if (historyWindow != null && !historyWindow.IsDisposed) historyWindow.RefreshRecords();
         }
 
         private static bool IsRetryable(MusicItem item)
         { return item != null && (item.State == "Failed" || item.State == "Action required"); }
 
-        private async Task RunOperationAsync(string initialStatus, Func<CancellationToken, Task> operation, bool isDownload = false, params object[] initialValues)
+        private Task RunOperationAsync(string initialStatus, Func<CancellationToken, Task> operation, bool isDownload = false, params object[] initialValues)
+        {
+            return RunWorkspaceOperationAsync(isDownload || collecting ? "Search" : libraryPage,
+                initialStatus, operation, isDownload, initialValues);
+        }
+
+        private async Task RunWorkspaceOperationAsync(string page, string initialStatus, Func<CancellationToken, Task> operation,
+            bool isDownload, params object[] initialValues)
         {
             if (busy || closing) return;
             long diagnosticStart = StartDiagnosticTiming();
@@ -1309,23 +1361,22 @@ namespace YrtMusic
             PauseAudioPrefetch();
             busy = true;
             downloading = isDownload;
+            downloadHadFailures = false;
             lastProgress = null;
-            completedProgressTitle = null;
-            completedProgressIndex = -1;
             cancellation = new CancellationTokenSource();
-            progressHost.Visible = true;
+            transferPage = page;
             transferProgress.Value = 0;
             transferProgress.Style = ProgressBarStyle.Marquee;
             if (isDownload) SetTransfer("Preparing download..."); else SetTransfer(initialStatus, initialValues);
-            SetStatus(initialStatus, false, initialValues);
+            SetWorkspaceStatus(page, initialStatus, false, initialValues);
             UpdateActions();
             SaveSettings();
             try
             {
                 activeTask = operation(cancellation.Token);
                 await activeTask;
-                bool partial = isDownload && pendingDownloads.Any(item => item.State != "Completed")
-                    || diagnosticArea == DiagnosticArea.Search && searchError != null;
+                bool partial = isDownload && downloadHadFailures ||
+                    diagnosticArea == DiagnosticArea.Search && searchError != null;
                 FinishDiagnostic(diagnosticArea, cancellation.IsCancellationRequested ? DiagnosticOutcome.Cancelled :
                     partial ? DiagnosticOutcome.Partial : DiagnosticOutcome.Completed, diagnosticStart);
             }
@@ -1334,17 +1385,19 @@ namespace YrtMusic
                 FinishDiagnostic(diagnosticArea, DiagnosticOutcome.Cancelled, diagnosticStart);
                 if (!closing)
                 {
-                    if (collecting) { searchCancelled = true; searchComplete = false; SetStatus("Search cancelled: {0} songs from {1}/{2} pages are available.", false, items.Count, pagesVisited, pagesDiscovered); }
-                    else SetStatus(openingPreview ? "Online preview was cancelled." : "The operation was cancelled. Downloaded files are kept.", false);
+                    if (collecting) { searchCancelled = true; searchComplete = false; SetWorkspaceStatus(page, "Search cancelled: {0} songs from {1}/{2} pages are available.", false, items.Count, pagesVisited, pagesDiscovered); }
+                    else SetWorkspaceStatus(page, openingPreview ? "Online preview was cancelled." : "The operation was cancelled. Downloaded files are kept.", false);
                 }
                 transferProgress.Style = ProgressBarStyle.Continuous;
+                transferProgress.Value = 0;
                 SetTransfer("Cancelled. Downloaded files are kept.");
             }
             catch (Exception ex)
             {
                 FinishDiagnostic(diagnosticArea, DiagnosticOutcome.Failed, diagnosticStart, ex);
-                if (!closing) SetStatus("Operation failed: {0}", true, ex.Message);
+                if (!closing) SetWorkspaceStatus(page, "Operation failed: {0}", true, ex.Message);
                 transferProgress.Style = ProgressBarStyle.Continuous;
+                transferProgress.Value = 0;
                 SetTransfer("The operation did not finish. Check the error and retry.");
                 AppendHistory(I18n.T("Operation failed: {0}", ex.Message));
             }
@@ -1355,8 +1408,14 @@ namespace YrtMusic
                 busy = false;
                 ResumeAudioPrefetch();
                 downloading = false;
-                if (!isDownload) progressHost.Visible = false;
-                else if (transferProgress.Style == ProgressBarStyle.Marquee) transferProgress.Style = ProgressBarStyle.Continuous;
+                if (!isDownload) transferPage = null;
+                else
+                {
+                    if (transferProgress.Style == ProgressBarStyle.Marquee) transferProgress.Style = ProgressBarStyle.Continuous;
+                    pendingDownloads.Clear();
+                    if (libraryPage == "Active") ReloadLibraryRows();
+                    else RefreshLocalLibraryTabCaptions();
+                }
                 UpdateActions();
                 if (libraryPage == "Search") QueueViewportArtwork();
                 if (historyWindow != null && !historyWindow.IsDisposed) historyWindow.RefreshRecords();
@@ -1368,7 +1427,7 @@ namespace YrtMusic
         {
             if (cancellation == null || cancellation.IsCancellationRequested) return;
             cancellation.Cancel();
-            SetStatus("Cancelling, please wait...", false);
+            SetWorkspaceStatus(transferPage, "Cancelling, please wait...", false);
             SetTransfer("Cancelling...");
             UpdateActions();
         }
@@ -1381,49 +1440,58 @@ namespace YrtMusic
                 if (!Object.ReferenceEquals(items[index], item)) { item.Selected = items[index].Selected; items[index] = item; }
                 else items.ResetItem(index);
             }
+            if (item.State == "Completed" || item.State == "Failed" || item.State == "Cancelled" || item.State == "Action required")
+                pendingDownloads.Remove(item);
             OnLibraryItemChanged(item);
             UpdateSelection();
-            if (busy && !closing && cancellation != null && !cancellation.IsCancellationRequested)
-            {
-                SetStatus("{0} · {1}", item.State == "Failed", item.Title, I18n.K(item.State));
-                if (downloading && item.State == "Completed")
-                {
-                    completedProgressTitle = item.Title;
-                    completedProgressIndex = lastProgress != null && lastProgress.Title == item.Title ? lastProgress.Index : -1;
-                    transferProgress.Style = ProgressBarStyle.Continuous;
-                    transferProgress.Value = 100;
-                    SetTransfer("{0} · Verified and saved · 100%", item.Title);
-                }
-                else if (downloading && IsRetryable(item))
-                {
-                    transferProgress.Style = ProgressBarStyle.Continuous;
-                    if (transferProgress.Value == 100) transferProgress.Value = 0;
-                    SetTransfer("{0} · {1}; you can retry", item.Title, I18n.K(item.State));
-                }
-            }
-            if (historyWindow != null && !historyWindow.IsDisposed) historyWindow.RefreshRecords();
         }
 
         private void RefreshProgress(MusicProgress progress)
         {
             if (!busy || !downloading || closing || cancellation == null || cancellation.IsCancellationRequested || progress == null) return;
-            if (progress.Title == completedProgressTitle && (progress.Stage == "Completed" || progress.Index == completedProgressIndex || progress.Index == 0)) return;
-            if (lastProgress == null || lastProgress.Index != progress.Index || lastProgress.Title != progress.Title) transferProgress.Value = 0;
+            if (lastProgress != null && (lastProgress.Index > progress.Index ||
+                lastProgress.Index == progress.Index && (lastProgress.Stage == "Completed" || lastProgress.Stage == "Failed" ||
+                lastProgress.Stage == "Action required" || lastProgress.Stage == "Cancelled"))) return;
+            bool firstStage = lastProgress == null;
             lastProgress = progress;
-            bool knownTotal = progress.TotalBytes > 0 && progress.Percent.HasValue && !Double.IsNaN(progress.Percent.Value) && !Double.IsInfinity(progress.Percent.Value);
-            if (knownTotal)
-            {
-                transferProgress.Style = ProgressBarStyle.Continuous;
-                transferProgress.Value = (int)Math.Min(99, Math.Max(0, Math.Floor(progress.Percent.Value)));
-            }
-            else { transferProgress.Style = ProgressBarStyle.Marquee; transferProgress.Value = 0; }
+            if (firstStage) SetWorkspaceStatus("Search", "Ready", false);
             object batch = progress.Count > 0 ? I18n.K("Song {0}/{1} · ", progress.Index, progress.Count) : (object)"";
-            object amount = progress.ReceivedBytes > 0 ? I18n.K("Downloaded {0}", FormatBytes(progress.ReceivedBytes)) : I18n.K("Downloading...");
-            if (progress.TotalBytes > 0) amount = I18n.K("{0} / {1}", amount, FormatBytes(progress.TotalBytes));
-            string speed = progress.BytesPerSecond > 0 && !Double.IsInfinity(progress.BytesPerSecond) ? " · " + FormatBytes((long)progress.BytesPerSecond) + "/s" : "";
-            object stage = I18n.K(String.IsNullOrWhiteSpace(progress.Stage) ? "Downloading" : progress.Stage);
-            SetTransfer("{0}{1} · {2} · {3}{4}", batch, progress.Title, stage, amount, speed);
+
+            if (progress.Stage == "Downloading")
+            {
+                SetTransferBar(progress.ReceivedBytes, progress.TotalBytes);
+                string speed = progress.BytesPerSecond > 0 && !Double.IsInfinity(progress.BytesPerSecond)
+                    ? " · " + FormatBytes((long)progress.BytesPerSecond) + "/s" : "";
+                SetTransfer("{0}{1} · {2} · {3} / {4}{5}", batch, progress.Title, I18n.K("Downloading"),
+                    TransferReceivedSize(progress.ReceivedBytes, progress.TotalBytes),
+                    TransferTotalSize(progress.ReceivedBytes, progress.TotalBytes), speed);
+                return;
+            }
+
+            bool failed = progress.Stage == "Failed" || progress.Stage == "Action required";
+            bool completed = progress.Stage == "Completed";
+            transferProgress.Style = failed || completed || progress.Stage == "Cancelled"
+                ? ProgressBarStyle.Continuous : ProgressBarStyle.Marquee;
+            transferProgress.Value = completed ? 100 : 0;
+            if (completed) SetTransfer("{0} · Verified and saved · 100%", progress.Title);
+            else if (failed) SetTransfer("{0} · {1}; you can retry", progress.Title, I18n.K(progress.Stage));
+            else SetTransfer("{0}{1} · {2}", batch, progress.Title, I18n.K(progress.Stage));
         }
+
+        private void SetTransferBar(long received, long total)
+        {
+            transferProgress.Style = total > 0 ? ProgressBarStyle.Continuous : ProgressBarStyle.Marquee;
+            transferProgress.Value = total > 0 ? (int)Math.Min(99, Math.Max(0, Math.Floor(100.0 * received / total))) : 0;
+        }
+
+        private static string TransferReceivedSize(long received, long total)
+        { return FormatTransferBytes(received, Math.Max(received, total) >= 1048576L); }
+
+        private static object TransferTotalSize(long received, long total)
+        { return total > 0 ? (object)FormatTransferBytes(total, Math.Max(received, total) >= 1048576L) : I18n.K("Total unknown"); }
+
+        private static string FormatTransferBytes(long bytes, bool megabytes)
+        { return megabytes ? (bytes / 1048576d).ToString("0.00") + " MB" : (bytes / 1024d).ToString("0.0") + " KB"; }
 
         private static string FormatBytes(long bytes)
         {
@@ -1457,12 +1525,12 @@ namespace YrtMusic
             searchSource.Enabled = idle;
             search.Enabled = idle;
             refreshSearchMenu.Enabled = idle;
+            retryGequhaiSearch.Visible = CanRetryGequhaiSearch();
+            retryGequhaiSearch.Enabled = idle;
             keyword.ReadOnly = !idle;
             chooseDirectoryMenu.Enabled = idle;
             downloadMenu.Enabled = idle && libraryPage != "Recycle" && DisplayedItems.Any(x => x.Selected);
-            searchPlayResults.Enabled = !closing && libraryPage == "Search" && items.Count > 0;
             results.Columns["ProgressText"].Visible = libraryPage == "Active" || libraryPage == "Search" && downloading;
-            cancel.Visible = busy;
             cancel.Enabled = busy && !closing && cancellation != null && !cancellation.IsCancellationRequested;
             bool hasFailures = libraryPage != "Recycle" && DisplayedItems.Any(IsRetryable);
             retryFailed.Visible = hasFailures && libraryPage != "Search";
@@ -1491,20 +1559,38 @@ namespace YrtMusic
         }
 
         private void SetStatus(string key, bool error, params object[] values)
+        { SetWorkspaceStatus(libraryPage, key, error, values); }
+
+        private void SetWorkspaceStatus(string page, string key, bool error, params object[] values)
         {
+            workspaceStatuses[page] = new WorkspaceStatus { Key = key, Error = error, Values = values };
+            if (page == libraryPage && !SettingsPageVisible) RefreshWorkspaceCommands();
+        }
+
+        private bool RefreshWorkspaceFeedback()
+        {
+            bool settingsVisible = SettingsPageVisible;
+            bool transferVisible = !settingsVisible && transferPage == libraryPage;
+            progressHost.Visible = transferVisible;
+            bool cancelVisible = !settingsVisible && busy && (transferVisible || downloading && libraryPage == "Active");
+            cancel.Visible = cancelVisible;
+            notice.Visible = !settingsVisible && libraryPage == "Search" && !String.IsNullOrWhiteSpace(notice.Text);
+            WorkspaceStatus current;
+            workspaceStatuses.TryGetValue(libraryPage, out current);
+            string key = current == null ? "Ready" : current.Key;
             statusKey = key;
-            statusValues = values;
-            string text = I18n.T(key, values);
+            bool error = current != null && current.Error;
+            string text = current == null ? "" : I18n.T(key, current.Values);
             status.Text = text.Length > 260 ? text.Substring(0, 257) + "…" : text;
             status.ForeColor = error ? Amber : key == AuditionLoadingStatus ? Muted : Green;
             status.Tag = error ? "statusError" : key == AuditionLoadingStatus ? "muted" : "status";
-            status.Visible = error || (key != "Ready" && (!IsRoutinePlaybackStatus(key) || key == AuditionLoadingStatus) && text != notice.Text &&
-                (!progressHost.Visible || key != transferKey) &&
+            status.Visible = !settingsVisible && (error || (key != "Ready" && (!IsRoutinePlaybackStatus(key) || key == AuditionLoadingStatus) &&
+                text != notice.Text && (!transferVisible || key != transferKey) &&
                 key != "Collecting result pages: {0} songs, {1}/{2} pages." &&
                 key != "All pages collected: {0} songs from {1} pages." &&
-                key != "YouTube: {0} results. Choose Play or Download.");
-            if (layout.Controls["WorkspaceCommands"] != null) RefreshWorkspaceCommands();
+                key != "YouTube: {0} results. Choose Play or Download."));
             tips.SetToolTip(status, text);
+            return transferVisible || cancelVisible;
         }
 
         private void SetTransfer(string key, params object[] values)
@@ -1523,7 +1609,24 @@ namespace YrtMusic
             try { File.AppendAllText(Path.Combine(dataDir, "ui.log"), line, Encoding.UTF8); } catch { }
         }
 
-        private void ShowHistory() { ShowLibraryPage("Downloaded"); }
+        private void ShowHistory()
+        {
+            if (closing) return;
+            if (historyWindow == null || historyWindow.IsDisposed)
+            {
+                historyWindow = new DownloadHistoryForm(service.GetDownloadHistory, RetryHistoryAsync,
+                    () => service.DownloadHistoryWarning, Icon, readingPoints, palette);
+                historyWindow.SetOperationBusy(busy);
+                historyWindow.Show(this);
+            }
+            else
+            {
+                historyWindow.RefreshRecords();
+                if (historyWindow.WindowState == FormWindowState.Minimized)
+                    historyWindow.WindowState = FormWindowState.Normal;
+                historyWindow.Activate();
+            }
+        }
 
         private string AboutInformation() { return ReleaseHistory.Render(); }
 
@@ -1865,8 +1968,8 @@ namespace YrtMusic
             playbackSeek.AccessibleName = I18n.T("Playback position");
             RefreshAudioCacheUi();
             UpdateSearchNotice();
-            SetStatus(statusKey, status.Tag as string == "statusError", statusValues);
             SetTransfer(transferKey, transferValues);
+            RefreshWorkspaceCommands();
             UpdateSearchCue();
             UpdateSelection();
             RefreshLibraryLanguage();
@@ -1978,7 +2081,7 @@ namespace YrtMusic
         private void UpdateSearchCue()
         {
             string cue = searchSource.SelectedIndex == 2 ? "Public audio URL" : "Search music";
-            if (keyword.IsHandleCreated) SendMessage(keyword.Handle, 0x1501, (IntPtr)1, I18n.T(cue));
+            if (keyword.IsHandleCreated) SendMessage(keyword.Handle, 0x1501, IntPtr.Zero, I18n.T(cue));
         }
 
         private void ChooseCustomTheme()
