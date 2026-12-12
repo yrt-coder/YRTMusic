@@ -369,7 +369,14 @@ foreach ($name in $assetNames) {
     }
 }
 
-$existingTag = @(Api @("repos/$repository/git/matching-refs/tags/$tag") | Where-Object ref -ceq "refs/tags/$tag")
+$matchingRefs = Api @("repos/$repository/git/matching-refs/tags/$tag")
+$existingTag = @(
+    foreach ($refMatch in $matchingRefs) {
+        if ($null -eq $refMatch) { continue }
+        if (!$refMatch.PSObject.Properties['ref']) { throw 'GitHub returned invalid matching tag metadata.' }
+        if ($refMatch.ref -ceq "refs/tags/$tag") { $refMatch }
+    }
+)
 if ($existingTag.Count -and (Api @("repos/$repository/commits/$tag")).sha -ne $sourceCommit) {
     throw 'The existing release tag points to a different source commit. The draft was not published.'
 }
