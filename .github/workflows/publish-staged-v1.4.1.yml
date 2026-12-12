@@ -4,6 +4,7 @@ on:
   push:
     branches: [codex/v1.4.1-release-prep]
     paths:
+      - '.github/workflows/publish-staged-v1.4.1.yml'
       - 'release-docs/Publish-StagedV141.ps1'
       - '.github/release/v1.4.1.approved.json'
 
@@ -12,7 +13,7 @@ permissions:
 
 concurrency:
   group: yrtmusic-v141-staged-release
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   check:
