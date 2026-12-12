@@ -106,22 +106,24 @@ def matches(asset, item):
         and (asset.get("digest") or "").lower() == "sha256:" + item["sha256"]
 
 
-def curl_args():
-    return [
-        "curl", "--fail", "--silent", "--show-error", "--proto", "=https",
-        "--connect-timeout", "30",
-        "--header", "Authorization: Bearer " + os.environ["GH_TOKEN"],
-        "--header", "X-GitHub-Api-Version: 2022-11-28",
-    ]
+def curl(*args):
+    # Supply authentication through stdin so errors cannot echo credentials in the command.
+    header = json.dumps("Authorization: Bearer " + os.environ["GH_TOKEN"])
+    config = ("header = " + header + "\n").encode("utf-8")
+    return subprocess.run(
+        ["curl", "--config", "-", "--fail", "--silent", "--show-error", "--proto", "=https",
+         "--connect-timeout", "30", "--header", "X-GitHub-Api-Version: 2022-11-28", *args],
+        input=config, check=False,
+    ).returncode
 
 
 def download_chunk(asset, path):
-    subprocess.run(
-        [*curl_args(), "--location", "--proto-redir", "=https", "--retry", "3",
-         "--retry-all-errors", "--max-time", "240", "--header", "Accept: application/octet-stream",
-         "--output", str(path), f"https://api.github.com/{ASSETS}/{asset['id']}"],
-        check=True,
+    status = curl(
+        "--location", "--proto-redir", "=https", "--retry", "3",
+        "--retry-all-errors", "--max-time", "240", "--header", "Accept: application/octet-stream",
+        "--output", str(path), f"https://api.github.com/{ASSETS}/{asset['id']}",
     )
+    require(status == 0, f"Unable to download staged chunk {asset['name']}; curl exit {status}.")
 
 
 def assemble(item, assets, directory):
@@ -165,10 +167,9 @@ def upload(item, output, starters):
         gh("--method", "DELETE", f"{ASSETS}/{asset['id']}")
     mime = "application/zip" if item["name"].endswith(".zip") else "application/octet-stream"
     url = f"https://uploads.github.com/repos/{REPOSITORY}/releases/{DRAFT_ID}/assets?name={item['name']}"
-    process = subprocess.run(
-        [*curl_args(), "--max-time", "900", "--request", "POST", "--header", f"Content-Type: {mime}",
-         "--data-binary", "@" + str(output), "--output", os.devnull, url],
-        check=False,
+    status = curl(
+        "--max-time", "900", "--request", "POST", "--header", f"Content-Type: {mime}",
+        "--data-binary", "@" + str(output), "--output", os.devnull, url,
     )
     for _ in range(6):
         uploaded = inventory().get(item["name"])
@@ -178,7 +179,7 @@ def upload(item, output, starters):
         time.sleep(5)
     observed = f"{uploaded['id']} ({uploaded['state']})" if uploaded else "missing"
     raise RuntimeError(f"Upload did not produce the approved binary {item['name']}; "
-                       f"curl exit {process.returncode}, draft asset {observed}. Chunks were retained.")
+                       f"curl exit {status}, draft asset {observed}. Chunks were retained.")
 
 
 def run(marker_path):
