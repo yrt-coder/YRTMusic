@@ -48,6 +48,21 @@ function VerifySignature([string]$File) {
     }
 }
 
+function VerifyX64([string]$Path) {
+    $file = [IO.File]::OpenRead($Path)
+    $reader = [IO.BinaryReader]::new($file)
+    try {
+        if ($file.Length -lt 64 -or $reader.ReadUInt16() -ne 0x5a4d) { throw 'Invalid application PE header.' }
+        $file.Position = 0x3c
+        $peOffset = $reader.ReadInt32()
+        if ($peOffset -lt 64 -or $peOffset -gt ($file.Length - 6)) { throw 'Invalid application PE offset.' }
+        $file.Position = $peOffset
+        if ($reader.ReadUInt32() -ne 0x00004550 -or $reader.ReadUInt16() -ne 0x8664) {
+            throw 'The approved application executable is not Windows x64.'
+        }
+    } finally { $reader.Dispose() }
+}
+
 function ReadZipText($Entry) {
     $reader = [IO.StreamReader]::new($Entry.Open(), [Text.Encoding]::UTF8, $true)
     try { $reader.ReadToEnd() } finally { $reader.Dispose() }
@@ -209,6 +224,7 @@ if ($publicCert.Subject -ne 'CN=YRT-GPT' -or $publicCert.Thumbprint -ne $signer 
 }
 $null = Import-Certificate -FilePath $certificate -CertStoreLocation 'Cert:\CurrentUser\Root'
 $null = Import-Certificate -FilePath $certificate -CertStoreLocation 'Cert:\CurrentUser\TrustedPublisher'
+VerifyX64 $runtimeExe
 VerifySignature $runtimeExe
 VerifySignature $installer
 
@@ -226,7 +242,7 @@ if ($embedded.currentVersion -ne '1.4.1' -or $embedded.author -ne 'YRT-GPT' -or 
 $token = $env:GH_TOKEN
 $env:GH_TOKEN = $null
 try {
-    $setup = Start-Process -FilePath $installer -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',('/DIR="' + $installation + '"')) -Wait -PassThru -WindowStyle Hidden
+    $setup = Start-Process -FilePath $installer -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/NOICONS','/TASKS=','/LANG=zhcn','/ACCEPTRIGHTS=YES','/ACCEPTCOMPONENTTERMS=YES',('/DIR="' + $installation + '"')) -Wait -PassThru -WindowStyle Hidden
     if ($setup.ExitCode -ne 0) { throw ('Cloud installation returned ' + $setup.ExitCode) }
     $installedExe = Join-Path $installation 'YRTMusic.exe'
     if ((FileDigest $installedExe) -ne $approval.application_sha256) {
@@ -236,7 +252,7 @@ try {
     if (!(Test-Path -LiteralPath (Join-Path $installation 'Components/Browser/YrtBrowserHost.exe') -PathType Leaf)) {
         throw 'The installed runtime is incomplete.'
     }
-    $uninstaller = @(Get-ChildItem -LiteralPath $installation -Filter 'unins*.exe' -File)
+    $uninstaller = @(Get-ChildItem -LiteralPath (Join-Path $installation 'Info/Uninstall') -Filter 'unins*.exe' -File)
     if ($uninstaller.Count -ne 1) { throw 'The cloud installer smoke check did not produce an uninstaller.' }
     $uninstall = Start-Process -FilePath $uninstaller[0].FullName -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -Wait -PassThru -WindowStyle Hidden
     if ($uninstall.ExitCode -ne 0 -or (Test-Path -LiteralPath $installedExe)) { throw 'Cloud uninstall smoke check failed.' }
@@ -285,6 +301,10 @@ $beijing = [DateTimeOffset]::UtcNow.ToOffset([TimeSpan]::FromHours(8))
 if ($beijing.ToString('yyyy-MM-dd') -ne $releaseDay -or $beijing.TimeOfDay -ge [TimeSpan]::FromMinutes(1438)) {
     throw 'The Beijing release date has changed or is too close to midnight. The release is still a draft.'
 }
+$existingTag = @(Api @("repos/$repository/git/matching-refs/tags/$tag") | Where-Object ref -ceq "refs/tags/$tag")
+if ($existingTag.Count -and (Api @("repos/$repository/commits/$tag")).sha -ne $sourceCommit) {
+    throw 'The existing release tag points to a different source commit. The draft was not published.'
+}
 $payload = Join-Path $work 'publish.json'
 $changesToPublish = [ordered]@{tag_name=$tag;target_commitish=$sourceCommit;name='YRT Music v1.4.1';body=(DraftBody $releaseDay);draft=$false;prerelease=$false;make_latest='true'}
 [IO.File]::WriteAllText($payload, ($changesToPublish | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
@@ -296,4 +316,13 @@ if ($publishedAt.ToString('yyyy-MM-dd') -ne $releaseDay) {
 }
 $tagCommit = Api @("repos/$repository/commits/$tag")
 if ($tagCommit.sha -ne $sourceCommit) { throw 'The published tag does not match the reviewed source commit.' }
-Write-Host ('Published ' + $published.html_url + ' at ' + $publishedAt.ToString('o'))
+foreach ($name in $assetNames) {
+    $destination = Join-Path $work ("public-" + $name)
+    $publicUrl = "https://github.com/$repository/releases/download/$tag/$name"
+    & curl.exe --fail --silent --show-error --location --retry 2 --proto '=https' --proto-redir '=https' --max-time 600 --output $destination $publicUrl
+    if ($LASTEXITCODE -ne 0 -or (FileDigest $destination) -ne $expectedDigests[$name]) {
+        throw ('Published download hash could not be verified: ' + $name)
+    }
+    Remove-Item -LiteralPath $destination
+}
+Write-Host ('Published and verified ' + $published.html_url + ' at ' + $publishedAt.ToString('o'))
