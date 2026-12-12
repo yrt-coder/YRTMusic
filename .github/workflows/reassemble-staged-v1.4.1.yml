@@ -1,0 +1,62 @@
+name: Reassemble staged YRT Music v1.4.1 binaries
+
+on:
+  push:
+    branches: [codex/v1.4.1-release-prep]
+    paths:
+      - 'release-docs/Reassemble-StagedV141.py'
+      - '.github/release/v1.4.1.reassemble.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yrtmusic-v141-staged-reassembly
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check reassembly script and upload approval
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    outputs:
+      reassemble: ${{ steps.gate.outputs.reassemble }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check Python script and the exact approval change
+        id: gate
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          python3 -m py_compile release-docs/Reassemble-StagedV141.py
+          approval=.github/release/v1.4.1.reassemble.json
+          authorized=false
+          if [[ -f "$approval" ]]; then
+            [[ "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ && "$BEFORE_SHA" != 0000000000000000000000000000000000000000 ]]
+            changed=$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA" -- "$approval")
+            if [[ "$changed" == "$approval" ]]; then
+              python3 release-docs/Reassemble-StagedV141.py --validate-marker "$approval"
+              authorized=true
+            fi
+          fi
+          printf 'reassemble=%s\n' "$authorized" >> "$GITHUB_OUTPUT"
+  reassemble:
+    name: Verify, join and upload the signed draft binaries
+    needs: check
+    if: needs.check.outputs.reassemble == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reassemble draft assets without publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 release-docs/Reassemble-StagedV141.py .github/release/v1.4.1.reassemble.json
