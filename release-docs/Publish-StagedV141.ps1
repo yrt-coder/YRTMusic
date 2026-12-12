@@ -265,7 +265,15 @@ $archive = "https://api.github.com/repos/$repository/zipball/$sourceCommit"
 if ($LASTEXITCODE -ne 0) { throw 'Unable to archive the exact source commit.' }
 $sourceArchive = [IO.Compression.ZipFile]::OpenRead($sourceZip)
 try {
-    if (@($sourceArchive.Entries | Where-Object FullName -match '/src/GequhaiSearchSnapshotCache\.cs
+    if (@($sourceArchive.Entries | Where-Object FullName -match '/src/GequhaiSearchSnapshotCache\.cs$').Count -ne 1) {
+        throw 'The source archive does not contain the expected v1.4.1 source.'
+    }
+    foreach ($entry in $sourceArchive.Entries) {
+        $relative = $entry.FullName.Substring($entry.FullName.IndexOf('/') + 1)
+        if ($relative -match '^(YRTMusic-v.+\.(zip|exe)$|(Build|outputs|data)(/|$))|(^|/)(\.cache|chrome-profile|audio-profile)(/|$)|\.(pfx|p12|key)$') {
+            throw ('Remove old release packages and private or generated files from the source branch: ' + $relative)
+        }
+    }
 } finally { $sourceArchive.Dispose() }
 $checksumLines = @(
     ((FileDigest $installer).ToLowerInvariant() + '  ' + $installerName),
@@ -318,132 +326,6 @@ foreach ($name in $assetNames) {
     $destination = Join-Path $work ("public-" + $name)
     $publicUrl = "https://github.com/$repository/releases/download/$tag/$name"
     & curl.exe --fail --silent --show-error --location --retry 3 --retry-all-errors --retry-delay 2 --proto '=https' --proto-redir '=https' --max-time 600 --output $destination $publicUrl
-    if ($LASTEXITCODE -ne 0 -or (FileDigest $destination) -ne $expectedDigests[$name]) {
-        throw ('Published download hash could not be verified: ' + $name)
-    }
-    Remove-Item -LiteralPath $destination
-}
-Write-Host ('Published and verified ' + $published.html_url + ' at ' + $publishedAt.ToString('o'))
-).Count -ne 1) {
-        throw 'The source archive does not contain the expected v1.4.1 source.'
-    }
-    foreach ($entry in $sourceArchive.Entries) {
-        $relative = $entry.FullName.Substring($entry.FullName.IndexOf('/') + 1)
-        if ($relative -match '^(YRTMusic-v.+\.(zip|exe)$|(Build|outputs|data)(/|$))|(^|/)(\.cache|chrome-profile|audio-profile)(/|$)|\.(pfx|p12|key)
-} finally { $sourceArchive.Dispose() }
-$checksumLines = @(
-    ((FileDigest $installer).ToLowerInvariant() + '  ' + $installerName),
-    ((FileDigest $portable).ToLowerInvariant() + '  ' + $portableName),
-    ((FileDigest $sourceZip).ToLowerInvariant() + '  ' + $sourceName)
-)
-[IO.File]::WriteAllLines($sums, [string[]]$checksumLines, [Text.UTF8Encoding]::new($false))
-AddGeneratedAsset $sourceZip $sourceName 'application/zip'
-AddGeneratedAsset $sums $sumsName 'text/plain'
-
-$draft = Api @("repos/$repository/releases/$releaseId")
-if (!$draft.draft -or $draft.tag_name -cne $tag -or @($draft.assets).Count -ne 4) {
-    throw 'The draft changed during validation.'
-}
-$expectedDigests = @{
-    $installerName = (FileDigest $installer)
-    $portableName = (FileDigest $portable)
-    $sourceName = (FileDigest $sourceZip)
-    $sumsName = (FileDigest $sums)
-}
-foreach ($name in $assetNames) {
-    $actual = @($draft.assets | Where-Object name -ceq $name)
-    if ($actual.Count -ne 1 -or $actual[0].state -ne 'uploaded' -or
-        $actual[0].digest -ne ('sha256:' + $expectedDigests[$name].ToLowerInvariant())) {
-        throw ('Release attachment verification failed: ' + $name)
-    }
-}
-
-# Leave time for GitHub to commit the publication before the date signed into the app rolls over.
-$beijing = [DateTimeOffset]::UtcNow.ToOffset([TimeSpan]::FromHours(8))
-if ($beijing.ToString('yyyy-MM-dd') -ne $releaseDay -or $beijing.TimeOfDay -ge [TimeSpan]::FromMinutes(1438)) {
-    throw 'The Beijing release date has changed or is too close to midnight. The release is still a draft.'
-}
-$existingTag = @(Api @("repos/$repository/git/matching-refs/tags/$tag") | Where-Object ref -ceq "refs/tags/$tag")
-if ($existingTag.Count -and (Api @("repos/$repository/commits/$tag")).sha -ne $sourceCommit) {
-    throw 'The existing release tag points to a different source commit. The draft was not published.'
-}
-$payload = Join-Path $work 'publish.json'
-$changesToPublish = [ordered]@{tag_name=$tag;target_commitish=$sourceCommit;name='YRT Music v1.4.1';body=(DraftBody $releaseDay);draft=$false;prerelease=$false;make_latest='true'}
-[IO.File]::WriteAllText($payload, ($changesToPublish | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
-$published = Api @('--method','PATCH',"repos/$repository/releases/$releaseId",'--input',$payload)
-if ($published.draft -or !$published.published_at) { throw 'GitHub did not confirm publication.' }
-$publishedAt = [DateTimeOffset]::Parse([string]$published.published_at).ToOffset([TimeSpan]::FromHours(8))
-if ($publishedAt.ToString('yyyy-MM-dd') -ne $releaseDay) {
-    throw ('Publication needs reconciliation with the signed About date. GitHub published at ' + $publishedAt.ToString('o'))
-}
-$tagCommit = Api @("repos/$repository/commits/$tag")
-if ($tagCommit.sha -ne $sourceCommit) { throw 'The published tag does not match the reviewed source commit.' }
-foreach ($name in $assetNames) {
-    $destination = Join-Path $work ("public-" + $name)
-    $publicUrl = "https://github.com/$repository/releases/download/$tag/$name"
-    & curl.exe --fail --silent --show-error --location --retry 2 --proto '=https' --proto-redir '=https' --max-time 600 --output $destination $publicUrl
-    if ($LASTEXITCODE -ne 0 -or (FileDigest $destination) -ne $expectedDigests[$name]) {
-        throw ('Published download hash could not be verified: ' + $name)
-    }
-    Remove-Item -LiteralPath $destination
-}
-Write-Host ('Published and verified ' + $published.html_url + ' at ' + $publishedAt.ToString('o'))
-) {
-            throw ('Remove old release packages and private or generated files from the source branch: ' + $relative)
-        }
-    }
-} finally { $sourceArchive.Dispose() }
-$checksumLines = @(
-    ((FileDigest $installer).ToLowerInvariant() + '  ' + $installerName),
-    ((FileDigest $portable).ToLowerInvariant() + '  ' + $portableName),
-    ((FileDigest $sourceZip).ToLowerInvariant() + '  ' + $sourceName)
-)
-[IO.File]::WriteAllLines($sums, [string[]]$checksumLines, [Text.UTF8Encoding]::new($false))
-AddGeneratedAsset $sourceZip $sourceName 'application/zip'
-AddGeneratedAsset $sums $sumsName 'text/plain'
-
-$draft = Api @("repos/$repository/releases/$releaseId")
-if (!$draft.draft -or $draft.tag_name -cne $tag -or @($draft.assets).Count -ne 4) {
-    throw 'The draft changed during validation.'
-}
-$expectedDigests = @{
-    $installerName = (FileDigest $installer)
-    $portableName = (FileDigest $portable)
-    $sourceName = (FileDigest $sourceZip)
-    $sumsName = (FileDigest $sums)
-}
-foreach ($name in $assetNames) {
-    $actual = @($draft.assets | Where-Object name -ceq $name)
-    if ($actual.Count -ne 1 -or $actual[0].state -ne 'uploaded' -or
-        $actual[0].digest -ne ('sha256:' + $expectedDigests[$name].ToLowerInvariant())) {
-        throw ('Release attachment verification failed: ' + $name)
-    }
-}
-
-# Leave time for GitHub to commit the publication before the date signed into the app rolls over.
-$beijing = [DateTimeOffset]::UtcNow.ToOffset([TimeSpan]::FromHours(8))
-if ($beijing.ToString('yyyy-MM-dd') -ne $releaseDay -or $beijing.TimeOfDay -ge [TimeSpan]::FromMinutes(1438)) {
-    throw 'The Beijing release date has changed or is too close to midnight. The release is still a draft.'
-}
-$existingTag = @(Api @("repos/$repository/git/matching-refs/tags/$tag") | Where-Object ref -ceq "refs/tags/$tag")
-if ($existingTag.Count -and (Api @("repos/$repository/commits/$tag")).sha -ne $sourceCommit) {
-    throw 'The existing release tag points to a different source commit. The draft was not published.'
-}
-$payload = Join-Path $work 'publish.json'
-$changesToPublish = [ordered]@{tag_name=$tag;target_commitish=$sourceCommit;name='YRT Music v1.4.1';body=(DraftBody $releaseDay);draft=$false;prerelease=$false;make_latest='true'}
-[IO.File]::WriteAllText($payload, ($changesToPublish | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
-$published = Api @('--method','PATCH',"repos/$repository/releases/$releaseId",'--input',$payload)
-if ($published.draft -or !$published.published_at) { throw 'GitHub did not confirm publication.' }
-$publishedAt = [DateTimeOffset]::Parse([string]$published.published_at).ToOffset([TimeSpan]::FromHours(8))
-if ($publishedAt.ToString('yyyy-MM-dd') -ne $releaseDay) {
-    throw ('Publication needs reconciliation with the signed About date. GitHub published at ' + $publishedAt.ToString('o'))
-}
-$tagCommit = Api @("repos/$repository/commits/$tag")
-if ($tagCommit.sha -ne $sourceCommit) { throw 'The published tag does not match the reviewed source commit.' }
-foreach ($name in $assetNames) {
-    $destination = Join-Path $work ("public-" + $name)
-    $publicUrl = "https://github.com/$repository/releases/download/$tag/$name"
-    & curl.exe --fail --silent --show-error --location --retry 2 --proto '=https' --proto-redir '=https' --max-time 600 --output $destination $publicUrl
     if ($LASTEXITCODE -ne 0 -or (FileDigest $destination) -ne $expectedDigests[$name]) {
         throw ('Published download hash could not be verified: ' + $name)
     }
