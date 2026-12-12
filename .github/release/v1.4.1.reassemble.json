@@ -1,0 +1,35 @@
+{
+  "draft_id": 479522029,
+  "files": [
+    {
+      "name": "YRTMusic-Setup-v1.4.1-x64.exe",
+      "bytes": 549950824,
+      "sha256": "c59dda6527e0c25c94b904b624904c09d8cca9190b1f2fa04a7462d29602ce98",
+      "recovery": {
+        "name": "YRTMusic-v1.4.1-Setup-Recovery.zip",
+        "bytes": 2703837,
+        "sha256": "C88EDEFCFF2A92417F2222B2BAD6D41408779EA249FEB8E3BE3554716362295C"
+      }
+    },
+    {
+      "name": "YRTMusic-v1.4.1-x64.zip",
+      "bytes": 544991643,
+      "sha256": "7cff9317ea3a955abe8ad6bd2c1e36f501dca44a4d1d2ef51441f077dda8a63b",
+      "recovery": {
+        "name": "YRTMusic-v1.4.1-Portable-Recovery.zip",
+        "bytes": 799021,
+        "sha256": "1AB8C05D6E864FEA66CD343A07A5A7A67B823D253F91AA4809F4CBC161FA1152"
+      }
+    }
+  ],
+  "discard_assets": [
+    {
+      "name": "YRTMusic-v1.4.1-Setup-part-001.bin",
+      "id": 870488399
+    },
+    {
+      "name": "YRTMusic-v1.4.1-Setup-part-002.bin",
+      "id": 870522281
+    }
+  ]
+}
