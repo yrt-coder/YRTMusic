@@ -14,6 +14,44 @@ $sourceName = 'YRTMusic-v1.4.1-Source.zip'
 $sumsName = 'SHA256SUMS.txt'
 $assetNames = @($installerName, $portableName, $sourceName, $sumsName)
 
+function WritePhase([string]$Message) {
+    Write-Host ('[{0:HH:mm:ss} UTC] {1}' -f [DateTime]::UtcNow, $Message)
+}
+
+function ShowInstallerFailure([string]$LogPath) {
+    if (!(Test-Path -LiteralPath $LogPath -PathType Leaf)) { return }
+    # Report only recognizable diagnostic lines and redact URLs and path prefixes.
+    $lines = Get-Content -LiteralPath $LogPath -Tail 160 | Select-String -Pattern 'error|exception|failed|exit code|abort' | Select-Object -Last 16
+    foreach ($line in $lines) {
+        $safe = $line.Line -replace 'https?://\S+', '<redacted URL>' -replace '(?i)(token|password|secret|credential)\s*[:=].*', '$1=<redacted>'
+        if ($env:RUNNER_TEMP) { $safe = $safe.Replace($env:RUNNER_TEMP, '<runner temp>') }
+        if ($safe.Length -gt 300) { $safe = $safe.Substring(0, 300) }
+        Write-Host ('Installer diagnostic: ' + $safe)
+    }
+}
+
+function InvokeBounded([string]$FilePath, [string[]]$Arguments, [int]$TimeoutSeconds, [string]$Stage, [string]$LogPath = '') {
+    WritePhase ('Starting ' + $Stage + '.')
+    $process = Start-Process -FilePath $FilePath -ArgumentList $Arguments -PassThru -WindowStyle Hidden
+    try {
+        if (!$process.WaitForExit($TimeoutSeconds * 1000)) {
+            $processId = [string]$process.Id
+            $killer = Start-Process -FilePath 'taskkill.exe' -ArgumentList @('/PID', $processId, '/T', '/F') -PassThru -WindowStyle Hidden
+            try {
+                if (!$killer.WaitForExit(15000)) { $killer.Kill() }
+            } finally { $killer.Dispose() }
+            $null = $process.WaitForExit(5000)
+            if ($LogPath) { ShowInstallerFailure $LogPath }
+            throw ("$Stage exceeded the $TimeoutSeconds-second limit.")
+        }
+        if ($process.ExitCode -ne 0) {
+            if ($LogPath) { ShowInstallerFailure $LogPath }
+            throw ("$Stage returned exit code $($process.ExitCode).")
+        }
+    } finally { $process.Dispose() }
+    WritePhase ("Completed $Stage.")
+}
+
 function Api([string[]]$Arguments) {
     $response = & gh api @Arguments
     if ($LASTEXITCODE -ne 0) { throw ('GitHub API request failed: ' + ($Arguments -join ' ')) }
@@ -33,11 +71,13 @@ function DownloadVerifiedAsset($Asset, [string]$Destination, [string]$ExpectedHa
     if ($Asset.state -ne 'uploaded' -or $Asset.digest -ne ('sha256:' + $ExpectedHash.ToLowerInvariant())) {
         throw ('The draft asset digest differs from the approved digest: ' + $Asset.name)
     }
+    WritePhase ('Downloading validated draft asset ' + $Asset.name + '.')
     $uri = "https://api.github.com/repos/$repository/releases/assets/$($Asset.id)"
-    & curl.exe --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 600 @apiHeaders --header 'Accept: application/octet-stream' --output $Destination $uri
+    & curl.exe --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 30 --max-time 240 --speed-limit 8192 --speed-time 45 --retry 1 --retry-delay 2 --retry-all-errors --retry-max-time 240 @apiHeaders --header 'Accept: application/octet-stream' --output $Destination $uri
     if ($LASTEXITCODE -ne 0 -or (FileDigest $Destination) -ne $ExpectedHash) {
         throw ('Downloaded bytes do not match the approved digest: ' + $Asset.name)
     }
+    WritePhase ('Downloaded and hashed ' + $Asset.name + '.')
 }
 
 function VerifySignature([string]$File) {
@@ -125,7 +165,7 @@ function AddGeneratedAsset([string]$File, [string]$Name, [string]$Type) {
     }
     if ($existing.Count) { throw ('A different file already exists in the draft: ' + $Name) }
     $upload = "https://uploads.github.com/repos/$repository/releases/$releaseId/assets?name=" + [Uri]::EscapeDataString($Name)
-    $json = & curl.exe --fail --silent --show-error --proto '=https' --max-time 600 @apiHeaders --request POST --header "Content-Type: $Type" --data-binary "@$File" $upload
+    $json = & curl.exe --fail --silent --show-error --proto '=https' --connect-timeout 30 --max-time 600 @apiHeaders --request POST --header "Content-Type: $Type" --data-binary "@$File" $upload
     if ($LASTEXITCODE -ne 0) { throw ('Draft asset upload failed: ' + $Name) }
     $asset = ConvertFrom-Json -InputObject ($json -join [Environment]::NewLine)
     if ($asset.name -cne $Name -or $asset.state -ne 'uploaded' -or $asset.digest -ne ('sha256:' + $sha)) {
@@ -174,6 +214,7 @@ if ([DateTimeOffset]::UtcNow.ToOffset([TimeSpan]::FromHours(8)).ToString('yyyy-M
     throw 'The signed package date is not the current Beijing date.'
 }
 
+WritePhase 'Checking approval, reviewed source and draft metadata.'
 $apiHeaders = @('--header', ('Authorization: Bearer ' + $env:GH_TOKEN), '--header', 'X-GitHub-Api-Version: 2022-11-28')
 $ref = Api @("repos/$repository/git/ref/heads/$sourceBranch")
 if ($ref.object.sha -ne $sourceCommit) { throw 'The approved source commit is not the head of the source preparation branch.' }
@@ -212,22 +253,30 @@ $certificate = Join-Path $work 'YRT-GPT.cer'
 $installation = Join-Path $work 'installed'
 DownloadVerifiedAsset $installerAsset[0] $installer $approval.installer_sha256
 DownloadVerifiedAsset $portableAsset[0] $portable $approval.portable_sha256
+WritePhase 'Verifying portable ZIP members and embedded inventory.'
 ReadPortable $portable
+WritePhase 'Portable package inventory passed.'
 if ((FileDigest $runtimeExe) -ne $approval.application_sha256 -or
     [Reflection.AssemblyName]::GetAssemblyName($runtimeExe).Version.ToString() -ne '1.4.1.0') {
     throw 'The portable executable differs from the approved v1.4.1 application.'
 }
 
+WritePhase 'Checking the exact public signing certificate.'
 $publicCert = [Security.Cryptography.X509Certificates.X509Certificate2]::new($certificate)
 if ($publicCert.Subject -ne 'CN=YRT-GPT' -or $publicCert.Thumbprint -ne $signer -or $publicCert.HasPrivateKey) {
     throw 'The portable public certificate does not match the release certificate pin.'
 }
-$null = Import-Certificate -FilePath $certificate -CertStoreLocation 'Cert:\CurrentUser\Root'
-$null = Import-Certificate -FilePath $certificate -CertStoreLocation 'Cert:\CurrentUser\TrustedPublisher'
+# Use the administrative machine stores of this ephemeral runner to avoid an interactive user trust prompt.
+$certificateArgument = '"' + $certificate + '"'
+InvokeBounded -FilePath 'certutil.exe' -Arguments @('-f','-addstore','Root',$certificateArgument) -TimeoutSeconds 30 -Stage 'runner Root certificate import'
+InvokeBounded -FilePath 'certutil.exe' -Arguments @('-f','-addstore','TrustedPublisher',$certificateArgument) -TimeoutSeconds 30 -Stage 'runner TrustedPublisher certificate import'
+WritePhase 'Verifying the x64 executable and installer Authenticode signatures.'
 VerifyX64 $runtimeExe
 VerifySignature $runtimeExe
 VerifySignature $installer
+WritePhase 'Executable and installer signature checks passed.'
 
+WritePhase 'Checking the release date inside the signed application.'
 $program = [Reflection.Assembly]::ReflectionOnlyLoadFrom($runtimeExe)
 $resource = $program.GetManifestResourceStream('YrtMusic.ChangeLog')
 if ($null -eq $resource) { throw 'The program is missing its embedded version history.' }
@@ -238,12 +287,15 @@ if ($embedded.currentVersion -ne '1.4.1' -or $embedded.author -ne 'YRT-GPT' -or 
     throw 'The embedded About date differs from the approved Beijing release date.'
 }
 
+WritePhase 'The embedded release date passed.'
 # The signed installer runs on the isolated Windows runner, with no publication token inherited.
 $token = $env:GH_TOKEN
 $env:GH_TOKEN = $null
 try {
-    $setup = Start-Process -FilePath $installer -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/NOICONS','/TASKS=','/LANG=zhcn','/ACCEPTRIGHTS=YES','/ACCEPTCOMPONENTTERMS=YES',('/DIR="' + $installation + '"')) -Wait -PassThru -WindowStyle Hidden
-    if ($setup.ExitCode -ne 0) { throw ('Cloud installation returned ' + $setup.ExitCode) }
+    $setupLog = Join-Path $work 'setup.log'
+    $setupArguments = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/NOICONS','/TASKS=','/LANG=zhcn','/ACCEPTRIGHTS=YES','/ACCEPTCOMPONENTTERMS=YES',('/DIR="' + $installation + '"'),('/LOG="' + $setupLog + '"'))
+    InvokeBounded -FilePath $installer -Arguments $setupArguments -TimeoutSeconds 360 -Stage 'cloud installation' -LogPath $setupLog
+    WritePhase 'Checking installed executable integrity and runtime components.'
     $installedExe = Join-Path $installation 'YRTMusic.exe'
     if ((FileDigest $installedExe) -ne $approval.application_sha256) {
         throw 'The installer and portable ZIP contain different application executables.'
@@ -254,14 +306,27 @@ try {
     }
     $uninstaller = @(Get-ChildItem -LiteralPath (Join-Path $installation 'Info/Uninstall') -Filter 'unins*.exe' -File)
     if ($uninstaller.Count -ne 1) { throw 'The cloud installer smoke check did not produce an uninstaller.' }
-    $uninstall = Start-Process -FilePath $uninstaller[0].FullName -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -Wait -PassThru -WindowStyle Hidden
-    if ($uninstall.ExitCode -ne 0 -or (Test-Path -LiteralPath $installedExe)) { throw 'Cloud uninstall smoke check failed.' }
+    WritePhase 'Installed executable and runtime checks passed.'
+    $uninstallLog = Join-Path $work 'uninstall.log'
+    $uninstallArguments = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/LOG="' + $uninstallLog + '"'))
+    InvokeBounded -FilePath $uninstaller[0].FullName -Arguments $uninstallArguments -TimeoutSeconds 180 -Stage 'cloud uninstall' -LogPath $uninstallLog
+    # The Inno uninstaller may perform its final removal from its child copy.
+    $removalDeadline = [DateTime]::UtcNow.AddSeconds(20)
+    while ((Test-Path -LiteralPath $installedExe) -and [DateTime]::UtcNow -lt $removalDeadline) {
+        Start-Sleep -Milliseconds 500
+    }
+    if (Test-Path -LiteralPath $installedExe) {
+        ShowInstallerFailure $uninstallLog
+        throw 'Cloud uninstall smoke check failed.'
+    }
+    WritePhase 'The executable was removed after uninstall.'
 } finally {
     $env:GH_TOKEN = $token
 }
 
+WritePhase 'Downloading and checking the exact source archive.'
 $archive = "https://api.github.com/repos/$repository/zipball/$sourceCommit"
-& curl.exe --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 600 @apiHeaders --output $sourceZip $archive
+& curl.exe --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 30 --max-time 600 @apiHeaders --output $sourceZip $archive
 if ($LASTEXITCODE -ne 0) { throw 'Unable to archive the exact source commit.' }
 $sourceArchive = [IO.Compression.ZipFile]::OpenRead($sourceZip)
 try {
@@ -281,8 +346,10 @@ $checksumLines = @(
     ((FileDigest $sourceZip).ToLowerInvariant() + '  ' + $sourceName)
 )
 [IO.File]::WriteAllLines($sums, [string[]]$checksumLines, [Text.UTF8Encoding]::new($false))
+WritePhase 'Staging the matching source archive and SHA-256 list.'
 AddGeneratedAsset $sourceZip $sourceName 'application/zip'
 AddGeneratedAsset $sums $sumsName 'text/plain'
+WritePhase 'GitHub confirmed the generated draft assets.'
 
 $draft = Api @("repos/$repository/releases/$releaseId")
 if (!$draft.draft -or $draft.tag_name -cne $tag -or @($draft.assets).Count -ne 4) {
@@ -314,6 +381,7 @@ $beijing = [DateTimeOffset]::UtcNow.ToOffset([TimeSpan]::FromHours(8))
 if ($beijing.ToString('yyyy-MM-dd') -ne $releaseDay -or $beijing.TimeOfDay -ge [TimeSpan]::FromMinutes(1438)) {
     throw 'The Beijing release date has changed or is too close to midnight. The release is still a draft.'
 }
+WritePhase 'Publishing the fully verified draft.'
 $published = Api @('--method','PATCH',"repos/$repository/releases/$releaseId",'--input',$payload)
 if ($published.draft -or !$published.published_at) { throw 'GitHub did not confirm publication.' }
 $publishedAt = [DateTimeOffset]::Parse([string]$published.published_at).ToOffset([TimeSpan]::FromHours(8))
@@ -323,9 +391,10 @@ if ($publishedAt.ToString('yyyy-MM-dd') -ne $releaseDay) {
 $tagCommit = Api @("repos/$repository/commits/$tag")
 if ($tagCommit.sha -ne $sourceCommit) { throw 'The published tag does not match the reviewed source commit.' }
 foreach ($name in $assetNames) {
+    WritePhase ('Verifying the public download ' + $name + '.')
     $destination = Join-Path $work ("public-" + $name)
     $publicUrl = "https://github.com/$repository/releases/download/$tag/$name"
-    & curl.exe --fail --silent --show-error --location --retry 3 --retry-all-errors --retry-delay 2 --proto '=https' --proto-redir '=https' --max-time 600 --output $destination $publicUrl
+    & curl.exe --fail --silent --show-error --location --retry 1 --retry-all-errors --retry-delay 2 --retry-max-time 240 --proto '=https' --proto-redir '=https' --connect-timeout 30 --max-time 240 --speed-limit 8192 --speed-time 45 --output $destination $publicUrl
     if ($LASTEXITCODE -ne 0 -or (FileDigest $destination) -ne $expectedDigests[$name]) {
         throw ('Published download hash could not be verified: ' + $name)
     }
